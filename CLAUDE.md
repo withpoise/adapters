@@ -1,3 +1,3 @@
 # stele-adapters
 
-Follow [AGENTS.md](AGENTS.md). Run `pnpm typecheck` and `pnpm test` before review.
+Follow [AGENTS.md](AGENTS.md). Run `pnpm verify` before review; the pre-push hook runs it.

@@ -12,6 +12,8 @@
     "stele:install": "node tooling/install-stele.ts",
     "stele:check": "node tooling/install-stele.ts --check",
     "stele": ".stele/node_modules/.bin/stele",
+    "prepare": "git config --local core.hooksPath .githooks",
+    "verify": "pnpm stele:check && pnpm typecheck && pnpm test && pnpm stele check --all",
     "build": "pnpm -r --if-present build",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck"

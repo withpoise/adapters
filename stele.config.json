@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "adapter": "openspec",
+  "runners": [
+    { "runner": "node", "match": ["packages/**/*.test.ts", "tooling/**/*.test.ts"] }
+  ]
+}

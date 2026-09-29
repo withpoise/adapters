@@ -1,0 +1,19 @@
+{
+  "name": "stele-adapters",
+  "private": true,
+  "description": "Stele's runner and UI/design-provider adapters, built on Stele's published contracts",
+  "license": "MIT",
+  "author": "Jens Van Steen <jensvansteen@icloud.com>",
+  "packageManager": "pnpm@11.8.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "stele:install": "node tooling/install-stele.ts",
+    "stele:check": "node tooling/install-stele.ts --check",
+    "stele": ".stele/node_modules/.bin/stele",
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck"
+  }
+}

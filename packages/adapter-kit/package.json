@@ -1,0 +1,35 @@
+{
+  "name": "@stele/adapter-kit",
+  "version": "0.1.0",
+  "description": "Shared pieces of Stele's runner and UI adapters: Stele's runner arguments, Playwright-shaped reports, the UI adapter contract, media, image comparison, processes, and locks",
+  "license": "MIT",
+  "author": "Jens Van Steen <jensvansteen@icloud.com>",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+    }
+  },
+  "files": ["dist/"],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --test --test-reporter=spec \"tests/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "pixelmatch": "7.2.0",
+    "pngjs": "7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.6",
+    "@types/pngjs": "6.0.5",
+    "ajv": "8.20.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,2 +1,26 @@
 # stele-adapters
-Runner and UI/design-provider adapters for Stele (Playwright stacks, Maestro, Figma), built on Stele's published contracts
+
+Runner and UI/design-provider adapters for [Stele](https://github.com/jensvansteen/stele), built on the contracts Stele publishes. Each is a separate package; a project installs the ones it needs next to Stele and names them in `stele.config.json`. Stele core never embeds them.
+
+| Package | What it does | Status |
+|---|---|---|
+| [`@stele/adapter-kit`](packages/adapter-kit) | Shared pieces: Stele's runner arguments, Playwright-shaped reports, the UI adapter contract and media, image comparison, processes, locks | ready |
+| `@stele/runner-playwright` | Playwright journeys in a disposable environment | #2 |
+| `@stele/runner-maestro` | React Native journeys on the iOS simulator | #3 |
+| `@stele/ui-figma` | Figma design provider with Storybook and running-app capture | #4 |
+
+## Contracts
+
+`stele-artifact.json` pins the Stele whose contracts the adapters implement: `fixtures/test-runner/v1` (what Stele passes a Playwright-shaped runner and what it reads back) and `fixtures/ui-adapter/v1` (UI adapter requests, inventories, results, and their JSON Schemas). Every package tests itself against them.
+
+```bash
+pnpm install
+pnpm stele:install --checkout ../stele   # a Stele checkout at the pinned commit
+pnpm test
+```
+
+In CI the pinned commit is built from source (`--source`) until a private release carries the contracts; then `--release`.
+
+## License
+
+MIT

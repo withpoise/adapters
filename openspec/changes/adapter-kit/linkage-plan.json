@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 2,
+  "changeId": "adapter-kit",
+  "scenarios": {
+    "scn.adapterkit.0c56c52ed4cc": {
+      "evidence": [
+        {
+          "id": "scn.adapterkit.0c56c52ed4cc.unit",
+          "level": "unit",
+          "rationale": "Schema validation of recorded and produced documents in process.",
+          "placement": "packages/adapter-kit/tests/conformance.test.ts"
+        }
+      ]
+    },
+    "scn.adapterkit.1b93617ca5ae": {
+      "evidence": [
+        {
+          "id": "scn.adapterkit.1b93617ca5ae.unit",
+          "level": "unit",
+          "rationale": "Pure reading of temporary files.",
+          "placement": "packages/adapter-kit/tests/ui-contract.test.ts"
+        }
+      ]
+    },
+    "scn.adapterkit.4b462baa61cc": {
+      "evidence": [
+        {
+          "id": "scn.adapterkit.4b462baa61cc.unit",
+          "level": "unit",
+          "rationale": "The pilot's judgement on synthetic images; no browser is needed to compare two PNGs.",
+          "placement": "packages/adapter-kit/tests/image-compare.test.ts"
+        }
+      ]
+    },
+    "scn.adapterkit.6d0028cfd3b1": {
+      "evidence": [
+        {
+          "id": "scn.adapterkit.6d0028cfd3b1.unit",
+          "level": "unit",
+          "rationale": "Parsing Stele's recorded arguments is pure; the risk is the contract, which the recorded file carries.",
+          "placement": "packages/adapter-kit/tests/conformance.test.ts"
+        }
+      ]
+    },
+    "scn.adapterkit.892dc8e0dbc2": {
+      "evidence": [
+        {
+          "id": "scn.adapterkit.892dc8e0dbc2.unit",
+          "level": "unit",
+          "rationale": "Pure round trip; the runners' own conformance runs Stele on such reports.",
+          "placement": "packages/adapter-kit/tests/conformance.test.ts"
+        }
+      ]
+    },
+    "scn.adapterkit.9022de6a97c6": {
+      "evidence": [
+        {
+          "id": "scn.adapterkit.9022de6a97c6.unit",
+          "level": "unit",
+          "rationale": "File-system logic over a temporary folder.",
+          "placement": "packages/adapter-kit/tests/lock.test.ts"
+        }
+      ]
+    },
+    "scn.adapterkit.b3243f6342ca": {
+      "evidence": [
+        {
+          "id": "scn.adapterkit.b3243f6342ca.unit",
+          "level": "unit",
+          "rationale": "Each refusal is a pure decision over the commit, status, digest, or receipt; creating repositories in tests is what jensvansteen/stele#53 warns against.",
+          "placement": "tooling/tests/pin.test.ts"
+        }
+      ]
+    },
+    "scn.adapterkit.e00222e983cf": {
+      "evidence": [
+        {
+          "id": "scn.adapterkit.e00222e983cf.unit",
+          "level": "unit",
+          "rationale": "Pure parsing.",
+          "placement": "packages/adapter-kit/tests/stele-arguments.test.ts"
+        }
+      ]
+    },
+    "scn.adapterkit.f5b9c2fb3af5": {
+      "evidence": [
+        {
+          "id": "scn.adapterkit.f5b9c2fb3af5.unit",
+          "level": "unit",
+          "rationale": "Compares the kit's reading of the recorded report with the outcomes Stele recorded from it.",
+          "placement": "packages/adapter-kit/tests/conformance.test.ts"
+        }
+      ]
+    }
+  }
+}

@@ -10,9 +10,9 @@ test("reads a configuration with its defaults", () => {
   assert.deepEqual(config, {
     directory: "/repo/e2e",
     artifacts: "artifacts/e2e",
-    playwright: ["npx", "playwright", "test"],
     retainVariable: "STELE_RUNNER_RETAIN",
-    groups: [{ id: "admin", files: ["apps/admin/**/*.spec.ts"], cwd: ".", env: {}, environment: {}, timeoutSeconds: 1800 }],
+    groups: [{ id: "admin", files: ["apps/admin/**/*.spec.ts"], cwd: ".", env: {}, environment: {}, timeoutSeconds: 1800, tool: {} }],
+    tool: { playwright: ["npx", "playwright", "test"] },
   });
 });
 

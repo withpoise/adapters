@@ -43,7 +43,7 @@ test("maps Stele's file pattern to the group that owns the file", () => {
   const root = project(files);
   const selection = selectGroup(config(root), `^(?:${quoteMeta(path.join(root, "apps/admin/journeys/profile.spec.ts"))})$`);
   assert.equal(selection.group.id, "admin");
-  assert.throws(() => selectGroup(config(root), `^${quoteMeta(path.join(root, "other.spec.ts"))}$`), /No journey file/);
+  assert.throws(() => selectGroup(config(root), `^${quoteMeta(path.join(root, "other.spec.ts"))}$`), /No test file/);
   assert.throws(() => selectGroup(config(root), "\\.spec\\.ts$"), /several groups: admin, shop/);
 });
 

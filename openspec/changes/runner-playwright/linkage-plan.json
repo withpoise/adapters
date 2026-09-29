@@ -8,7 +8,14 @@
           "id": "scn.runnerplaywright.1887d81ecc83.unit",
           "level": "unit",
           "rationale": "Fake process runner and an abort signal.",
-          "placement": "packages/runner-playwright/tests/batch.test.ts"
+          "placement": "packages/runner-playwright/tests/batch.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:574ebf26d14d58cdae2a219785a1fd4cfd9799078a45532c240c3ec08dcb5a6f",
+            "via": "agent-confirmed",
+            "revision": "728fd6e188cf121031db160fd08a673557c95e2d"
+          }
         }
       ]
     },
@@ -18,7 +25,14 @@
           "id": "scn.runnerplaywright.28d98f2cded1.unit",
           "level": "unit",
           "rationale": "The contract with the environment is the command and variables; a fake process runner records them.",
-          "placement": "packages/runner-playwright/tests/batch.test.ts"
+          "placement": "packages/runner-playwright/tests/batch.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:5d61e6209f8759f92fce65d925f96a41569ea660514036933740596c5b35ccd0",
+            "via": "agent-confirmed",
+            "revision": "728fd6e188cf121031db160fd08a673557c95e2d"
+          }
         }
       ]
     },
@@ -28,7 +42,14 @@
           "id": "scn.runnerplaywright.6f62f189365c.unit",
           "level": "unit",
           "rationale": "Pure reading.",
-          "placement": "packages/runner-playwright/tests/config.test.ts"
+          "placement": "packages/runner-playwright/tests/config.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:c151a63f59f9f545e0af03f5a2581376d03d3eccd3703490743ae7f42bd8b9a2",
+            "via": "agent-confirmed",
+            "revision": "728fd6e188cf121031db160fd08a673557c95e2d"
+          }
         }
       ]
     },
@@ -38,7 +59,14 @@
           "id": "scn.runnerplaywright.84313fa73033.unit",
           "level": "unit",
           "rationale": "Globbing over a temporary project.",
-          "placement": "packages/runner-playwright/tests/batch.test.ts"
+          "placement": "packages/runner-playwright/tests/batch.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:2758a0fa02f8a8982026be7766d24e93c891a7b257cdb5812a8b506d2d51c06b",
+            "via": "agent-confirmed",
+            "revision": "728fd6e188cf121031db160fd08a673557c95e2d"
+          }
         }
       ]
     },
@@ -48,7 +76,14 @@
           "id": "scn.runnerplaywright.a46678f4906b.unit",
           "level": "unit",
           "rationale": "Fake process runner.",
-          "placement": "packages/runner-playwright/tests/batch.test.ts"
+          "placement": "packages/runner-playwright/tests/batch.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:f618d8e2da88eafddc76e2050d079e1854c592e8cb64b4b23b55a5628a3bcb41",
+            "via": "agent-confirmed",
+            "revision": "728fd6e188cf121031db160fd08a673557c95e2d"
+          }
         }
       ]
     },
@@ -58,7 +93,14 @@
           "id": "scn.runnerplaywright.d5024f11702a.unit",
           "level": "unit",
           "rationale": "Same, with a setup that writes `environment.json`.",
-          "placement": "packages/runner-playwright/tests/batch.test.ts"
+          "placement": "packages/runner-playwright/tests/batch.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:2dbcc78051b60f65171be44a263c676caaaa86b41b674ed2e27025d2905a476d",
+            "via": "agent-confirmed",
+            "revision": "728fd6e188cf121031db160fd08a673557c95e2d"
+          }
         }
       ]
     },
@@ -68,7 +110,14 @@
           "id": "scn.runnerplaywright.d55e3708c9c0.unit",
           "level": "unit",
           "rationale": "Same.",
-          "placement": "packages/runner-playwright/tests/batch.test.ts"
+          "placement": "packages/runner-playwright/tests/batch.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:4ac9a6bbffa4904246343286ec7e517dba581258ae27bf0d3ded301c6344f327",
+            "via": "agent-confirmed",
+            "revision": "728fd6e188cf121031db160fd08a673557c95e2d"
+          }
         }
       ]
     },
@@ -78,7 +127,14 @@
           "id": "scn.runnerplaywright.e288adc8bf3d.integration",
           "level": "integration",
           "rationale": "The risk is the contract with the real Stele: its arguments, report reading, and stored outcomes; the pinned Stele runs `stele test` on its fixture project.",
-          "placement": "packages/runner-playwright/tests/conformance.test.ts"
+          "placement": "packages/runner-playwright/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:353aa45e06dc8feb423eaa11ac76bb724915d848a7d48c042f5a00f9085e8479",
+            "via": "agent-confirmed",
+            "revision": "728fd6e188cf121031db160fd08a673557c95e2d"
+          }
         }
       ]
     }

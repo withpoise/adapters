@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Every job runs on the maintainer's Mac (the self-hosted runner labelled
+# stele-mac), which costs no Actions minutes. GitHub's Linux runner is used
+# only after a merge to main, to keep Linux covered. Draft pull requests run
+# nothing, a new push cancels the run it supersedes, and a forked pull
+# request never runs on the Mac. Push runs `pnpm verify` locally first.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  packages:
+    name: Packages (${{ matrix.runner }})
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(github.event_name == 'push' && '["mac", "linux"]' || '["mac"]') }}
+    runs-on: ${{ matrix.runner == 'mac' && fromJSON('["self-hosted", "stele-mac"]') || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          # The Mac keeps its pnpm store between runs; only GitHub's runner needs a cache.
+          cache: ${{ matrix.runner == 'linux' && 'pnpm' || '' }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  # The contracts come from the Stele that stele-artifact.json pins. Until a
+  # private release carries them, the pin is a commit, built from source;
+  # that needs a token with read-only Contents access to jensvansteen/stele in
+  # STELE_RELEASE_TOKEN.
+  conformance:
+    name: Conformance (${{ matrix.runner }})
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(github.event_name == 'push' && '["mac", "linux"]' || '["mac"]') }}
+    runs-on: ${{ matrix.runner == 'mac' && fromJSON('["self-hosted", "stele-mac"]') || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          # The Mac keeps its pnpm store between runs; only GitHub's runner needs a cache.
+          cache: ${{ matrix.runner == 'linux' && 'pnpm' || '' }}
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.24"
+      - run: pnpm install --frozen-lockfile
+      - name: Install the pinned Stele
+        env:
+          GH_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
+        run: |
+          if jq -e '.release != null' stele-artifact.json > /dev/null; then
+            pnpm stele:install --release
+          else
+            pnpm stele:install --source
+          fi
+      - run: pnpm test
+
+  self-verify:
+    name: Verify with the pinned Stele
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
+    runs-on: [self-hosted, stele-mac]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.24"
+      - run: pnpm install --frozen-lockfile
+      - name: Install the pinned Stele
+        env:
+          GH_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
+        run: |
+          if jq -e '.release != null' stele-artifact.json > /dev/null; then
+            pnpm stele:install --release
+          else
+            pnpm stele:install --source
+          fi
+      - name: Check every specification and active change
+        run: pnpm stele check --all --annotations github

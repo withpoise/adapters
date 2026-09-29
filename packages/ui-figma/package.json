@@ -1,0 +1,38 @@
+{
+  "name": "@stele/ui-figma",
+  "version": "0.1.0",
+  "description": "A Stele UI adapter with Figma as the design provider, capturing Storybook stories and screens of the running app",
+  "license": "MIT",
+  "author": "Jens Van Steen <jensvansteen@icloud.com>",
+  "type": "module",
+  "bin": { "stele-ui-figma": "./src/cli.ts" },
+  "exports": { ".": "./src/index.ts" },
+  "publishConfig": {
+    "bin": { "stele-ui-figma": "./dist/cli.js" },
+    "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } }
+  },
+  "files": ["dist/"],
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --test --test-reporter=spec \"tests/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@stele/adapter-kit": "workspace:*"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.40"
+  },
+  "peerDependenciesMeta": {
+    "playwright": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/node": "24.13.6",
+    "@types/pngjs": "6.0.5",
+    "ajv": "8.20.0",
+    "playwright": "1.63.0",
+    "pngjs": "7.0.0",
+    "typescript": "5.9.3"
+  }
+}

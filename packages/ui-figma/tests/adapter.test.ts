@@ -1,0 +1,146 @@
+// The adapter's side of Stele's UI contract, with Figma and the browser
+// replaced by fakes: what a discovery writes, what a capture renders and
+// reports, and when the adapter refuses or reports the provider unavailable.
+// Ported from the Coloc pilot's adapter tests.
+import assert from "node:assert/strict";
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { test } from "node:test";
+import { UNAVAILABLE } from "@stele/adapter-kit";
+import { capture, discover, figmaDesignDigest, runRequest } from "../src/adapter.ts";
+import { captureOf, componentMapping, fixture, LOCATOR, scope, screenMapping, solid } from "./fixtures.ts";
+
+// @verifies scn.uifigma.146111ca1682.unit
+test("writes one member per mapping entry with a render for each variant it has a design for", async () => {
+  const { root, options } = fixture(screenMapping, {});
+  const variants = [
+    { key: "desktop", environment: { viewport: { width: 1440, height: 1000 } } },
+    { key: "mobile", environment: { viewport: { width: 375, height: 812 } } },
+  ];
+  await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("surface-set", variants)] }, options);
+  const inventory = JSON.parse(readFileSync(path.join(root, "artifacts/ui/inventories/scope.json"), "utf8"));
+  assert.equal(inventory.provider, "figma");
+  assert.equal(inventory.revision, "42");
+  assert.deepEqual(
+    inventory.members.map((member: { key: string; kind: string; variants: object }) => [member.key, member.kind, member.variants]),
+    [
+      ["rents", "screen", { desktop: ["render"] }],
+      ["login", "screen", { desktop: ["render"], mobile: ["render"] }],
+    ],
+  );
+  for (const member of inventory.members) {
+    assert.match(member.sourceDigest, /^sha256:[0-9a-f]{64}$/);
+  }
+});
+
+// @verifies scn.uifigma.1747d794a359.unit
+test("renders each mapped story, judges it against its Figma variant, and writes the three images", async () => {
+  const { root, options, calls } = fixture(componentMapping, {
+    "1:1": solid(20, 10, [254, 206, 31]),
+    "1:2": solid(46, 36, [27, 153, 139]),
+  });
+  const entries = await capture(
+    {
+      schemaVersion: 1,
+      operation: "capture",
+      revision: "r",
+      outputDir: "artifacts/ui/captures/run",
+      scopes: [scope("component-set", [{ key: "storybook", environment: {} }])],
+      captures: [captureOf("button-primary-md", "storybook"), captureOf("switch-on", "storybook")],
+    },
+    options,
+  );
+  assert.deepEqual(
+    entries.map((entry) => [entry.member, entry.status]),
+    [
+      ["button-primary-md", "matched"],
+      ["switch-on", "mismatched"],
+    ],
+  );
+  const mismatched = entries[1];
+  assert.ok(mismatched?.diff !== undefined && mismatched.expected !== undefined && mismatched.actual !== undefined);
+  assert.equal(mismatched.designDigest, figmaDesignDigest(LOCATOR));
+  assert.match(mismatched.reason ?? "", /content pixels differ/);
+  assert.ok(readFileSync(path.join(root, mismatched.diff.ref)).length > 0);
+  const stories = calls.filter((call) => "story" in (call as object)) as { story: unknown[] }[];
+  assert.equal(stories.length, 2);
+  assert.deepEqual(stories[0]?.story.slice(0, 3), ["http://sb", "atoms-button--playground", { variant: "primary" }]);
+});
+
+// @verifies scn.uifigma.1747d794a359.unit
+test("opens each mapped screen as its user at the variant viewport and judges it against its frame", async () => {
+  const { options, calls } = fixture(screenMapping, {
+    "2:1": solid(40, 30, [245, 246, 247]),
+    "2:3": solid(40, 30, [0, 0, 0]),
+  });
+  const entries = await capture(
+    {
+      schemaVersion: 1,
+      operation: "capture",
+      revision: "r",
+      outputDir: "artifacts/ui/captures/run",
+      scopes: [scope("surface-set", [])],
+      captures: [
+        captureOf("rents", "desktop", { viewport: { width: 1440, height: 1000 } }),
+        captureOf("login", "mobile", { viewport: { width: 375, height: 812 } }),
+      ],
+    },
+    options,
+  );
+  assert.deepEqual(
+    entries.map((entry) => [entry.member, entry.status, entry.environment.platform]),
+    [
+      ["rents", "matched", "chromium"],
+      ["login", "mismatched", "chromium"],
+    ],
+  );
+  const screens = calls.filter((call) => "screen" in (call as object)).map((call) => (call as { screen: { route: string; viewport: object; user?: string } }).screen);
+  assert.deepEqual(
+    screens.map(({ route, viewport, user }) => ({ route, viewport, user })),
+    [
+      { route: "/rents", viewport: { width: 1440, height: 1000 }, user: "resident@example.com" },
+      { route: "/login", viewport: { width: 375, height: 812 }, user: undefined },
+    ],
+  );
+});
+
+// @verifies scn.uifigma.9ae3a6ff0875.unit
+test("exits with code 3 and writes no result when no Figma token is configured", async () => {
+  const { root } = fixture(componentMapping, {});
+  writeFileSync(
+    path.join(root, "request.json"),
+    JSON.stringify({ schemaVersion: 1, operation: "capture", revision: "r", outputDir: "out", result: "result.json", scopes: [scope("component-set", [])], captures: [] }),
+  );
+  const lines: string[] = [];
+  assert.equal(await runRequest("request.json", root, (line) => lines.push(line), { FIGMA_ENV_FILE: path.join(root, "missing.env") }), UNAVAILABLE);
+  assert.match(lines.join("\n"), /Figma is unavailable/);
+  assert.throws(() => readFileSync(path.join(root, "result.json")));
+});
+
+// @verifies scn.uifigma.9ae3a6ff0875.unit
+test("exits with code 3 when Storybook is not reachable for a capture", async () => {
+  const { root } = fixture(componentMapping, {});
+  writeFileSync(
+    path.join(root, "request.json"),
+    JSON.stringify({ schemaVersion: 1, operation: "capture", revision: "r", outputDir: "out", result: "result.json", scopes: [scope("component-set", [])], captures: [] }),
+  );
+  const lines: string[] = [];
+  const code = await runRequest("request.json", root, (line) => lines.push(line), { FIGMA_TOKEN: "t", STELE_UI_STORYBOOK_URL: "http://127.0.0.1:9" });
+  assert.equal(code, UNAVAILABLE);
+  assert.match(lines.join("\n"), /storybook is unavailable at http:\/\/127.0.0.1:9/);
+});
+
+// @verifies scn.uifigma.02a717ad530f.unit
+test("refuses a design locator without a pinned version, or with a digest that is not its own", async () => {
+  const { options } = fixture(componentMapping, {});
+  const unpinned = "https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/Design-system";
+  const moving = { ...scope("component-set", []), design: { provider: "figma", locator: unpinned, digest: figmaDesignDigest(unpinned) } };
+  await assert.rejects(discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [moving] }, options), /must pin a version-id/);
+  const forged = { ...scope("component-set", []), design: { provider: "figma", locator: LOCATOR, digest: `sha256:${"0".repeat(64)}` } };
+  const [entry] = await capture(
+    { schemaVersion: 1, operation: "capture", revision: "r", outputDir: "out", scopes: [forged], captures: [captureOf("switch-on", "storybook")] },
+    options,
+  );
+  assert.equal(entry?.status, "error");
+  assert.match(entry?.reason ?? "", /not the SHA-256 of its locator/);
+});

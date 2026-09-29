@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "changeId": "ui-figma",
+  "scenarios": {
+    "scn.uifigma.02a717ad530f": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.02a717ad530f.unit",
+          "level": "unit",
+          "rationale": "Pure over the request, with fakes.",
+          "placement": "packages/ui-figma/tests/adapter.test.ts"
+        }
+      ]
+    },
+    "scn.uifigma.146111ca1682": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.146111ca1682.unit",
+          "level": "unit",
+          "rationale": "A fake Figma client; the inventory is file output.",
+          "placement": "packages/ui-figma/tests/adapter.test.ts"
+        }
+      ]
+    },
+    "scn.uifigma.1747d794a359": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.1747d794a359.unit",
+          "level": "unit",
+          "rationale": "Fakes render fixed images; the judgement is the kit's.",
+          "placement": "packages/ui-figma/tests/adapter.test.ts"
+        }
+      ]
+    },
+    "scn.uifigma.3b0a9cd56f28": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.3b0a9cd56f28.unit",
+          "level": "unit",
+          "rationale": "Pure over node documents.",
+          "placement": "packages/ui-figma/tests/figma.test.ts"
+        }
+      ]
+    },
+    "scn.uifigma.5ab72291ea73": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.5ab72291ea73.unit",
+          "level": "unit",
+          "rationale": "Schema validation in process against the pinned Stele's schemas.",
+          "placement": "packages/ui-figma/tests/conformance.test.ts"
+        }
+      ]
+    },
+    "scn.uifigma.9ae3a6ff0875": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.9ae3a6ff0875.unit",
+          "level": "unit",
+          "rationale": "Environment-driven; an unreachable local port stands for a missing Storybook.",
+          "placement": "packages/ui-figma/tests/adapter.test.ts"
+        }
+      ]
+    },
+    "scn.uifigma.dddf965f3445": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.dddf965f3445.integration",
+          "level": "integration",
+          "rationale": "The risk is the contract with the real Stele: its request, provider allowlist, and inventory validation; a fake Figma API serves the nodes.",
+          "placement": "packages/ui-figma/tests/conformance.test.ts"
+        }
+      ]
+    }
+  }
+}

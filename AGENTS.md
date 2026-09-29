@@ -23,5 +23,5 @@ Stele's runner and UI/design-provider adapters, as separate packages of one pnpm
 ## Working here
 
 - Node 24 and pnpm. Packages are erasable TypeScript run directly by Node; `pnpm build` emits `dist/` for publishing.
-- `pnpm test` and `pnpm typecheck` before review; conformance tests need the pinned Stele (`pnpm stele:install --checkout <stele checkout>`).
+- `pnpm verify` before review (the pre-push hook runs it): the pinned Stele, typecheck, tests, and `stele check --all`, as CI does. Conformance tests need the pinned Stele (`pnpm stele:install --checkout <stele checkout>`).
 - Plan each change with OpenSpec under `openspec/changes/<change>` and check it with the pinned Stele (`pnpm stele verify --stage proposal --change <change>`, then `pnpm stele check --change <change>`). Plan approvals (`stele approve`) are the maintainer's; an agent never records one.

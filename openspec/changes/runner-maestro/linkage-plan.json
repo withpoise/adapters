@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 2,
+  "changeId": "runner-maestro",
+  "scenarios": {
+    "scn.runnermaestro.015212d9636d": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.015212d9636d.unit",
+          "level": "unit",
+          "rationale": "The contract with the environment is the command and variables; a fake process runner records them.",
+          "placement": "packages/runner-maestro/tests/batch.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:0acfc5150f28d6e2ef4f4a6b74c0190d3506d2ce16afee7fb43abf41e647560f",
+            "via": "agent-confirmed",
+            "revision": "ec399439671fe9a5a2788d9e978e547bc4b66264"
+          }
+        }
+      ]
+    },
+    "scn.runnermaestro.08f0c02200b0": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.08f0c02200b0.unit",
+          "level": "unit",
+          "rationale": "Fake device and process runner.",
+          "placement": "packages/runner-maestro/tests/run.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:687d425c26f13aff857815dd1263058c26fb29a88cb7fa8be4edb224f160ed28",
+            "via": "agent-confirmed",
+            "revision": "ec399439671fe9a5a2788d9e978e547bc4b66264"
+          }
+        }
+      ]
+    },
+    "scn.runnermaestro.5ae9f34d9ce6": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.5ae9f34d9ce6.unit",
+          "level": "unit",
+          "rationale": "Fake device and process runner; the report is read back with the kit.",
+          "placement": "packages/runner-maestro/tests/run.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:3648ee797d8a1fb73eb664bd0dca380b4b0a17dd310b3ae9cea3de1d1bf133f5",
+            "via": "agent-confirmed",
+            "revision": "ec399439671fe9a5a2788d9e978e547bc4b66264"
+          }
+        }
+      ]
+    },
+    "scn.runnermaestro.7e7d59070cad": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.7e7d59070cad.integration",
+          "level": "integration",
+          "rationale": "The risk is the contract with the real Stele across the outer and inner processes; stand-ins replace only the Mac tools.",
+          "placement": "packages/runner-maestro/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:17c61bee71119f600272e97cfdbba6a5c35847938474c87bd19d95bd4cd8a236",
+            "via": "agent-confirmed",
+            "revision": "ec399439671fe9a5a2788d9e978e547bc4b66264"
+          }
+        }
+      ]
+    },
+    "scn.runnermaestro.8fa1d69ea048": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.8fa1d69ea048.unit",
+          "level": "unit",
+          "rationale": "Importing temporary journey files in process.",
+          "placement": "packages/runner-maestro/tests/journey.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:b379775ea8d27f5e40ba889b0357f4d51fc34cce455af04d61546d62cd89ffff",
+            "via": "agent-confirmed",
+            "revision": "ec399439671fe9a5a2788d9e978e547bc4b66264"
+          }
+        }
+      ]
+    },
+    "scn.runnermaestro.9cb4b0d24a7c": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.9cb4b0d24a7c.unit",
+          "level": "unit",
+          "rationale": "Pure text logic.",
+          "placement": "packages/runner-maestro/tests/build.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:1b30d2a4ae4b9249e989ef64b97e4f41c426398bcd83bb3f34e47ecd25c3bd84",
+            "via": "agent-confirmed",
+            "revision": "ec399439671fe9a5a2788d9e978e547bc4b66264"
+          }
+        }
+      ]
+    },
+    "scn.runnermaestro.b73e1f38c10c": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.b73e1f38c10c.unit",
+          "level": "unit",
+          "rationale": "A fake process runner stands in for the build and codesign; the cache is file-system logic.",
+          "placement": "packages/runner-maestro/tests/build.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:7ae169fec4555b576b38d7dc801f5d1c0ceffccb905697681b3e8d08da7c0ae9",
+            "via": "agent-confirmed",
+            "revision": "ec399439671fe9a5a2788d9e978e547bc4b66264"
+          }
+        }
+      ]
+    },
+    "scn.runnermaestro.c7b7cb41a5fc": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.c7b7cb41a5fc.unit",
+          "level": "unit",
+          "rationale": "Same.",
+          "placement": "packages/runner-maestro/tests/run.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:266be3fba793ef5acbca926416e9040e556d6bab082c7066b8129966f20c4dca",
+            "via": "agent-confirmed",
+            "revision": "ec399439671fe9a5a2788d9e978e547bc4b66264"
+          }
+        }
+      ]
+    },
+    "scn.runnermaestro.c8ccd2c7cb32": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.c8ccd2c7cb32.unit",
+          "level": "unit",
+          "rationale": "Pure over a device listing.",
+          "placement": "packages/runner-maestro/tests/device.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:382dfbfae099ccafab9f1b3be7f0a35e408c6263d98ff38c646964425f1c6b85",
+            "via": "agent-confirmed",
+            "revision": "ec399439671fe9a5a2788d9e978e547bc4b66264"
+          }
+        }
+      ]
+    },
+    "scn.runnermaestro.e19236576843": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.e19236576843.unit",
+          "level": "unit",
+          "rationale": "Lock logic over a temporary folder.",
+          "placement": "packages/runner-maestro/tests/batch.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:04cf9d9de4dfbd449e7418bc588ca736b2ef594b108d72fa190b2e99844a3157",
+            "via": "agent-confirmed",
+            "revision": "ec399439671fe9a5a2788d9e978e547bc4b66264"
+          }
+        }
+      ]
+    }
+  }
+}

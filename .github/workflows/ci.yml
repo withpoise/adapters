@@ -63,6 +63,8 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version: "1.24"
+          # The Mac already holds its modules; restoring a cache would write into its home.
+          cache: ${{ matrix.runner == 'linux' }}
       - run: pnpm install --frozen-lockfile
       - name: Install the pinned Stele
         env:
@@ -88,6 +90,8 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version: "1.24"
+          # The Mac already holds its modules; restoring a cache would write into its home.
+          cache: false
       - run: pnpm install --frozen-lockfile
       - name: Install the pinned Stele
         env:

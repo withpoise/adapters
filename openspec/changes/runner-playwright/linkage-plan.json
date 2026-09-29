@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 2,
+  "changeId": "runner-playwright",
+  "scenarios": {
+    "scn.runnerplaywright.1887d81ecc83": {
+      "evidence": [
+        {
+          "id": "scn.runnerplaywright.1887d81ecc83.unit",
+          "level": "unit",
+          "rationale": "Fake process runner and an abort signal.",
+          "placement": "packages/runner-playwright/tests/batch.test.ts"
+        }
+      ]
+    },
+    "scn.runnerplaywright.28d98f2cded1": {
+      "evidence": [
+        {
+          "id": "scn.runnerplaywright.28d98f2cded1.unit",
+          "level": "unit",
+          "rationale": "The contract with the environment is the command and variables; a fake process runner records them.",
+          "placement": "packages/runner-playwright/tests/batch.test.ts"
+        }
+      ]
+    },
+    "scn.runnerplaywright.6f62f189365c": {
+      "evidence": [
+        {
+          "id": "scn.runnerplaywright.6f62f189365c.unit",
+          "level": "unit",
+          "rationale": "Pure reading.",
+          "placement": "packages/runner-playwright/tests/config.test.ts"
+        }
+      ]
+    },
+    "scn.runnerplaywright.84313fa73033": {
+      "evidence": [
+        {
+          "id": "scn.runnerplaywright.84313fa73033.unit",
+          "level": "unit",
+          "rationale": "Globbing over a temporary project.",
+          "placement": "packages/runner-playwright/tests/batch.test.ts"
+        }
+      ]
+    },
+    "scn.runnerplaywright.a46678f4906b": {
+      "evidence": [
+        {
+          "id": "scn.runnerplaywright.a46678f4906b.unit",
+          "level": "unit",
+          "rationale": "Fake process runner.",
+          "placement": "packages/runner-playwright/tests/batch.test.ts"
+        }
+      ]
+    },
+    "scn.runnerplaywright.d5024f11702a": {
+      "evidence": [
+        {
+          "id": "scn.runnerplaywright.d5024f11702a.unit",
+          "level": "unit",
+          "rationale": "Same, with a setup that writes `environment.json`.",
+          "placement": "packages/runner-playwright/tests/batch.test.ts"
+        }
+      ]
+    },
+    "scn.runnerplaywright.d55e3708c9c0": {
+      "evidence": [
+        {
+          "id": "scn.runnerplaywright.d55e3708c9c0.unit",
+          "level": "unit",
+          "rationale": "Same.",
+          "placement": "packages/runner-playwright/tests/batch.test.ts"
+        }
+      ]
+    },
+    "scn.runnerplaywright.e288adc8bf3d": {
+      "evidence": [
+        {
+          "id": "scn.runnerplaywright.e288adc8bf3d.integration",
+          "level": "integration",
+          "rationale": "The risk is the contract with the real Stele: its arguments, report reading, and stored outcomes; the pinned Stele runs `stele test` on its fixture project.",
+          "placement": "packages/runner-playwright/tests/conformance.test.ts"
+        }
+      ]
+    }
+  }
+}

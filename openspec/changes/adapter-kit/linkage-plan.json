@@ -8,7 +8,14 @@
           "id": "scn.adapterkit.0c56c52ed4cc.unit",
           "level": "unit",
           "rationale": "Schema validation of recorded and produced documents in process.",
-          "placement": "packages/adapter-kit/tests/conformance.test.ts"
+          "placement": "packages/adapter-kit/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:0043710a3003c2a48ddd6fbecc1e97d9d715f8cebfa728ee81675c6af5fba67b",
+            "via": "agent-confirmed",
+            "revision": "f51fc1cf37cc61f2f574306752754b1d9713fb53"
+          }
         }
       ]
     },
@@ -18,7 +25,14 @@
           "id": "scn.adapterkit.1b93617ca5ae.unit",
           "level": "unit",
           "rationale": "Pure reading of temporary files.",
-          "placement": "packages/adapter-kit/tests/ui-contract.test.ts"
+          "placement": "packages/adapter-kit/tests/ui-contract.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:a52b86760d0c4dac0f9bf81819393e895c417f6758a648843c30ff13cad68064",
+            "via": "agent-confirmed",
+            "revision": "f51fc1cf37cc61f2f574306752754b1d9713fb53"
+          }
         }
       ]
     },
@@ -28,7 +42,14 @@
           "id": "scn.adapterkit.4b462baa61cc.unit",
           "level": "unit",
           "rationale": "The pilot's judgement on synthetic images; no browser is needed to compare two PNGs.",
-          "placement": "packages/adapter-kit/tests/image-compare.test.ts"
+          "placement": "packages/adapter-kit/tests/image-compare.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:387a4a1a629d64b6472b0452be58d312224ad47036050fc5761116d8d45ed0c3",
+            "via": "agent-confirmed",
+            "revision": "f51fc1cf37cc61f2f574306752754b1d9713fb53"
+          }
         }
       ]
     },
@@ -38,7 +59,14 @@
           "id": "scn.adapterkit.6d0028cfd3b1.unit",
           "level": "unit",
           "rationale": "Parsing Stele's recorded arguments is pure; the risk is the contract, which the recorded file carries.",
-          "placement": "packages/adapter-kit/tests/conformance.test.ts"
+          "placement": "packages/adapter-kit/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:3a8597135bc50b38b47ea84260336855f8e6cd8b6aa326937ab8b4ee2c67f834",
+            "via": "agent-confirmed",
+            "revision": "f51fc1cf37cc61f2f574306752754b1d9713fb53"
+          }
         }
       ]
     },
@@ -48,7 +76,14 @@
           "id": "scn.adapterkit.892dc8e0dbc2.unit",
           "level": "unit",
           "rationale": "Pure round trip; the runners' own conformance runs Stele on such reports.",
-          "placement": "packages/adapter-kit/tests/conformance.test.ts"
+          "placement": "packages/adapter-kit/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:456148b562638e14d20d65d656df949383e3bc6e9a394f60373449a15e81a927",
+            "via": "agent-confirmed",
+            "revision": "f51fc1cf37cc61f2f574306752754b1d9713fb53"
+          }
         }
       ]
     },
@@ -58,7 +93,14 @@
           "id": "scn.adapterkit.9022de6a97c6.unit",
           "level": "unit",
           "rationale": "File-system logic over a temporary folder.",
-          "placement": "packages/adapter-kit/tests/lock.test.ts"
+          "placement": "packages/adapter-kit/tests/lock.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:f07c0a6b17d3633268ec862f82608e59ebd36e2d009ccaf2876a856d2fc1e8ae",
+            "via": "agent-confirmed",
+            "revision": "f51fc1cf37cc61f2f574306752754b1d9713fb53"
+          }
         }
       ]
     },
@@ -68,7 +110,14 @@
           "id": "scn.adapterkit.b3243f6342ca.unit",
           "level": "unit",
           "rationale": "Each refusal is a pure decision over the commit, status, digest, or receipt; creating repositories in tests is what jensvansteen/stele#53 warns against.",
-          "placement": "tooling/tests/pin.test.ts"
+          "placement": "tooling/tests/pin.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:82b98c537a9858d0f8201ea8299eb6c9cb83985cc063a1c8fa4ab5f4f2c3cf9b",
+            "via": "agent-confirmed",
+            "revision": "f51fc1cf37cc61f2f574306752754b1d9713fb53"
+          }
         }
       ]
     },
@@ -78,7 +127,14 @@
           "id": "scn.adapterkit.e00222e983cf.unit",
           "level": "unit",
           "rationale": "Pure parsing.",
-          "placement": "packages/adapter-kit/tests/stele-arguments.test.ts"
+          "placement": "packages/adapter-kit/tests/stele-arguments.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:84f907a4c44ab5f8e43bea9bbcb21b62f2b9fe4c7ddd208b85a09fb7afb0ff0b",
+            "via": "agent-confirmed",
+            "revision": "f51fc1cf37cc61f2f574306752754b1d9713fb53"
+          }
         }
       ]
     },
@@ -88,7 +144,14 @@
           "id": "scn.adapterkit.f5b9c2fb3af5.unit",
           "level": "unit",
           "rationale": "Compares the kit's reading of the recorded report with the outcomes Stele recorded from it.",
-          "placement": "packages/adapter-kit/tests/conformance.test.ts"
+          "placement": "packages/adapter-kit/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:8054ec32f936f52e1ab777f949f5bc2196e3b794d74a298300792e5bed0d6675",
+            "via": "agent-confirmed",
+            "revision": "f51fc1cf37cc61f2f574306752754b1d9713fb53"
+          }
         }
       ]
     }

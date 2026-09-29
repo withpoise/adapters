@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "changeId": "runner-maestro",
+  "scenarios": {
+    "scn.runnermaestro.015212d9636d": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.015212d9636d.unit",
+          "level": "unit",
+          "rationale": "The contract with the environment is the command and variables; a fake process runner records them.",
+          "placement": "packages/runner-maestro/tests/batch.test.ts"
+        }
+      ]
+    },
+    "scn.runnermaestro.08f0c02200b0": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.08f0c02200b0.unit",
+          "level": "unit",
+          "rationale": "Fake device and process runner.",
+          "placement": "packages/runner-maestro/tests/run.test.ts"
+        }
+      ]
+    },
+    "scn.runnermaestro.5ae9f34d9ce6": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.5ae9f34d9ce6.unit",
+          "level": "unit",
+          "rationale": "Fake device and process runner; the report is read back with the kit.",
+          "placement": "packages/runner-maestro/tests/run.test.ts"
+        }
+      ]
+    },
+    "scn.runnermaestro.7e7d59070cad": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.7e7d59070cad.integration",
+          "level": "integration",
+          "rationale": "The risk is the contract with the real Stele across the outer and inner processes; stand-ins replace only the Mac tools.",
+          "placement": "packages/runner-maestro/tests/conformance.test.ts"
+        }
+      ]
+    },
+    "scn.runnermaestro.8fa1d69ea048": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.8fa1d69ea048.unit",
+          "level": "unit",
+          "rationale": "Importing temporary journey files in process.",
+          "placement": "packages/runner-maestro/tests/journey.test.ts"
+        }
+      ]
+    },
+    "scn.runnermaestro.9cb4b0d24a7c": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.9cb4b0d24a7c.unit",
+          "level": "unit",
+          "rationale": "Pure text logic.",
+          "placement": "packages/runner-maestro/tests/build.test.ts"
+        }
+      ]
+    },
+    "scn.runnermaestro.b73e1f38c10c": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.b73e1f38c10c.unit",
+          "level": "unit",
+          "rationale": "A fake process runner stands in for the build and codesign; the cache is file-system logic.",
+          "placement": "packages/runner-maestro/tests/build.test.ts"
+        }
+      ]
+    },
+    "scn.runnermaestro.c7b7cb41a5fc": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.c7b7cb41a5fc.unit",
+          "level": "unit",
+          "rationale": "Same.",
+          "placement": "packages/runner-maestro/tests/run.test.ts"
+        }
+      ]
+    },
+    "scn.runnermaestro.c8ccd2c7cb32": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.c8ccd2c7cb32.unit",
+          "level": "unit",
+          "rationale": "Pure over a device listing.",
+          "placement": "packages/runner-maestro/tests/device.test.ts"
+        }
+      ]
+    },
+    "scn.runnermaestro.e19236576843": {
+      "evidence": [
+        {
+          "id": "scn.runnermaestro.e19236576843.unit",
+          "level": "unit",
+          "rationale": "Lock logic over a temporary folder.",
+          "placement": "packages/runner-maestro/tests/batch.test.ts"
+        }
+      ]
+    }
+  }
+}

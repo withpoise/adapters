@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "changeId": "ui-figma",
+  "scenarios": {
+    "scn.uifigma.02a717ad530f": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.02a717ad530f.unit",
+          "level": "unit",
+          "rationale": "Pure over the request, with fakes.",
+          "placement": "packages/ui-figma/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:7d46f0fa4c7b083ddbec759cb17cfb9abef51372b265add2d53bfd1b01ea9b88",
+            "via": "agent-confirmed",
+            "revision": "1a6410187fe2ff68b5310b5f098575a025bfeee3"
+          }
+        }
+      ]
+    },
+    "scn.uifigma.146111ca1682": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.146111ca1682.unit",
+          "level": "unit",
+          "rationale": "A fake Figma client; the inventory is file output.",
+          "placement": "packages/ui-figma/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:855ed36a15a026eead834d739e6ba79832eedd8412aafc5dbca573ec5cfb7197",
+            "via": "agent-confirmed",
+            "revision": "1a6410187fe2ff68b5310b5f098575a025bfeee3"
+          }
+        }
+      ]
+    },
+    "scn.uifigma.1747d794a359": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.1747d794a359.unit",
+          "level": "unit",
+          "rationale": "Fakes render fixed images; the judgement is the kit's.",
+          "placement": "packages/ui-figma/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:f9f746d70e6a3ead7b845d3315cca6b5211bedd7d457a3ed646a5d5fe699706f",
+            "via": "agent-confirmed",
+            "revision": "1a6410187fe2ff68b5310b5f098575a025bfeee3"
+          }
+        }
+      ]
+    },
+    "scn.uifigma.3b0a9cd56f28": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.3b0a9cd56f28.unit",
+          "level": "unit",
+          "rationale": "Pure over node documents.",
+          "placement": "packages/ui-figma/tests/figma.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:773c3664d8cfd355dbe7675e3637b53d4890a64d9b3eec9fbc765d5320d75b4a",
+            "via": "agent-confirmed",
+            "revision": "1a6410187fe2ff68b5310b5f098575a025bfeee3"
+          }
+        }
+      ]
+    },
+    "scn.uifigma.5ab72291ea73": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.5ab72291ea73.unit",
+          "level": "unit",
+          "rationale": "Schema validation in process against the pinned Stele's schemas.",
+          "placement": "packages/ui-figma/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:14c33a7c1e56a8199b2db0e36173abf6aa46e6b9c4bd567ba27e127f7ac0a1ca",
+            "via": "agent-confirmed",
+            "revision": "1a6410187fe2ff68b5310b5f098575a025bfeee3"
+          }
+        }
+      ]
+    },
+    "scn.uifigma.9ae3a6ff0875": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.9ae3a6ff0875.unit",
+          "level": "unit",
+          "rationale": "Environment-driven; an unreachable local port stands for a missing Storybook.",
+          "placement": "packages/ui-figma/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:c6dfae1caa82ddd40b3f5085b0023c6cb529ba1d969119371a127fc8e18411e6",
+            "via": "agent-confirmed",
+            "revision": "1a6410187fe2ff68b5310b5f098575a025bfeee3"
+          }
+        }
+      ]
+    },
+    "scn.uifigma.dddf965f3445": {
+      "evidence": [
+        {
+          "id": "scn.uifigma.dddf965f3445.integration",
+          "level": "integration",
+          "rationale": "The risk is the contract with the real Stele: its request, provider allowlist, and inventory validation; a fake Figma API serves the nodes.",
+          "placement": "packages/ui-figma/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:c571babd6471d50862aafcbc5962453c16635fda2561ef9186a8178db0e3c0c1",
+            "via": "agent-confirmed",
+            "revision": "1a6410187fe2ff68b5310b5f098575a025bfeee3"
+          }
+        }
+      ]
+    }
+  }
+}

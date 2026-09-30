@@ -69,12 +69,12 @@ A checkpoint's key SHALL be the key of the mapping entry whose frame name matche
 
 The flow's order SHALL be the order of the first planned variant that has a source. Each later variant, in plan order, SHALL insert the checkpoints it adds right after their predecessor in that variant, or first when they have none. Two variants that order shared checkpoints differently SHALL fail discovery, naming both variants.
 
-A design frame with no mapping entry SHALL still be a checkpoint. Its captures SHALL be errors that name the missing route. The inventory's checkpoint members SHALL carry orders 1, 2, … and list every planned variant.
+A design frame with no mapping entry SHALL still be a checkpoint. Its captures SHALL be errors that name the missing route. The inventory's checkpoint members SHALL carry orders 1, 2, … and list every planned variant, a variant without the checkpoint's frame as a missing design.
 
 #### Scenario: Merge the variants' orders
 Verification-ID: scn.designflows.b8fb0c9cf3ff
 - **WHEN** the desktop source orders Cart, Payment, and Receipt, and the mobile source orders Cart, Menu, and Payment
-- **THEN** the checkpoints are cart, menu, payment, and receipt in that order, menu lists desktop without captures, and receipt lists mobile without captures
+- **THEN** the checkpoints are cart, menu, payment, and receipt in that order, menu lists desktop with a render and no design, and receipt lists mobile with a render and no design
 
 #### Scenario: Refuse variants that disagree on the order
 Verification-ID: scn.designflows.232f3972d5bf

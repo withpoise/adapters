@@ -36,7 +36,7 @@ Discovery SHALL read each selected story's `parameters.design` in the designs ad
 #### Scenario: Link stories to Figma nodes
 Verification-ID: scn.storybookinventory.c3d1ed841aef
 - **WHEN** one story has a single Figma entry, one has an array with a `light` and a `dark` entry, and one has none, in a scope that plans light and dark
-- **THEN** the first story's design in both variants is its node, the second's are the two named nodes, and the third lists both variants without captures or a declaration
+- **THEN** the first story's design in both variants is its node, the second's are the two named nodes, and the third lists both variants with a render and no declaration
 
 #### Scenario: Link stories to Paper nodes
 Verification-ID: scn.storybookinventory.bad67674fd97

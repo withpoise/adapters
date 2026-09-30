@@ -48,12 +48,7 @@ Task 0.1 re-pins before any code. If rc.15 is published, it is pinned from its r
 
 After the re-pin, the existing ui-figma, ui-paper, and kit conformance tests must pass unchanged. That shows the additive schema change broke nothing.
 
-The re-pin also settles two contract facts this plan relies on:
-
-- core accepts a variant listed with an empty kinds array;
-- core classifies that variant as `missing-*`, not `not-applicable`.
-
-If either fails, the plan is revised before 1.x.
+The re-pin checked one contract fact this plan relied on, and it failed: rc.15 rejects a variant listed with an empty kinds array ("variant mobile lists no capture kinds"), and it requests a capture for every listed variant, including missing and not-applicable ones. Its own review-snapshot fixture captures both. The plan was revised accordingly (decision 9), with the maintainer's agreement.
 
 ### 2. Where the shared pieces live
 
@@ -118,8 +113,8 @@ The order comes from the first planned variant with a source. Later variants ins
 The members' variant lists are as follows:
 
 - a variant with the frame gets `render`, plus `recording` on the flow's last checkpoint when the variant is recorded;
-- a variant with a `notApplicable` reason gets `[]` and the reason;
-- any other planned variant gets `[]`, which is a missing design.
+- a variant with a `notApplicable` reason gets `render` and the reason, and is judged against the serving design (decision 9);
+- any other planned variant gets `render` and no declaration, which is a missing design whose capture is `unavailable`.
 
 ### 7. Paper flow digest
 
@@ -155,7 +150,12 @@ Every member lists every planned variant (decision 6's cases, the same for scree
 
 Screens gain `notApplicable: {<variant>: reason}`. Components gain optional per-variant nodes, `figma.variants` or `paper.variants`, next to the node for every variant.
 
-Screen inventories change, because unmapped planned variants now appear with `[]`. The inventory digest changes once, so approvals go stale once, which core's migration note expects.
+Every listed variant plans `render`: rc.15 needs at least one capture kind per listed variant, and it captures every one.
+
+- **Not applicable:** the render is judged against the member's design in the first planned variant that has one, the design that serves it. A member without any design makes it an error.
+- **Missing:** the capture is `unavailable` with "no <provider> design for variant <v>". It is never judged against a fallback design, because a mobile render against a desktop frame would be a false mismatch. `unavailable` keeps the UI verdict short of `passed` until the variant is designed, marked not applicable, or unplanned.
+
+Screen inventories change, because unmapped planned variants now appear with `render`. The inventory digest changes once, so approvals go stale once, which core's migration note expects.
 
 ### 10. Thumbnails
 
@@ -210,7 +210,7 @@ Neither is built here, and no requirement names Code Connect.
 ## Risks / Trade-offs
 
 - [rc.15 is not released when implementation starts] → Pin the #81 merge commit (decision 1). Conformance needs `pnpm stele:install --source`, which CI already falls back to.
-- [Core might treat `variants: {v: []}` differently than planned] → Task 0.1 checks it against rc.15's schema and a real `stele ui show` before any adapter work.
+- [A missing design keeps the UI verdict `unavailable` whatever the coverage policy] → Intended: Stele captures every listed variant, and only a design, a `notApplicable` reason, or unplanning the variant makes the capture meaningful.
 - [Designers name frames inconsistently across variants] → Unmatched frames become their own checkpoints, visible as `added` with capture errors, rather than silently merging. Alignment conflicts fail with both variants named.
 - [Prototypes with navigation chrome branch everywhere] → `via` makes the path explicit. Sections remain available.
 - [Moving a frame across a row boundary reorders the flow] → Intended: the flow's order is what the canvas shows. It surfaces as `moved`, and for Paper as a new digest.
@@ -228,7 +228,7 @@ Neither is built here, and no requirement names Code Connect.
 
 ## Verification plan
 
-Approved by jensvansteen on 2026-09-30, confirmed in chat.
+Approved by jensvansteen on 2026-09-30, confirmed in chat. The rc.15 revision reworded three scenarios, so their four entries await re-approval.
 
 | Scenario | Level | Evidence ID | Placement | Rationale |
 |---|---|---|---|---|

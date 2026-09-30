@@ -7,24 +7,24 @@ Lets Stele show which members of a Figma or Paper UI scope have a design in each
 
 ### Requirement: Declare each member's design per variant
 Verification-ID: req.designcoveragedata.3785b7237b9a
-`@stele/ui-figma` and `@stele/ui-paper` SHALL list every planned variant on every inventory member: screens, components, stories, and checkpoints. Each variant SHALL be one of three cases.
+`@stele/ui-figma` and `@stele/ui-paper` SHALL list every planned variant on every inventory member: screens, components, stories, and checkpoints. Every listed variant SHALL plan a `render`, because Stele requires at least one capture kind per listed variant and captures each of them. Each variant SHALL be one of three cases.
 
-**The mapping or the design gives the member a node in the variant.** The variant plans its captures, and `designs` declares:
+**The mapping or the design gives the member a node in the variant.** The render is judged against that node, and `designs` declares:
 
 - the locator: for Figma, the scope's pinned locator with the node's `node-id`; for Paper, the scope's file URL;
 - the node ID as the selector;
 - the digest of the node, the same position-independent digest the member's source digest is built from.
 
-**The mapping gives a reason that the variant needs no design.** The variant plans no captures, and `designs` declares `notApplicable` with that reason.
+**The mapping gives a reason that the variant needs no design of its own.** `designs` declares `notApplicable` with that reason. The render SHALL be judged against the member's design in the first planned variant that has one, the design that serves this variant too. A member with no design in any variant SHALL make that capture an error naming the member.
 
-**Neither.** The variant plans no captures and has no declaration, so that Stele reports the design as missing.
+**Neither.** The variant has no declaration, so that Stele reports the design as missing. Its render SHALL be reported as `unavailable` with the reason "no <provider> design for variant <variant>", and SHALL never be judged against another variant's design.
 
 A component mapping MAY name a node per variant in addition to its node for every variant.
 
 #### Scenario: Declare present, not-applicable, and missing designs
 Verification-ID: scn.designcoveragedata.c836dd37079b
 - **WHEN** a screen mapping plans desktop, tablet, and mobile, and names a desktop frame and a reason that mobile needs no design of its own, once with each adapter
-- **THEN** the screen lists all three variants: desktop with a render and a design whose locator starts with the scope's locator, whose selector is the frame's node ID, and whose digest is the frame's; mobile without captures and with the reason as `notApplicable`; and tablet without captures or a declaration
+- **THEN** the screen lists all three variants: desktop with a render and a design whose locator starts with the scope's locator, whose selector is the frame's node ID, and whose digest is the frame's; mobile with a render and the reason as `notApplicable`, whose capture is judged against the desktop frame; and tablet with a render and no declaration, whose capture is `unavailable` naming the provider and tablet
 
 ### Requirement: Attach thumbnails outside the digests
 Verification-ID: req.designcoveragedata.56346c25cd7d

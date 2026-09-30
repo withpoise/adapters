@@ -3,7 +3,7 @@
 - [ ] 0.1 Re-pin Stele 0.1.0-rc.15: pin its release, or the merge commit of jensvansteen/stele#81 or later with `"release": null` until rc.15 is published. Run `pnpm stele:install`. Verify:
   - `pnpm verify` passes, with the existing conformance tests unchanged;
   - the pinned `inventory.schema.json` has `designs`;
-  - a scratch inventory with a variant listed as `[]` and no declaration shows as `missing-optional` in `stele ui show --phase plan --json`. If it does not, revise the plan before 1.x.
+  - a scratch inventory with a variant listed as `[]` and no declaration shows as `missing-optional` in `stele ui show --phase plan --json`. It did not: rc.15 rejects empty kinds, so the plan was revised (design.md decisions 1 and 9).
 
 ## 1. Shared pieces
 

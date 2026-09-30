@@ -29,17 +29,18 @@ jobs:
         runner: ${{ fromJSON(github.event_name == 'push' && '["mac", "linux"]' || '["mac"]') }}
     runs-on: ${{ matrix.runner == 'mac' && fromJSON('["self-hosted", "stele-mac"]') || 'ubuntu-latest' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           # Its default, ~/setup-pnpm, is shared by every runner on the Mac,
           # so two repositories' jobs at once would replace each other's pnpm.
           dest: ${{ runner.temp }}/setup-pnpm
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           # The Mac keeps its pnpm store between runs; only GitHub's runner needs a cache.
           cache: ${{ matrix.runner == 'linux' && 'pnpm' || '' }}
+          package-manager-cache: ${{ matrix.runner == 'linux' }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
@@ -57,18 +58,19 @@ jobs:
         runner: ${{ fromJSON(github.event_name == 'push' && '["mac", "linux"]' || '["mac"]') }}
     runs-on: ${{ matrix.runner == 'mac' && fromJSON('["self-hosted", "stele-mac"]') || 'ubuntu-latest' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           # Its default, ~/setup-pnpm, is shared by every runner on the Mac,
           # so two repositories' jobs at once would replace each other's pnpm.
           dest: ${{ runner.temp }}/setup-pnpm
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           # The Mac keeps its pnpm store between runs; only GitHub's runner needs a cache.
           cache: ${{ matrix.runner == 'linux' && 'pnpm' || '' }}
-      - uses: actions/setup-go@v6
+          package-manager-cache: ${{ matrix.runner == 'linux' }}
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.24"
           # The Mac already holds its modules; restoring a cache would write into its home.
@@ -98,19 +100,17 @@ jobs:
       STELE_UI_PAPER_LIVE_FILE: ${{ vars.STELE_UI_PAPER_LIVE_FILE }}
       STELE_UI_PAPER_LIVE_REQUIRED: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           # Its default, ~/setup-pnpm, is shared by every runner on the Mac,
           # so two repositories' jobs at once would replace each other's pnpm.
           dest: ${{ runner.temp }}/setup-pnpm
-      # v6, unlike v4, caches the packageManager's store by itself; the Mac keeps
-      # its pnpm store between runs, so no Actions cache.
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           package-manager-cache: false
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.24"
           # The Mac already holds its modules; restoring a cache would write into its home.

@@ -277,6 +277,9 @@ export async function paperThumbnails(design: DesignState, width: number, option
  *
  * @implements req.uipaper.daadb23d639a
  * @implements req.designcoveragedata.3785b7237b9a
+ * @implements req.designcoveragedata.b62cbe019f2a
+ * @implements req.designflows.88d38762b983
+ * @implements req.storybookinventory.d560525f2596
  */
 export async function discover(request: UiAdapterRequest, options: AdapterOptions): Promise<void> {
   for (const scope of request.scopes) {

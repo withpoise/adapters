@@ -60,6 +60,19 @@ export interface UiAdapterRequest {
   captures?: UiRequestCapture[];
 }
 
+/** A display-only image under `artifacts/ui/`, outside the inventory digest. */
+export interface UiThumbnail {
+  ref: string;
+  digest: string;
+  mediaType: "image/png" | "image/jpeg" | "image/webp";
+  bytes: number;
+  width: number;
+  height: number;
+}
+
+/** The design of one variant of a member: a reference to it, or why the variant needs no design of its own. */
+export type UiDesignCell = { locator: string; selector?: string; digest: string; thumbnail?: UiThumbnail } | { notApplicable: string };
+
 export interface UiInventoryMember {
   key: string;
   kind: "checkpoint" | "screen" | "state" | "component" | "story";
@@ -70,6 +83,8 @@ export interface UiInventoryMember {
   design?: { ref: string; digest: string };
   implementation?: { ref: string; digest: string };
   variants: Record<string, UiRequestCapture["kind"][]>;
+  /** The design of each listed variant; a listed variant without one is a missing design. */
+  designs?: Record<string, UiDesignCell>;
 }
 
 export interface UiAdapterInventory {

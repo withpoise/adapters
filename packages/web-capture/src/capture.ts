@@ -29,10 +29,38 @@ export interface ScreenImplementation {
   tolerance?: number;
 }
 
+/** One checkpoint of a recorded journey: where it is and when it has arrived. */
+export interface JourneyStep {
+  key: string;
+  route: string;
+  ready?: string;
+  click?: string;
+}
+
+/** A journey recorded as one video, and how long it took from the first step to the last. */
+export interface Journey {
+  video: Buffer;
+  durationMs: number;
+}
+
+/** A recorded journey did not reach a checkpoint. */
+export class JourneyError extends Error {
+  readonly checkpoint: string;
+
+  constructor(checkpoint: string, message: string) {
+    super(`the journey did not reach checkpoint ${checkpoint}: ${message}`);
+    this.checkpoint = checkpoint;
+  }
+}
+
 /** The renderer's side a capture needs; `Renderer` drives a browser, tests replace it. */
 export interface ImplementationRenderer {
   story: (storybookUrl: string, storyId: string, args?: Record<string, string | number | boolean>, viewportWidth?: number) => Promise<Buffer>;
   screen: (options: { appUrl: string; route: string; viewport: { width: number; height: number }; user?: string; ready?: string; click?: string }) => Promise<Buffer>;
+  /** Walks the steps in one session at the viewport, recording a WebM video. */
+  journey?: (options: { appUrl: string; viewport: { width: number; height: number }; user?: string; steps: readonly JourneyStep[] }) => Promise<Journey>;
+  /** Every story's `parameters.design`, read from the Storybook preview at `storybookUrl`. */
+  storyParameters?: (storybookUrl: string) => Promise<Map<string, unknown>>;
   close: () => Promise<void>;
 }
 
@@ -141,5 +169,67 @@ export function judgeCapture(options: {
     expected: writeMedia(root, path.join(directory, "expected.png"), expected, "image/png"),
     actual: writeMedia(root, path.join(directory, "actual.png"), actual, "image/png", { metric: "unmatched-edge-ratio", value: structure.toFixed(6) }),
     diff: writeMedia(root, path.join(directory, "diff.png"), comparison.diff, "image/png", { metric: "mismatched-pixel-ratio", value: comparison.ratio.toFixed(6) }),
+  };
+}
+
+/** The longest recording Stele accepts by default (`ui.limits`), in milliseconds. */
+export const RECORDING_LIMIT_MS = 120_000;
+
+/**
+ * Records a flow's journey through the running app in one session at the
+ * variant's viewport, and writes the WebM video: `matched` when every
+ * checkpoint was reached, an error naming the first one that was not, and an
+ * error when the video is longer than Stele accepts.
+ *
+ * @implements req.designflows.eff9df900984
+ */
+export async function recordJourney(options: {
+  root: string;
+  directory: string;
+  captureId: string;
+  steps: readonly JourneyStep[];
+  user?: string;
+  environment: UiEnvironment;
+  variant: string;
+  renderer: ImplementationRenderer;
+  config: WebCaptureConfig;
+  limitMs?: number;
+  log?: (line: string) => void;
+}): Promise<Pick<UiResultEntry, "status" | "reason" | "recording">> {
+  const viewport = options.environment.viewport;
+  if (viewport === undefined) {
+    throw new Error(`variant ${options.variant} plans no viewport`);
+  }
+  const app = options.config.appUrl;
+  if (app === undefined) {
+    throw new ServiceUnavailableError("no app URL: set appUrl or STELE_UI_APP_URL");
+  }
+  if (options.renderer.journey === undefined) {
+    throw new Error("this renderer cannot record a journey");
+  }
+  let journey: Journey;
+  try {
+    journey = await options.renderer.journey({
+      appUrl: app,
+      viewport: { width: viewport.width, height: viewport.height },
+      ...(options.user === undefined ? {} : { user: options.user }),
+      steps: options.steps,
+    });
+  } catch (error) {
+    if (error instanceof JourneyError) {
+      options.log?.(`error      ${options.captureId}: ${error.message}`);
+      return { status: "error", reason: error.message };
+    }
+    throw error;
+  }
+  const limit = options.limitMs ?? RECORDING_LIMIT_MS;
+  if (journey.durationMs > limit) {
+    return { status: "error", reason: `the journey took ${String(journey.durationMs)} ms, longer than the recording limit of ${String(limit)} ms` };
+  }
+  options.log?.(`matched    ${options.captureId} (${String(options.steps.length)} checkpoints, ${String(journey.durationMs)} ms)`);
+  return {
+    status: "matched",
+    reason: `the journey reached ${options.steps.map((step) => step.key).join(", ")}`,
+    recording: writeMedia(options.root, path.join(options.directory, "journey.webm"), journey.video, "video/webm", { durationMs: journey.durationMs }),
   };
 }

@@ -3,8 +3,12 @@
  * rendered by the running app, as a PNG. Playwright is loaded only when a capture needs it.
  */
 
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { trimUniformBorder } from '@stele/adapter-kit';
 import type { Browser, BrowserContext, Page } from 'playwright';
+import { type Journey, JourneyError, type JourneyStep } from './capture.ts';
 import type { SignIn } from './config.ts';
 
 export interface RendererOptions {
@@ -175,6 +179,13 @@ export class Renderer {
     if (existing) return existing;
     const browser = await this.launch();
     const context = await browser.newContext({ deviceScaleFactor: 1, locale: 'en-US' });
+    await this.signIn(context, appUrl, user);
+    this.signedIn.set(key, context);
+    return context;
+  }
+
+  /** Signs `user` in on the app's own origin with the configured sign-in; nothing without a user. */
+  private async signIn(context: BrowserContext, appUrl: string, user: string | undefined): Promise<void> {
     if (user) {
       const signIn = this.options.signIn;
       if (!signIn) throw new Error(`screen members sign ${user} in, but ${this.options.configFile ?? 'the configuration'} configures no signIn`);
@@ -212,8 +223,89 @@ export class Renderer {
       }
       await page.close();
     }
-    this.signedIn.set(key, context);
-    return context;
+  }
+
+  /**
+   * Walks a journey's steps in one new session at the viewport, signed in as `user` when given,
+   * recording the page as a WebM video. A step whose route, button, or ready selector fails throws
+   * a `JourneyError` naming it, and no video is kept.
+   */
+  async journey(options: {
+    appUrl: string;
+    viewport: { width: number; height: number };
+    user?: string;
+    steps: readonly JourneyStep[];
+  }): Promise<Journey> {
+    const browser = await this.launch();
+    const videos = mkdtempSync(join(tmpdir(), 'stele-journey-'));
+    const context = await browser.newContext({
+      deviceScaleFactor: 1,
+      locale: 'en-US',
+      viewport: options.viewport,
+      recordVideo: { dir: videos, size: options.viewport },
+    });
+    let page: Page | undefined;
+    try {
+      await this.signIn(context, options.appUrl, options.user);
+      page = await context.newPage();
+      const started = Date.now();
+      for (const step of options.steps) {
+        try {
+          const response = await page.goto(`${options.appUrl}${step.route}`, { waitUntil: 'networkidle', timeout: 60_000 });
+          if (response !== null && response.status() >= 400) throw new Error(`${step.route} answered ${String(response.status())}`);
+          if (step.ready) await page.waitForSelector(step.ready, { timeout: 30_000 });
+          if (step.click) {
+            await settle(page, this.options.busy);
+            const name = step.click;
+            await page.getByRole('button', { name }).or(page.getByRole('link', { name })).first().click({ timeout: 30_000 });
+            await page.waitForLoadState('networkidle');
+          }
+          await settle(page, this.options.busy);
+        } catch (error) {
+          throw new JourneyError(step.key, (error as Error).message.split('\n')[0] ?? '');
+        }
+      }
+      const durationMs = Math.max(0, Math.round(Date.now() - started));
+      const video = page.video();
+      await context.close();
+      const file = await video?.path();
+      if (file === undefined) throw new Error('Playwright recorded no video of the journey');
+      return { video: readFileSync(file), durationMs };
+    } finally {
+      await context.close();
+      rmSync(videos, { recursive: true, force: true });
+    }
+  }
+
+  /**
+   * Every story's `parameters.design` from the Storybook preview at `storybookUrl`: the preview's
+   * own `extract()`, after it has loaded every CSF file, as Storybook's `extract` command reads it.
+   * Only JSON values survive the page boundary.
+   */
+  async storyParameters(storybookUrl: string): Promise<Map<string, unknown>> {
+    const browser = await this.launch();
+    const page = await browser.newPage();
+    try {
+      const response = await page.goto(`${storybookUrl}/iframe.html`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+      if (!response?.ok()) throw new Error(`Storybook answered ${String(response?.status())} for iframe.html`);
+      await page.waitForFunction('window.__STORYBOOK_PREVIEW__ !== undefined', undefined, { timeout: 60_000 });
+      // Strings, not functions: tsx names inner functions with a helper the page lacks.
+      const designs = (await page.evaluate(`(async () => {
+        const preview = window.__STORYBOOK_PREVIEW__;
+        if (typeof preview.ready === 'function') await preview.ready();
+        else if (preview.ready && typeof preview.ready.then === 'function') await preview.ready;
+        const stories = await preview.extract();
+        const designs = {};
+        for (const [id, story] of Object.entries(stories)) {
+          const design = story && story.parameters ? story.parameters.design : undefined;
+          if (design !== undefined) designs[id] = JSON.parse(JSON.stringify(design));
+        }
+        return designs;
+      })()`)) as Record<string, unknown>;
+      return new Map(Object.entries(designs));
+    } finally {
+      await page.close();
+    }
   }
 }
 

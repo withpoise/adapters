@@ -8,10 +8,10 @@
 // audit before a mapping is approved.
 import path from "node:path";
 import { requestPath, UNAVAILABLE, writeJson } from "@stele/adapter-kit";
-import { capture, figmaDesignDigest, runRequest } from "./adapter.ts";
+import { capture, figmaDesignDigest, resolveScope, runRequest } from "./adapter.ts";
 import { configFileName, loadFigmaAdapterConfig } from "./config.ts";
 import { FigmaClient, readFigmaToken } from "./figma.ts";
-import { memberFigmaNodes, readMapping } from "./mapping.ts";
+import { readMapping, scopeKindOf } from "./mapping.ts";
 import { Renderer } from "./render.ts";
 
 const log = (line: string): void => {
@@ -39,46 +39,36 @@ async function audit(argv: string[]): Promise<number> {
   const mapping = readMapping(root, mappingRef);
   const digest = figmaDesignDigest(locator);
   const scopeId = "ui.audit.000000000000";
-  const captures = mapping.members.flatMap((member) => {
-    const frames = memberFigmaNodes(mapping, member);
-    return variants
-      .filter((variant) => "*" in frames || variant.key in frames)
-      .map((variant) => ({
-        id: `${scopeId}.${member.key}.${variant.key}.render`,
-        scope: scopeId,
-        member: member.key,
-        variant: variant.key,
-        kind: "render" as const,
-        environment: variant.environment,
-        designDigest: digest,
-        inventoryDigest: "audit",
-        inputDigest: "audit",
-      }));
-  });
+  const scope = {
+    id: scopeId,
+    kind: scopeKindOf(mapping),
+    links: {},
+    behavior: [],
+    design: { provider: "figma", locator, digest },
+    entrypoint: { kind: mapping.kind === "flow" ? "web-flow" : mapping.kind === "screens" ? "web-app" : "storybook", ref: mappingRef },
+    variants,
+    inputDigest: "audit",
+  };
   const renderer = new Renderer({ hide: config.hide, busy: config.busy, configFile: configFileName, ...(config.signIn === undefined ? {} : { signIn: config.signIn }) });
   try {
-    const entries = await capture(
-      {
-        schemaVersion: 1,
-        operation: "capture",
-        revision: "audit",
-        outputDir,
-        scopes: [
-          {
-            id: scopeId,
-            kind: mapping.kind === "components" ? "component-set" : "surface-set",
-            links: {},
-            behavior: [],
-            design: { provider: "figma", locator, digest },
-            entrypoint: { kind: mapping.kind === "components" ? "storybook" : "web-app", ref: mappingRef },
-            variants,
-            inputDigest: "audit",
-          },
-        ],
-        captures,
-      },
-      { root, figma: new FigmaClient(token, path.join(root, config.cache)), renderer, config, log },
+    const options = { root, figma: new FigmaClient(token, path.join(root, config.cache)), renderer, config, log };
+    const resolved = await resolveScope(scope, options);
+    const captures = resolved.source.members.flatMap((member) =>
+      variants.flatMap((variant) =>
+        (member.recordings?.includes(variant.key) === true ? (["render", "recording"] as const) : (["render"] as const)).map((kind) => ({
+          id: `${scopeId}.${member.key}.${variant.key}.${kind}`,
+          scope: scopeId,
+          member: member.key,
+          variant: variant.key,
+          kind,
+          environment: variant.environment,
+          designDigest: digest,
+          inventoryDigest: "audit",
+          inputDigest: "audit",
+        })),
+      ),
     );
+    const entries = await capture({ schemaVersion: 1, operation: "capture", revision: "audit", outputDir, scopes: [scope], captures }, options);
     writeJson(root, path.join(outputDir, "results.json"), { captures: entries });
     return entries.every((entry) => entry.status === "matched") ? 0 : 1;
   } finally {

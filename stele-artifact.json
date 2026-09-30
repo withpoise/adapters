@@ -1,11 +1,11 @@
 {
   "package": "stele-spec",
-  "version": "0.1.0-rc.14",
+  "version": "0.1.0-rc.15",
   "repository": "jensvansteen/stele",
-  "sourceCommit": "015814bbd6f72a63f973182899e8b9b4c85145a0",
+  "sourceCommit": "7e3a5008f1f605a05d023b68ee98bd0b169c90c7",
   "release": {
-    "tag": "v0.1.0-rc.14",
-    "asset": "stele-spec-0.1.0-rc.14.tgz",
-    "sha256": "83199bbf5c73bb0a714c050eefba3179ba10d3c499b20f05169132b89dbda52f"
+    "tag": "v0.1.0-rc.15",
+    "asset": "stele-spec-0.1.0-rc.15.tgz",
+    "sha256": "bf08541390f169c96ae338fa73f5de02357e64de67250c5877594f04a08d437f"
   }
 }

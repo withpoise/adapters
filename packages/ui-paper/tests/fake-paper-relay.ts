@@ -3,7 +3,7 @@
 // newline-delimited JSON-RPC over stdio like the real relay and answers
 // Paper's read tools, in the shapes Paper answers them, from a design file.
 //
-//   FAKE_PAPER_DESIGN  a JSON design: { files: [{ id, name, open }], notRunning?,
+//   FAKE_PAPER_DESIGN  a JSON design: { files: [{ id, name, open }], notRunning?, limitReached?,
 //                      nodes: { <id>: { width, height, worldX?, worldY?, styles, jsx,
 //                      image?: { mimeType, base64 } } } }
 //   FAKE_PAPER_LOG     a file each request is appended to, one JSON line each
@@ -23,6 +23,7 @@ interface FakeNode {
 interface FakeDesign {
   files: { id: string; name: string; open?: boolean }[];
   notRunning?: boolean;
+  limitReached?: boolean;
   nodes: Record<string, FakeNode>;
 }
 
@@ -45,6 +46,9 @@ const failure = (message: string) => ({ content: [text(message)], isError: true 
 function call(name: string, args: Record<string, unknown>): object {
   if (design.notRunning === true) {
     return failure("Paper Desktop isn't running. Tell the user to open it, then end your turn. Don't launch Paper Desktop yourself.");
+  }
+  if (design.limitReached === true) {
+    return failure("Weekly MCP limit reached. It resets in 3 days. Upgrade to Paper Pro to continue.");
   }
   if (name === "list_files") {
     return { content: [json({ teamId: "team_fake", teamName: "Fake team", files: design.files, count: design.files.length })] };

@@ -20,6 +20,7 @@ import {
   relayEnvironment,
   scope,
   screenMapping,
+  shot,
   screenNodes,
   solid,
 } from "./fixtures.ts";
@@ -165,10 +166,10 @@ test("opens each mapped screen as its user at the variant viewport and judges it
 });
 
 // @verifies scn.uipaper.7f79a718537b.unit
-test("refuses to judge a screenshot Paper answered as a JPEG or capped below the node's size", async () => {
+test("refuses to judge a screenshot Paper answered in another format than JPEG or capped below twice the node's size", async () => {
   const nodes = componentNodes();
-  nodes["1-0"] = artboard(20, 10, "#fece1f", { data: Buffer.from([0xff, 0xd8, 0xff, 0xe0]), mimeType: "image/jpeg" });
-  nodes["2-0"] = artboard(460, 360, "#1b998b", png(solid(230, 180, [27, 153, 139])));
+  nodes["1-0"] = artboard(20, 10, "#fece1f", png(solid(40, 20, [254, 206, 31])));
+  nodes["2-0"] = artboard(460, 360, "#1b998b", shot(460, 360, [27, 153, 139], 1));
   const { options, calls, paper } = fixture(componentMapping, nodes);
   const digest = paper.digest(["1-0", "2-0"]);
   const entries = await capture(
@@ -186,8 +187,8 @@ test("refuses to judge a screenshot Paper answered as a JPEG or capped below the
     entries.map((entry) => entry.status),
     ["error", "error"],
   );
-  assert.match(entries[0]?.reason ?? "", /as image\/jpeg, not a PNG/);
-  assert.match(entries[1]?.reason ?? "", /is 230×180, not the node's 460×360; Paper capped it/);
+  assert.match(entries[0]?.reason ?? "", /as image\/png, not the JPEG it answers/);
+  assert.match(entries[1]?.reason ?? "", /at scale 2 is 460×360, not 920×720; Paper capped it/);
   assert.equal(entries[1]?.diff, undefined);
   assert.equal(calls.length, 0);
 });
@@ -221,6 +222,10 @@ test("exits with 3 and writes no result when the relay is missing or Paper Deskt
   assert.equal(await runRequest("request.json", root, (line) => lines.push(line), stopped, fakeRenderer([])), UNAVAILABLE);
   assert.match(lines.join("\n"), /Paper Desktop isn't running/);
   assert.equal(await status(root, (line) => lines.push(line), stopped), UNAVAILABLE);
+  const exhausted = relayEnvironment(root, paper.nodesById, { limitReached: true });
+  lines.length = 0;
+  assert.equal(await runRequest("request.json", root, (line) => lines.push(line), exhausted, fakeRenderer([])), UNAVAILABLE);
+  assert.match(lines.join("\n"), /unavailable: Weekly MCP limit reached/);
   assert.equal(existsSync(path.join(root, "result.json")), false);
   assert.equal(await status(root, () => undefined, relayEnvironment(root, paper.nodesById)), 0);
 });

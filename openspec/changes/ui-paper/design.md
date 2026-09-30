@@ -67,9 +67,21 @@ Paper has no version to pin, so `sha256(locator)` would never change when the de
 - A screenshot hash depends on the renderer, not on the design.
 - JSX alone may omit the root's resolved styles, so the digest also reads the computed styles, which cost one batched call.
 
-### 5. Expected images from `get_screenshot` at scale 1
+### 5. Expected images from Paper's JPEG screenshot
 
-The expected image is `get_screenshot(fileId, nodeId, scale: 1)`, decoded from base64. This matches the renderer's device scale factor of 1. Only `image/png` is accepted; another media type is an error naming it, because the kit compares PNGs. A size other than the node's `width`×`height` means Paper capped the image, and that is an error naming both sizes, never a silent downscale. The judgement is `@stele/ui-figma`'s, and so are its defaults: white background and a size check for components, the dominant background and edge structure for screens.
+The live check against Paper Desktop (fixture file `Stele-test`, artboard `1-0`, 318×338) showed that `get_screenshot` always answers `{type: "image", data, mimeType: "image/jpeg"}`. It takes only `fileId`, `nodeId`, and `scale`, so there is no way to ask for a PNG. The adapter therefore:
+
+- asks for `get_screenshot(fileId, nodeId, scale: 2)`;
+- decodes the JPEG with `jpeg-js` (0.4.4, pure JavaScript, pinned exactly);
+- averages each 2×2 block into one pixel, a box filter with half-up rounding. This is deterministic on every machine, and it also smooths JPEG block noise;
+- judges the result as a PNG at the node's size, the renderer's device scale factor of 1, and writes it as the expected image.
+
+Any media type other than `image/jpeg` is an error naming it. A decoded size other than twice the node's `width`×`height` (±1 px) means Paper capped the image. That is an error naming both sizes, never a silent downscale.
+
+*Rejected:*
+
+- Paper's `export` tool can write PNGs, but it saves them into the user's `~/Downloads` under the node's name and answers only a file path. An adapter must not write into, or delete from, a user's Downloads, so the adapter never calls `export`, and it is not in the allowlist.
+- Judging the JPEG at scale 1 keeps JPEG's block artefacts at full strength in the comparison. The judgement is `@stele/ui-figma`'s, and so are its defaults: white background and a size check for components, the dominant background and edge structure for screens.
 
 ### 6. Unavailable means exit 3
 
@@ -77,7 +89,7 @@ The adapter exits 3 and writes no result in these cases:
 
 - spawning the relay fails (`ENOENT` or `EACCES`);
 - the handshake misses its deadline or the relay exits;
-- an answer's text says Paper Desktop is not running;
+- an answer's text says Paper Desktop is not running, or that the account's weekly MCP limit is reached ("Weekly MCP limit reached. It resets in 3 days. …", seen on Paper's free plan);
 - Storybook or the app is unreachable for a capture that needs it.
 
 Any other tool error is the capture's `error` or a failed discovery (exit 1). An example is a node that does not exist. `stele-ui-paper status` runs the handshake and `list_files` with `limit: 1`, and exits 0 or 3. It never launches Desktop, because Paper's own relay instructions say agents must not.
@@ -95,7 +107,7 @@ Mappings keep ui-figma's shape, with `paper` for `figma`:
 
 ### 8. A fake relay for tests, the real Paper only on the Mac
 
-`tests/fake-paper-relay.ts` is an executable Node script with a shebang. It speaks the same line-delimited JSON-RPC and answers `tools/list` and the allowlisted tools from a design JSON named by `FAKE_PAPER_DESIGN`. It answers with the observed shapes above: a header item plus a payload, with screenshots as `{type: "image", data, mimeType}`. It appends every call to `FAKE_PAPER_LOG`, and it can play "Desktop isn't running", a JPEG, or a capped image. `STELE_UI_PAPER_RELAY` points the adapter, and the pinned Stele in the conformance test, at it.
+`tests/fake-paper-relay.ts` is an executable Node script with a shebang. It speaks the same line-delimited JSON-RPC and answers `tools/list` and the allowlisted tools from a design JSON named by `FAKE_PAPER_DESIGN`. It answers with the observed shapes above: a header item plus a payload, with screenshots as `{type: "image", data, mimeType}`. It appends every call to `FAKE_PAPER_LOG`, and it can play "Desktop isn't running" and the MCP limit. Screenshots are JPEGs at scale 2, as Paper answers them. `STELE_UI_PAPER_RELAY` points the adapter, and the pinned Stele in the conformance test, at it.
 
 The live check is `tests/live.test.ts`, the e2e evidence. It reads the fixture file named by `STELE_UI_PAPER_LIVE_FILE`, and it skips with the reason stated when the variable is unset or Paper is unavailable, so `pnpm test` stays green on any machine. It uses a scratch project:
 
@@ -113,7 +125,8 @@ The runner is the maintainer's signed-in macOS user. The job never signs in, dow
 
 ## Risks / Trade-offs
 
-- [The screenshot's media type and exact item shape are unobserved, because the local file is empty] → The fake relay encodes the assumption, and the live check is the first real observation. A JPEG answer turns into a precise error, not a wrong judgement. If it happens, decoding moves to the kit.
+- [JPEG compression and a 2× box filter make the expected image differ slightly from Paper's canvas] → The kit's per-pixel threshold and tolerances absorb flat-colour noise. The live check judges a real JPEG against a rendered page.
+- [Paper limits MCP use per account and week; the free plan ran out during development] → A limit answer is exit 3, not an error. The adapter lists Paper's files once per run, and each discovery or capture reads each mapped node once. The live check runs once per CI run.
 - [`get_jsx` might carry an artboard's canvas position, signed asset URLs, or generated IDs that vary between calls] → The live check asserts that two discoveries give equal digests. Normalization is kept small and extended only for what it shows.
 - [Reads go to the file open in Desktop; a closed file or an inactive page may answer `null` sizes] → The adapter opens the file with `open_file` (decision 2). A `null` size is an error naming the node and asking to open its page.
 - [The design can change between the digest and the screenshot] → The window is seconds long. The next discovery shows the change.
@@ -133,7 +146,7 @@ Approved by jensvansteen on 2026-09-30, confirmed in chat.
 | Digest a member position-independently | unit | `scn.uipaper.b0a5f85f95cf.unit` | `packages/ui-paper/tests/digest.test.ts` | Pure over node answers: move, text change, resize. |
 | Discover through Stele | integration | `scn.uipaper.1b370c81baa6.integration` | `packages/ui-paper/tests/conformance.test.ts` | The risk is the contract with the real pinned Stele: its request, provider allowlist, and inventory validation; the fake relay serves the design. |
 | Judge stories and screens | unit | `scn.uipaper.5f43791146ad.unit` | `packages/ui-paper/tests/adapter.test.ts` | Fakes return fixed PNGs; the judgement is the kit's. |
-| Report a render it cannot judge | unit | `scn.uipaper.7f79a718537b.unit` | `packages/ui-paper/tests/adapter.test.ts` | The fake design source answers a JPEG and a capped PNG. |
+| Report a render it cannot judge | unit | `scn.uipaper.7f79a718537b.unit` | `packages/ui-paper/tests/adapter.test.ts` | The fake design source answers a PNG and a JPEG at scale 1, which is capped below twice the node. |
 | Write results that match Stele's schemas | unit | `scn.uipaper.818c10df2d83.unit` | `packages/ui-paper/tests/conformance.test.ts` | Schema validation in process against the pinned Stele's schemas. |
 | Discover and capture a live Paper design | e2e | `scn.uipaper.5cca33b1d353.e2e` | `packages/ui-paper/tests/live.test.ts`, run by the `self-verify` job on `stele-mac` | Only the real Paper Desktop proves the unobserved answer shapes (screenshot type, JSX stability) the fakes assume; it runs the real Stele, adapter command, relay, and browser. |
 | Speak MCP through the configured relay | unit | `scn.uipaper.065c5b0bdb25.unit` | `packages/ui-paper/tests/paper.test.ts` | A fake relay executable over real stdio; the risk is the framing and handshake, which a fake shows without Paper. |

@@ -1,6 +1,7 @@
 // Paper's side of the adapter: its file locators and a client that calls
 // Paper's read tools only, through any `PaperEndpoint`.
-import { type PaperEndpoint, PaperUnavailableError, saysDesktopIsNotRunning } from "./endpoint.ts";
+import { SCREENSHOT_SCALE } from "./image.ts";
+import { type PaperEndpoint, PaperUnavailableError, saysPaperIsUnavailable } from "./endpoint.ts";
 
 /**
  * The tools the adapter may call. Every other tool, and every tool that
@@ -102,6 +103,7 @@ function parseJson(text: string, tool: string): unknown {
 export class PaperClient implements PaperDesign {
   private readonly endpoint: PaperEndpoint;
   private readonly opened = new Set<string>();
+  private listed: { id: string; open?: boolean }[] | undefined;
 
   constructor(endpoint: PaperEndpoint) {
     this.endpoint = endpoint;
@@ -119,7 +121,7 @@ export class PaperClient implements PaperDesign {
     const headed = first?.type === "text" && first.text?.includes('"contentHash"') === true;
     const items = headed ? rest : content;
     const text = textOf(items);
-    if (saysDesktopIsNotRunning(text)) {
+    if (saysPaperIsUnavailable(text)) {
       throw new PaperUnavailableError(text.split("\n")[0] ?? text);
     }
     if (answer.isError === true) {
@@ -135,13 +137,24 @@ export class PaperClient implements PaperDesign {
     return { items };
   }
 
+  /**
+   * The files Paper lists, which also shows whether Paper answers; the
+   * listing is kept, so an adapter run asks for it once.
+   */
+  async files(): Promise<{ id: string; open?: boolean }[]> {
+    if (this.listed === undefined) {
+      const answer = parseJson(textOf((await this.call("list_files", { limit: 200 })).items), "list_files") as { files?: { id: string; open?: boolean }[] };
+      this.listed = answer.files ?? [];
+    }
+    return this.listed;
+  }
+
   /** Opens the file in Paper Desktop when it is not open; reads go to open files. */
   async ensureOpen(fileId: string): Promise<void> {
     if (this.opened.has(fileId)) {
       return;
     }
-    const listed = parseJson(textOf((await this.call("list_files", { limit: 200 })).items), "list_files") as { files?: { id: string; open?: boolean }[] };
-    if (listed.files?.find((file) => file.id === fileId)?.open !== true) {
+    if ((await this.files()).find((file) => file.id === fileId)?.open !== true) {
       await this.call("open_file", { fileId });
     }
     this.opened.add(fileId);
@@ -173,7 +186,7 @@ export class PaperClient implements PaperDesign {
 
   async screenshot(fileId: string, nodeId: string): Promise<Screenshot> {
     await this.ensureOpen(fileId);
-    const { items } = await this.call("get_screenshot", { fileId, nodeId, scale: 1 });
+    const { items } = await this.call("get_screenshot", { fileId, nodeId, scale: SCREENSHOT_SCALE });
     const image = items.find((item) => item.type === "image");
     if (image?.data === undefined) {
       throw new Error(`Paper answered no image for node ${nodeId}: ${textOf(items).slice(0, 200)}`);

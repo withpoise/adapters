@@ -48,7 +48,7 @@ Verification-ID: scn.uipaper.1b370c81baa6
 ### Requirement: Capture and judge the implementation
 Verification-ID: req.uipaper.6e04be1ba8e7
 
-Capture SHALL render a component's story in Storybook, or a screen of the running app at the variant's viewport signed in as the member's user, judge it against Paper's screenshot of the member's node at scale 1 with the kit's judgement and the configured or member tolerance, and write the expected, actual, and diff images with the pixel and edge ratios, so that the result validates against Stele's schema. A Paper screenshot that is not a PNG, or whose size is not the node's, SHALL make the capture an error that names it.
+Capture SHALL render a component's story in Storybook, or a screen of the running app at the variant's viewport signed in as the member's user, judge it against Paper's screenshot of the member's node with the kit's judgement and the configured or member tolerance, and write the expected, actual, and diff images as PNGs with the pixel and edge ratios, so that the result validates against Stele's schema. Paper answers screenshots only as JPEGs, so the adapter SHALL take the screenshot at scale 2 and reduce it to the node's size with a box filter. A Paper screenshot in another format than JPEG, or whose decoded size is not twice the node's, SHALL make the capture an error that names it.
 
 #### Scenario: Judge stories and screens
 Verification-ID: scn.uipaper.5f43791146ad
@@ -59,7 +59,7 @@ Verification-ID: scn.uipaper.5f43791146ad
 #### Scenario: Report a render it cannot judge
 Verification-ID: scn.uipaper.7f79a718537b
 
-- **WHEN** Paper answers a screenshot as a JPEG, or smaller than the node because it capped the image
+- **WHEN** Paper answers a screenshot in another format than JPEG, or smaller than twice the node because it capped the image
 - **THEN** the capture is an error naming the image type or both sizes, with no judgement
 
 #### Scenario: Write results that match Stele's schemas
@@ -94,7 +94,7 @@ Verification-ID: scn.uipaper.f0295eaa623b
 ### Requirement: Report an unavailable provider
 Verification-ID: req.uipaper.98599a73cfae
 
-The adapter SHALL exit with code 3 and write no result when the relay is missing or does not complete the handshake, when the relay reports that Paper Desktop is not running, or when Storybook or the app is unreachable for a capture that needs it. `stele-ui-paper status` SHALL exit with 0 when Paper answers a read tool and with 3 otherwise.
+The adapter SHALL exit with code 3 and write no result when the relay is missing or does not complete the handshake, when the relay reports that Paper Desktop is not running or that the account's Paper MCP usage limit is reached, or when Storybook or the app is unreachable for a capture that needs it. `stele-ui-paper status` SHALL exit with 0 when Paper answers a read tool and with 3 otherwise.
 
 #### Scenario: Exit 3 without Paper Desktop or a service
 Verification-ID: scn.uipaper.b29fe12cfdf9

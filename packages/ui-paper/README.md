@@ -60,12 +60,12 @@ The relay needs Paper Desktop running and signed in, with edit access to every f
 The adapter exits with 3, which Stele reads as unavailable, in these cases:
 
 - the relay is missing or does not complete its handshake;
-- Paper answers that Desktop is not running;
+- Paper answers that Desktop is not running, or that the account's weekly MCP limit is reached (Paper's free plan has one);
 - Storybook or the app is unreachable for a capture that needs it.
 
 `npx stele-ui-paper status` exits 0 when Paper answers and 3 when it does not.
 
-The expected image is `get_screenshot` at scale 1. A capture is an error rather than a judgement when Paper answers another image type than PNG, or an image smaller than the node because Paper capped it.
+Paper answers `get_screenshot` only as a JPEG. The adapter therefore asks for scale 2, decodes the JPEG, and averages each 2×2 block into one pixel. The result is a PNG at the node's size, which is judged and written as the expected image. A capture is an error rather than a judgement when Paper answers another image type, or an image smaller than twice the node because Paper capped it. The adapter never calls Paper's `export`, which writes PNGs into the user's Downloads folder.
 
 ## Configuration
 

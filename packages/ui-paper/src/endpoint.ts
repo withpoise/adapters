@@ -44,9 +44,13 @@ export function resolveRelay(
   return exists(INSTALLED_RELAY) ? INSTALLED_RELAY : undefined;
 }
 
-/** Paper's answer when Desktop is closed: "Paper Desktop isn't running. …". */
-export function saysDesktopIsNotRunning(text: string): boolean {
-  return /paper desktop (isn't|is not) running/i.test(text);
+/**
+ * Paper's answers that mean it cannot serve the adapter now: Desktop is closed
+ * ("Paper Desktop isn't running. …"), or the account's MCP allowance is used
+ * up ("Weekly MCP limit reached. It resets in 3 days. …").
+ */
+export function saysPaperIsUnavailable(text: string): boolean {
+  return /paper desktop (isn't|is not) running|mcp limit reached/i.test(text);
 }
 
 interface Pending {
@@ -163,7 +167,7 @@ export class StdioRelayEndpoint implements PaperEndpoint {
       clearTimeout(waiting.timer);
       if (message.error !== undefined) {
         const text = message.error.message ?? JSON.stringify(message.error);
-        waiting.reject(saysDesktopIsNotRunning(text) ? new PaperUnavailableError(text) : new Error(`Paper answered an error: ${text}`));
+        waiting.reject(saysPaperIsUnavailable(text) ? new PaperUnavailableError(text) : new Error(`Paper answered an error: ${text}`));
       } else {
         waiting.resolve(message.result);
       }

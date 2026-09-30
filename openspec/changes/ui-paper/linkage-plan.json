@@ -109,7 +109,7 @@
         {
           "id": "scn.uipaper.7f79a718537b.unit",
           "level": "unit",
-          "rationale": "The fake design source answers a JPEG and a capped PNG.",
+          "rationale": "The fake design source answers a PNG and a JPEG at scale 1, which is capped below twice the node.",
           "placement": "packages/ui-paper/tests/adapter.test.ts",
           "approval": {
             "approver": "jensvansteen",

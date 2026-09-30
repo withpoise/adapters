@@ -12,7 +12,7 @@
 
 - [x] 3.1 Implement the Paper locator, node, member, and design digests, and the `digest` command, and verify `tests/digest.test.ts` (`scn.uipaper.b0a5f85f95cf.unit`).
 - [x] 3.2 Implement mappings with `paper` nodes, `stele-ui-paper.json` (refusing `url`), and discovery, and verify the member, variant, and revision output (`scn.uipaper.fb6cc6a13893.unit`, `scn.uipaper.0257bba2d31f.unit`).
-- [x] 3.3 Implement capture: the design check, the PNG and size checks on `get_screenshot`, and the kit's judgement. Verify `scn.uipaper.56f2e8e48746.unit`, `scn.uipaper.5f43791146ad.unit`, and `scn.uipaper.7f79a718537b.unit`.
+- [x] 3.3 Implement capture: the design check, the JPEG decode, the box filter, and the type and size checks on `get_screenshot`, and the kit's judgement. Verify `scn.uipaper.56f2e8e48746.unit`, `scn.uipaper.5f43791146ad.unit`, and `scn.uipaper.7f79a718537b.unit`.
 - [x] 3.4 Implement `runRequest`, `status`, and `audit` with exit 3 for an unavailable relay, Desktop, Storybook, or app, and verify `scn.uipaper.b29fe12cfdf9.unit`.
 
 ## 4. Conformance and live verification

@@ -6,7 +6,6 @@
 // `mismatched` with the kit's judgement.
 import path from "node:path";
 import {
-  pngSize,
   readUiRequest,
   UNAVAILABLE,
   type UiAdapterInventory,
@@ -27,6 +26,7 @@ import {
 import { configFileName, loadPaperAdapterConfig, type PaperAdapterConfig } from "./config.ts";
 import { designDigest, memberSourceDigest, nodeDigest } from "./digest.ts";
 import { PaperUnavailableError, resolveRelay, StdioRelayEndpoint } from "./endpoint.ts";
+import { expectedPng } from "./image.ts";
 import { type ComponentMember, type Mapping, mappingNodes, memberPaperNodes, readMapping, type ScreenMember } from "./mapping.ts";
 import { type NodeContent, PaperClient, type PaperDesign, type PaperLocator, parsePaperLocator } from "./paper.ts";
 
@@ -224,31 +224,24 @@ async function captureOne(options: AdapterOptions, outputDir: string, wanted: Ui
 }
 
 /**
- * Paper's screenshot of a node at scale 1, only as a PNG of the node's size:
- * another image type, or a smaller image Paper capped, cannot be judged.
+ * Paper's screenshot of a node, which Paper answers only as a JPEG, at scale
+ * 2, downscaled with a box filter to the node's size as a PNG. Another image
+ * type, or an image Paper capped below twice the node, cannot be judged.
  *
  * @implements req.uipaper.6e04be1ba8e7 Report a render it cannot judge
  */
 export async function expectedImage(paper: PaperDesign, design: DesignState, node: string): Promise<Buffer> {
-  const shot = await paper.screenshot(design.locator.fileId, node);
-  const signature = shot.data.subarray(0, 8).toString("latin1");
-  if (shot.mimeType !== "image/png" || signature !== "\x89PNG\r\n\x1a\n") {
-    throw new Error(`Paper answered the screenshot of ${node} as ${shot.mimeType}, not a PNG; it cannot be judged`);
-  }
-  const size = pngSize(shot.data);
   const content = design.contents.get(node);
-  if (content !== undefined && (Math.abs(size.width - Math.round(content.width)) > 1 || Math.abs(size.height - Math.round(content.height)) > 1)) {
-    throw new Error(
-      `Paper's screenshot of ${node} is ${String(size.width)}×${String(size.height)}, not the node's ${String(Math.round(content.width))}×${String(Math.round(content.height))}; Paper capped it`,
-    );
+  if (content === undefined) {
+    throw new Error(`Paper node ${node} was not read`);
   }
-  return shot.data;
+  return expectedPng(await paper.screenshot(design.locator.fileId, node), content);
 }
 
 /**
- * Starts the configured relay, wraps it in a read-only client, and asks Paper
- * for one file: the relay answers its handshake even while Paper Desktop is
- * closed, so only a tool call shows whether Paper is there.
+ * Starts the configured relay, wraps it in a read-only client, and lists
+ * Paper's files once: the relay answers its handshake even while Paper
+ * Desktop is closed, so only a tool call shows whether Paper is there.
  */
 export async function connect(root: string, config: PaperAdapterConfig, env: NodeJS.ProcessEnv): Promise<PaperClient> {
   const relay = resolveRelay(env, config.relay === undefined ? undefined : path.resolve(root, config.relay));
@@ -257,7 +250,7 @@ export async function connect(root: string, config: PaperAdapterConfig, env: Nod
   }
   const client = new PaperClient(await StdioRelayEndpoint.start(relay, env));
   try {
-    await client.call("list_files", { limit: 1 });
+    await client.files();
   } catch (error) {
     await client.close();
     throw error;

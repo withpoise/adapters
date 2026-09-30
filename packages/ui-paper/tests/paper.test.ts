@@ -31,7 +31,7 @@ test("starts the configured relay with mcp, initializes the session, and reads t
     assert.match(nodes.get("1-0")?.jsx ?? "", /backgroundColor: "#fece1f"/);
     assert.equal(nodes.get("1-0")?.styles["backgroundColor"], "#fece1f");
     const shot = await client.screenshot(FILE_ID, "1-0");
-    assert.equal(shot.mimeType, "image/png");
+    assert.equal(shot.mimeType, "image/jpeg");
     await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("component-set", [], fake.digest(["1-0", "2-0"]))] }, { ...options, paper: client });
   } finally {
     await client.close();

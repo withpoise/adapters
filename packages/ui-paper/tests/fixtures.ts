@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { UiAdapterRequest } from "@stele/adapter-kit";
 import type { ImplementationRenderer } from "@stele/web-capture";
+import { encode } from "jpeg-js";
 import { PNG } from "pngjs";
 import type { AdapterOptions } from "../src/adapter.ts";
 import { parsePaperAdapterConfig } from "../src/config.ts";
@@ -47,6 +48,15 @@ export function artboard(width: number, height: number, background: string, imag
 }
 
 export const png = (data: Buffer): Screenshot => ({ data, mimeType: "image/png" });
+
+/** Paper's answer to get_screenshot: a JPEG at scale 2 of a node of `width`×`height`. */
+export function shot(width: number, height: number, rgb: [number, number, number], scale = 2): Screenshot {
+  const data = new Uint8Array(width * scale * height * scale * 4);
+  for (let index = 0; index < data.length; index += 4) {
+    data.set([...rgb, 255], index);
+  }
+  return { data: encode({ width: width * scale, height: height * scale, data }, 90).data, mimeType: "image/jpeg" };
+}
 
 /** The in-process Paper: nodes can change between calls, and every call is recorded. */
 export class FakePaper implements PaperDesign {
@@ -126,10 +136,11 @@ export function fixture(mapping: object, nodes: Record<string, FakeNode>) {
 }
 
 /** Writes a design the fake relay serves, and returns the environment that points the adapter at it. */
-export function relayEnvironment(root: string, nodes: Record<string, FakeNode>, extra: { notRunning?: boolean; open?: boolean } = {}): NodeJS.ProcessEnv {
+export function relayEnvironment(root: string, nodes: Record<string, FakeNode>, extra: { notRunning?: boolean; limitReached?: boolean; open?: boolean } = {}): NodeJS.ProcessEnv {
   const design = {
     files: [{ id: FILE_ID, name: "Design system", open: extra.open ?? true }],
     ...(extra.notRunning === true ? { notRunning: true } : {}),
+    ...(extra.limitReached === true ? { limitReached: true } : {}),
     nodes: Object.fromEntries(
       Object.entries(nodes).map(([id, node]) => [
         id,
@@ -183,8 +194,8 @@ export const componentMapping = {
 };
 
 export const componentNodes = (): Record<string, FakeNode> => ({
-  "1-0": artboard(20, 10, "#fece1f", png(solid(20, 10, [254, 206, 31]))),
-  "2-0": artboard(46, 36, "#1b998b", png(solid(46, 36, [27, 153, 139]))),
+  "1-0": artboard(20, 10, "#fece1f", shot(20, 10, [254, 206, 31])),
+  "2-0": artboard(46, 36, "#1b998b", shot(46, 36, [27, 153, 139])),
 });
 
 export const screenMapping = {
@@ -196,7 +207,7 @@ export const screenMapping = {
 };
 
 export const screenNodes = (): Record<string, FakeNode> => ({
-  "3-0": artboard(40, 30, "#f5f6f7", png(solid(40, 30, [245, 246, 247]))),
-  "4-0": artboard(40, 30, "#f5f6f7", png(solid(40, 30, [245, 246, 247]))),
-  "5-0": artboard(40, 30, "#000000", png(solid(40, 30, [0, 0, 0]))),
+  "3-0": artboard(40, 30, "#f5f6f7", shot(40, 30, [245, 246, 247])),
+  "4-0": artboard(40, 30, "#f5f6f7", shot(40, 30, [245, 246, 247])),
+  "5-0": artboard(40, 30, "#000000", shot(40, 30, [0, 0, 0])),
 });

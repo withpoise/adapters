@@ -20,7 +20,7 @@ Paper constraints, from the `ui-paper` change:
 
 - Paper reads go through the local relay's read tools, and the weekly MCP quota is shared with the maintainer.
 - Paper keeps no versions, so the design digest is content-based.
-- There are no prototype links. The tools this change uses are `get_basic_info`, `get_children`, `get_tree_summary`, `get_node_info`, and `get_screenshot`, all already allowlisted.
+- There are no prototype links. A page's artboards are read with `get_node_info` on the page root (`root_node_<page>`, whose `childIds` list them) and on each artboard (`name`, `worldX`, `worldY`, `width`, `height`, `isVisible`), the answer shapes the `ui-paper` change observed; `get_children` answers an unobserved shape and is not used. Screenshots use `get_screenshot`. All are already allowlisted.
 
 ## Goals / Non-Goals
 
@@ -216,19 +216,21 @@ Neither is built here, and no requirement names Code Connect.
 - [Moving a frame across a row boundary reorders the flow] → Intended: the flow's order is what the canvas shows. It surfaces as `moved`, and for Paper as a new digest.
 - [Playwright video is the least-tested path; CI installs no browser for `pnpm test`] → The plan adds one integration test with real Chromium (see the verification plan). It needs `playwright install chromium` in the test job, which is an open question.
 - [Storybook's preview API (`__STORYBOOK_PREVIEW__.extract`) is internal and moves between majors] → It is isolated in one web-capture function. The parameters file is the stable path. The Storybook versions to support are an open question.
-- [Paper quota] → Flows add one `get_children` and one `get_node_info` batch per page. Thumbnails are opt-in.
+- [Paper quota] → Flows add one `get_node_info` per page root; each artboard's `get_node_info` is read once per run and reused for its digest. Thumbnails are opt-in.
 - [Every screen inventory changes once] → Expected by core's migration note. The README says why approvals go stale after upgrading.
 
 ## Open Questions
 
-1. Should the `pnpm test` CI job install Chromium, about 170 MB, so that the journey recording has real-browser evidence? The alternative is to downgrade that entry to unit and accept the risk.
-2. Which Storybook majors must the preview reader support: 8 and 9 only, or also 7? Does `storybook extract` still exist in 9? If not, the parameters file shape is documented as ours.
-3. Does Paper have a node deep-link URL? If one appears, `designs[].locator` for Paper can point at the artboard instead of the file.
-4. Should a checkpoint's recording also be planned per variant for a flow with a single checkpoint, where the recording equals the render? Proposed: yes, if the variant is recorded.
+Resolved with the maintainer:
+
+1. **Chromium in CI.** Yes: every CI job that runs the tests installs Playwright's Chromium. On the self-hosted Mac it is already in Playwright's cache; GitHub's Linux runner downloads it with `--with-deps`. No Actions cache is added.
+2. **Storybook majors.** 8 and 9. Storybook 9.1's preview still has `ready()` (the store's initialization) and `extract()` (after caching every CSF file), which the preview reader calls. Whether 9's CLI still ships `storybook extract` was not settled from its package; the parameters file shape, `{ "stories": { "<id>": { "parameters": … } } }`, is therefore documented as the adapters' own, which `extract`'s output also fits.
+3. **Paper node links.** Unknown. A Paper design's locator is the scope's file URL, with the node in the selector, until Paper has a node deep link.
+4. **A one-checkpoint flow** records its journey in every recorded variant, like any flow.
 
 ## Verification plan
 
-Approved by jensvansteen on 2026-09-30, confirmed in chat. The rc.15 revision reworded three scenarios, so their four entries await re-approval.
+Approved by jensvansteen on 2026-09-30, confirmed in chat. The rc.15 revision reworded three scenarios; their four entries were approved again the same day.
 
 | Scenario | Level | Evidence ID | Placement | Rationale |
 |---|---|---|---|---|

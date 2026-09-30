@@ -76,7 +76,7 @@
           "id": "scn.uipaper.5cca33b1d353.e2e",
           "level": "e2e",
           "rationale": "Only the real Paper Desktop proves the unobserved answer shapes (screenshot type, JSX stability) the fakes assume; it runs the real Stele, adapter command, relay, and browser.",
-          "placement": "packages/ui-paper/tests/live.test.ts, run by the Paper live job on stele-mac",
+          "placement": "packages/ui-paper/tests/live.test.ts, run by the self-verify job on stele-mac",
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-09-30",

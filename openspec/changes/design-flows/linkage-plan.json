@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 2,
+  "changeId": "design-flows",
+  "scenarios": {
+    "scn.designflows.4999dadf2893": {
+      "evidence": [
+        {
+          "id": "scn.designflows.4999dadf2893.unit",
+          "level": "unit",
+          "rationale": "Mapping and scope checks are pure over the request and the mapping file.",
+          "placement": "packages/ui-figma/tests/flow.test.ts"
+        },
+        {
+          "id": "scn.designflows.4999dadf2893.unit.2",
+          "level": "unit",
+          "rationale": "Paper parses its own source kinds, and the Paper-prototype refusal lives only there.",
+          "placement": "packages/ui-paper/tests/flow.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.28f7ba101b5b": {
+      "evidence": [
+        {
+          "id": "scn.designflows.28f7ba101b5b.unit",
+          "level": "unit",
+          "rationale": "Reading order and frame selection are pure over a fake Figma section document.",
+          "placement": "packages/ui-figma/tests/flow.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.30bcc8ceb1be": {
+      "evidence": [
+        {
+          "id": "scn.designflows.30bcc8ceb1be.unit",
+          "level": "unit",
+          "rationale": "The fake relay serves the page and logs calls. The risk is the tool sequence and the read-only allowlist, which the fake shows without Paper.",
+          "placement": "packages/ui-paper/tests/flow.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.69844502340a": {
+      "evidence": [
+        {
+          "id": "scn.designflows.69844502340a.unit",
+          "level": "unit",
+          "rationale": "Path-following is pure over fake node documents with interactions.",
+          "placement": "packages/ui-figma/tests/prototype.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.7fd006b7cbd1": {
+      "evidence": [
+        {
+          "id": "scn.designflows.7fd006b7cbd1.unit",
+          "level": "unit",
+          "rationale": "The same pure traversal, with and without `via`.",
+          "placement": "packages/ui-figma/tests/prototype.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.b8fb0c9cf3ff": {
+      "evidence": [
+        {
+          "id": "scn.designflows.b8fb0c9cf3ff.unit",
+          "level": "unit",
+          "rationale": "Alignment is a pure kit function shared by both adapters.",
+          "placement": "packages/adapter-kit/tests/flow.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.232f3972d5bf": {
+      "evidence": [
+        {
+          "id": "scn.designflows.232f3972d5bf.unit",
+          "level": "unit",
+          "rationale": "The conflict check is part of the same pure function.",
+          "placement": "packages/adapter-kit/tests/flow.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.e6bbb902cdea": {
+      "evidence": [
+        {
+          "id": "scn.designflows.e6bbb902cdea.unit",
+          "level": "unit",
+          "rationale": "Discovery and capture with a fake Figma API and a fake renderer. The risk is the slug key and the capture error.",
+          "placement": "packages/ui-figma/tests/flow.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.6b16d77e473f": {
+      "evidence": [
+        {
+          "id": "scn.designflows.6b16d77e473f.unit",
+          "level": "unit",
+          "rationale": "The digest is pure over node answers and the ordered artboard lists. The capture error goes through the fake design source.",
+          "placement": "packages/ui-paper/tests/digest.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.17e0873cfff0": {
+      "evidence": [
+        {
+          "id": "scn.designflows.17e0873cfff0.unit",
+          "level": "unit",
+          "rationale": "Fake renders and a fake renderer. The judgement is the kit's.",
+          "placement": "packages/ui-figma/tests/flow.test.ts"
+        },
+        {
+          "id": "scn.designflows.17e0873cfff0.unit.2",
+          "level": "unit",
+          "rationale": "Paper's capture path differs (JPEG expected images, design-digest check), so it needs its own proof.",
+          "placement": "packages/ui-paper/tests/flow.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.99d23eb8b34e": {
+      "evidence": [
+        {
+          "id": "scn.designflows.99d23eb8b34e.unit",
+          "level": "unit",
+          "rationale": "Planning the recording on the last checkpoint, and the walk order, need only a fake renderer that records its steps.",
+          "placement": "packages/ui-figma/tests/flow.test.ts"
+        },
+        {
+          "id": "scn.designflows.99d23eb8b34e.integration",
+          "level": "integration",
+          "rationale": "Distinct risk: Playwright's `recordVideo` really writes a WebM after the context closes, with a measured duration. Only real Chromium against a local HTTP server shows that.",
+          "placement": "packages/web-capture/tests/journey.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.f7bd8635ea92": {
+      "evidence": [
+        {
+          "id": "scn.designflows.f7bd8635ea92.unit",
+          "level": "unit",
+          "rationale": "A fake page whose ready selector never appears. The error and the absent media are in-process results.",
+          "placement": "packages/web-capture/tests/journey.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.e299bce02f54": {
+      "evidence": [
+        {
+          "id": "scn.designflows.e299bce02f54.integration",
+          "level": "integration",
+          "rationale": "The contract with the real pinned Stele (orders, the recording row in `ui show`), with a fake Figma API.",
+          "placement": "packages/ui-figma/tests/conformance.test.ts"
+        },
+        {
+          "id": "scn.designflows.e299bce02f54.integration.2",
+          "level": "integration",
+          "rationale": "The same contract through the Paper adapter and the fake relay, whose digest now includes flows.",
+          "placement": "packages/ui-paper/tests/conformance.test.ts"
+        }
+      ]
+    },
+    "scn.designflows.5d2598192344": {
+      "evidence": [
+        {
+          "id": "scn.designflows.5d2598192344.unit",
+          "level": "unit",
+          "rationale": "In-process schema validation against the pinned schemas.",
+          "placement": "packages/ui-figma/tests/conformance.test.ts"
+        },
+        {
+          "id": "scn.designflows.5d2598192344.unit.2",
+          "level": "unit",
+          "rationale": "The same for Paper's inventory and result.",
+          "placement": "packages/ui-paper/tests/conformance.test.ts"
+        }
+      ]
+    },
+    "scn.designcoveragedata.c836dd37079b": {
+      "evidence": [
+        {
+          "id": "scn.designcoveragedata.c836dd37079b.unit",
+          "level": "unit",
+          "rationale": "Inventory output from a fake Figma API. The locator, selector, and digest are pure.",
+          "placement": "packages/ui-figma/tests/adapter.test.ts"
+        },
+        {
+          "id": "scn.designcoveragedata.c836dd37079b.unit.2",
+          "level": "unit",
+          "rationale": "Paper's locator and node digest differ, so they need their own proof with the fake design source.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts"
+        }
+      ]
+    },
+    "scn.designcoveragedata.f945efbc05c2": {
+      "evidence": [
+        {
+          "id": "scn.designcoveragedata.f945efbc05c2.unit",
+          "level": "unit",
+          "rationale": "The fake Figma API counts image requests, and PNG sizes are read in process.",
+          "placement": "packages/ui-figma/tests/thumbnails.test.ts"
+        },
+        {
+          "id": "scn.designcoveragedata.f945efbc05c2.unit.2",
+          "level": "unit",
+          "rationale": "The fake relay counts screenshots, and the JPEG-to-PNG box reduction is Paper's own.",
+          "placement": "packages/ui-paper/tests/thumbnails.test.ts"
+        }
+      ]
+    },
+    "scn.designcoveragedata.a9811e7a12c2": {
+      "evidence": [
+        {
+          "id": "scn.designcoveragedata.a9811e7a12c2.integration",
+          "level": "integration",
+          "rationale": "Only the real pinned Stele (rc.15) proves that it accepts the cells and classifies them as intended.",
+          "placement": "packages/ui-figma/tests/conformance.test.ts"
+        },
+        {
+          "id": "scn.designcoveragedata.a9811e7a12c2.integration.2",
+          "level": "integration",
+          "rationale": "The same with Paper's file-URL locators and the fake relay.",
+          "placement": "packages/ui-paper/tests/conformance.test.ts"
+        }
+      ]
+    },
+    "scn.storybookinventory.54ba0a7e87cb": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.54ba0a7e87cb.unit",
+          "level": "unit",
+          "rationale": "The index reader and selection are pure over a fixture `index.json`.",
+          "placement": "packages/web-capture/tests/storybook.test.ts"
+        }
+      ]
+    },
+    "scn.storybookinventory.0d502f24ba7b": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.0d502f24ba7b.unit",
+          "level": "unit",
+          "rationale": "Same reader, with bad fixtures.",
+          "placement": "packages/web-capture/tests/storybook.test.ts"
+        }
+      ]
+    },
+    "scn.storybookinventory.c3d1ed841aef": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.c3d1ed841aef.unit",
+          "level": "unit",
+          "rationale": "Figma's link rules over a fixture parameters file and a fake Figma API.",
+          "placement": "packages/ui-figma/tests/storybook.test.ts"
+        }
+      ]
+    },
+    "scn.storybookinventory.bad67674fd97": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.bad67674fd97.unit",
+          "level": "unit",
+          "rationale": "Paper's link rule over a fixture parameters file and the fake design source.",
+          "placement": "packages/ui-paper/tests/storybook.test.ts"
+        }
+      ]
+    },
+    "scn.storybookinventory.00dc4d18783b": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.00dc4d18783b.unit",
+          "level": "unit",
+          "rationale": "A pure check over the parameters.",
+          "placement": "packages/ui-figma/tests/storybook.test.ts"
+        }
+      ]
+    },
+    "scn.storybookinventory.918cac3fec6c": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.918cac3fec6c.unit",
+          "level": "unit",
+          "rationale": "The override merge is shared and pure.",
+          "placement": "packages/web-capture/tests/storybook.test.ts"
+        }
+      ]
+    },
+    "scn.storybookinventory.c7c0c0857d69": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.c7c0c0857d69.unit",
+          "level": "unit",
+          "rationale": "An unreachable local port stands for Storybook, through `runRequest`'s exit code, as the existing exit-3 tests do.",
+          "placement": "packages/ui-figma/tests/storybook.test.ts"
+        }
+      ]
+    },
+    "scn.storybookinventory.5ca7b8bccbc2": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.5ca7b8bccbc2.integration",
+          "level": "integration",
+          "rationale": "The real pinned Stele with a served fixture index, a parameters file, and the fake Figma API. The risk is the `story` kind and the members in Stele's contract.",
+          "placement": "packages/ui-figma/tests/conformance.test.ts"
+        }
+      ]
+    }
+  }
+}

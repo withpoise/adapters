@@ -8,7 +8,14 @@
           "id": "scn.uipaper.0257bba2d31f.unit",
           "level": "unit",
           "rationale": "Pure over the request; the design source is a fake.",
-          "placement": "packages/ui-paper/tests/adapter.test.ts"
+          "placement": "packages/ui-paper/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:60504eb05b50fa724e95b6773887990bb33084c7eabf9a9e1b8ed3c5d899d7ee",
+            "via": "agent-confirmed",
+            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
+          }
         }
       ]
     },
@@ -18,7 +25,14 @@
           "id": "scn.uipaper.065c5b0bdb25.unit",
           "level": "unit",
           "rationale": "A fake relay executable over real stdio; the risk is the framing and handshake, which a fake shows without Paper.",
-          "placement": "packages/ui-paper/tests/paper.test.ts"
+          "placement": "packages/ui-paper/tests/paper.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:272b2824e1002c367d36501c9165fea14f0aef46ce3b2cbda38b4fb13daf675b",
+            "via": "agent-confirmed",
+            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
+          }
         }
       ]
     },
@@ -28,7 +42,14 @@
           "id": "scn.uipaper.1b370c81baa6.integration",
           "level": "integration",
           "rationale": "The risk is the contract with the real pinned Stele: its request, provider allowlist, and inventory validation; the fake relay serves the design.",
-          "placement": "packages/ui-paper/tests/conformance.test.ts"
+          "placement": "packages/ui-paper/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:899c1a721455c4f50729e349618f537dd5ed0fd6668c9b7c7ad20da29b7e3bc4",
+            "via": "agent-confirmed",
+            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
+          }
         }
       ]
     },
@@ -38,7 +59,14 @@
           "id": "scn.uipaper.56f2e8e48746.unit",
           "level": "unit",
           "rationale": "The fake design source changes one node between plan and capture; the risk is the digest comparison and what the entry reports.",
-          "placement": "packages/ui-paper/tests/adapter.test.ts"
+          "placement": "packages/ui-paper/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:53744d0482b78ef96dc0024652ca3987b9a5a8f855393b580dac78523ba62012",
+            "via": "agent-confirmed",
+            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
+          }
         }
       ]
     },
@@ -48,7 +76,14 @@
           "id": "scn.uipaper.5cca33b1d353.e2e",
           "level": "e2e",
           "rationale": "Only the real Paper Desktop proves the unobserved answer shapes (screenshot type, JSX stability) the fakes assume; it runs the real Stele, adapter command, relay, and browser.",
-          "placement": "packages/ui-paper/tests/live.test.ts, run by the Paper live job on stele-mac"
+          "placement": "packages/ui-paper/tests/live.test.ts, run by the Paper live job on stele-mac",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:e567901b16d1817096490531885fbdb293605372981043ce4e0560c8ae2e0f94",
+            "via": "agent-confirmed",
+            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
+          }
         }
       ]
     },
@@ -58,7 +93,14 @@
           "id": "scn.uipaper.5f43791146ad.unit",
           "level": "unit",
           "rationale": "Fakes return fixed PNGs; the judgement is the kit's.",
-          "placement": "packages/ui-paper/tests/adapter.test.ts"
+          "placement": "packages/ui-paper/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:7b226d3bb89a0111582b3e125b2ded10142ecb1378008ecb4cae0d137f55ed70",
+            "via": "agent-confirmed",
+            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
+          }
         }
       ]
     },
@@ -68,7 +110,14 @@
           "id": "scn.uipaper.7f79a718537b.unit",
           "level": "unit",
           "rationale": "The fake design source answers a JPEG and a capped PNG.",
-          "placement": "packages/ui-paper/tests/adapter.test.ts"
+          "placement": "packages/ui-paper/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:a08c16047322bbac97ccb6bf5dc604b91258e0fd0a858df8b1627160721f18d4",
+            "via": "agent-confirmed",
+            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
+          }
         }
       ]
     },
@@ -78,7 +127,14 @@
           "id": "scn.uipaper.818c10df2d83.unit",
           "level": "unit",
           "rationale": "Schema validation in process against the pinned Stele's schemas.",
-          "placement": "packages/ui-paper/tests/conformance.test.ts"
+          "placement": "packages/ui-paper/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:f2a719f81cf624b155808c03bead0dbf1b88ba00cccd88efca153b7da79f9ca5",
+            "via": "agent-confirmed",
+            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
+          }
         }
       ]
     },
@@ -88,7 +144,14 @@
           "id": "scn.uipaper.b0a5f85f95cf.unit",
           "level": "unit",
           "rationale": "Pure over node answers: move, text change, resize.",
-          "placement": "packages/ui-paper/tests/digest.test.ts"
+          "placement": "packages/ui-paper/tests/digest.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:328e230d6bbb0a8203e7502576ef54cc6bce2572f827de4858baf9e4c3c3ca1b",
+            "via": "agent-confirmed",
+            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
+          }
         }
       ]
     },
@@ -98,7 +161,14 @@
           "id": "scn.uipaper.b29fe12cfdf9.unit",
           "level": "unit",
           "rationale": "A missing path, a fake relay answering \"isn't running\", and an unreachable local port stand for each unavailable dependency.",
-          "placement": "packages/ui-paper/tests/adapter.test.ts"
+          "placement": "packages/ui-paper/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c787fd6de87b1266cf842bd0f8f4c8fc9e3a11732e84f79b68f8dc6b1e27cf36",
+            "via": "agent-confirmed",
+            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
+          }
         }
       ]
     },
@@ -108,7 +178,14 @@
           "id": "scn.uipaper.f0295eaa623b.unit",
           "level": "unit",
           "rationale": "The fake relay logs every call; the client's refusal is in process.",
-          "placement": "packages/ui-paper/tests/paper.test.ts"
+          "placement": "packages/ui-paper/tests/paper.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:476003b9d46b4d48de58051e5b3dd9a397439261a86b638d4591626ab0055180",
+            "via": "agent-confirmed",
+            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
+          }
         }
       ]
     },
@@ -118,7 +195,14 @@
           "id": "scn.uipaper.fb6cc6a13893.unit",
           "level": "unit",
           "rationale": "A fake design source; the inventory is file output.",
-          "placement": "packages/ui-paper/tests/adapter.test.ts"
+          "placement": "packages/ui-paper/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:cb164cf38d9bca87421661e3434be37cc3fb9dd15445862809b3b9ca877b93cb",
+            "via": "agent-confirmed",
+            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
+          }
         }
       ]
     }

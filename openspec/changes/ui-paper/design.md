@@ -126,7 +126,7 @@ The runner is the maintainer's signed-in macOS user. The job never signs in, dow
 
 ## Verification plan
 
-Proposed, awaiting approval.
+Approved by jensvansteen on 2026-09-30, confirmed in chat.
 
 | Scenario | Level | Evidence ID | Placement | Rationale |
 |---|---|---|---|---|

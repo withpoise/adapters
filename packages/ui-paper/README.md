@@ -55,7 +55,7 @@ The adapter starts Paper's CLI as `<relay> mcp` and speaks MCP over stdio. It us
 3. the app bundle's `/Applications/Paper.app/Contents/Resources/app.asar.unpacked/dist/cli-bin/darwin-arm64/paper` on macOS;
 4. the `~/.paper/bin/paper` that Paper Desktop installs.
 
-The relay needs Paper Desktop running and signed in; the adapter never starts Desktop and never handles Paper credentials. It calls only `list_files`, `open_file`, `get_basic_info`, `get_node_info`, `get_children`, `get_tree_summary`, `get_screenshot`, `get_jsx`, `get_computed_styles`, and `get_tokens`, and refuses any other tool before sending it. It calls `open_file` only when the scope's file is not open, because Paper reads go to open files.
+The relay needs Paper Desktop running and signed in, with edit access to every file a mapping names: Paper refuses MCP for a file its user can only view ("Edit access is required to use MCP for this file"), even for the read tools the adapter uses. The adapter never starts Desktop and never handles Paper credentials. It calls only `list_files`, `open_file`, `get_basic_info`, `get_node_info`, `get_children`, `get_tree_summary`, `get_screenshot`, `get_jsx`, `get_computed_styles`, and `get_tokens`, and refuses any other tool before sending it. It calls `open_file` only when the scope's file is not open, because Paper reads go to open files.
 
 The adapter exits with 3, which Stele reads as unavailable, in these cases:
 
@@ -98,7 +98,7 @@ This runs the same captures for a whole mapping outside Stele, against the curre
 
 The tests replace Paper with `tests/fake-paper-relay.ts`, an executable that speaks the relay's protocol. The live check, `tests/live.test.ts`, runs against the real Paper Desktop and only reads its fixture file:
 
-- `STELE_UI_PAPER_LIVE_FILE` is the ID of a fixture file whose first artboard has a plain background and no text;
+- `STELE_UI_PAPER_LIVE_FILE` is the ID or `https://app.paper.design/file/<id>` link of a fixture file whose first artboard has a plain background and no text, in a team where the signed-in Paper user can edit;
 - with `STELE_UI_PAPER_LIVE_REQUIRED=1`, an unavailable Paper fails the check instead of skipping it.
 
 It is approved e2e evidence, so `stele check` fails without it, and so do `pnpm verify` and the pre-push hook. Before verifying, export `STELE_UI_PAPER_LIVE_FILE` and run `tooling/start-paper.sh`, which starts Paper if needed and waits until it answers. In CI the `self-verify` job does the same on the self-hosted Mac runner only, reading the file ID from the repository variable `STELE_UI_PAPER_LIVE_FILE`. When Paper does not answer, the job leaves a notice explaining why the check fails.

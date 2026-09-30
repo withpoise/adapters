@@ -103,11 +103,13 @@ export function memberSourceDigest(nodesByVariant: Readonly<Record<string, strin
 }
 
 /**
- * A scope's design digest: every node its mapping names, by content. It is
- * what a plan records as `design.digest`, since Paper has no version to pin.
+ * A scope's design digest: every node its mapping names, by content, and for
+ * a flow each variant's artboards in order. It is what a plan records as
+ * `design.digest`, since Paper has no version to pin.
  *
  * @implements req.uipaper.3d53df04113f
+ * @implements req.designflows.77565e8b0db3
  */
-export function designDigest(fileId: string, digests: ReadonlyMap<string, string>): string {
-  return sha256(canonicalJson({ provider: "paper", file: fileId, nodes: Object.fromEntries(digests) }));
+export function designDigest(fileId: string, digests: ReadonlyMap<string, string>, flows?: Readonly<Record<string, readonly string[]>>): string {
+  return sha256(canonicalJson({ provider: "paper", file: fileId, nodes: Object.fromEntries(digests), ...(flows === undefined ? {} : { flows }) }));
 }

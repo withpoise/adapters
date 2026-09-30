@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { canonicalJson, designDigest, memberSourceDigest, nodeDigest, normalizeJsx } from "../src/digest.ts";
 import type { NodeContent } from "../src/paper.ts";
+import { capture, currentDesignDigest } from "../src/adapter.ts";
+import { readMapping } from "../src/mapping.ts";
+import { captureOf, desktop, fixture, flowDigest, flowMapping, flowNodes, LOCATOR, mobile, scope } from "./fixtures.ts";
 
 function node(left: number, top: number, label: string, width = 100): NodeContent {
   return {
@@ -39,4 +42,33 @@ test("serializes canonically and digests a design over its file and nodes", () =
   assert.notEqual(designDigest("F1", digests), designDigest("F2", digests));
   assert.equal(designDigest("F1", digests), designDigest("F1", new Map(digests)));
   assert.throws(() => memberSourceDigest({ desktop: "9-9" }, digests), /9-9 was not read/);
+});
+
+// @verifies scn.designflows.6b16d77e473f.unit
+test("changes a Paper flow's digest when artboards swap places, not when one moves within its place", async () => {
+  const { root, options, paper } = fixture(flowMapping, flowNodes());
+  const mapping = readMapping(root, "mappings/map.json");
+  const planned = await currentDesignDigest(paper, LOCATOR, mapping);
+  assert.equal(planned, flowDigest(paper));
+  const cart = paper.nodesById["10-0"];
+  assert.ok(cart !== undefined);
+  paper.nodesById["10-0"] = { ...cart, worldX: -60, worldY: 10 };
+  assert.equal(await currentDesignDigest(paper, LOCATOR, mapping), planned);
+  paper.nodesById["10-0"] = { ...cart, worldX: 900 };
+  const swapped = await currentDesignDigest(paper, LOCATOR, mapping);
+  assert.notEqual(swapped, planned);
+  const [entry] = await capture(
+    {
+      schemaVersion: 1,
+      operation: "capture",
+      revision: "r",
+      outputDir: "out",
+      scopes: [scope("flow", [desktop, mobile], planned)],
+      captures: [captureOf("cart", "desktop", planned, desktop.environment)],
+    },
+    options,
+  );
+  assert.equal(entry?.status, "error");
+  assert.equal(entry?.designDigest, swapped);
+  assert.ok(entry?.reason?.includes(swapped) === true && entry.reason.includes(planned));
 });

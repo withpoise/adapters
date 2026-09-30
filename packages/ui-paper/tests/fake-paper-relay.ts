@@ -4,7 +4,7 @@
 // Paper's read tools, in the shapes Paper answers them, from a design file.
 //
 //   FAKE_PAPER_DESIGN  a JSON design: { files: [{ id, name, open }], notRunning?, limitReached?,
-//                      nodes: { <id>: { width, height, worldX?, worldY?, styles, jsx,
+//                      nodes: { <id>: { width, height, worldX?, worldY?, name?, page?, hidden?, styles, jsx,
 //                      image?: { mimeType, base64 } } } }
 //   FAKE_PAPER_LOG     a file each request is appended to, one JSON line each
 import { appendFileSync, readFileSync } from "node:fs";
@@ -15,6 +15,9 @@ interface FakeNode {
   height: number | null;
   worldX?: number;
   worldY?: number;
+  name?: string;
+  page?: string;
+  hidden?: boolean;
   styles?: Record<string, unknown>;
   jsx?: string;
   image?: { mimeType: string; base64: string };
@@ -73,12 +76,19 @@ function call(name: string, args: Record<string, unknown>): object {
       };
     }
     case "get_node_info": {
+      const rootOf = /^root_node_(.+)$/.exec(String(args["nodeId"]))?.[1];
+      if (rootOf !== undefined) {
+        const childIds = Object.entries(design.nodes)
+          .filter(([, found]) => found.page === rootOf)
+          .map(([id]) => id);
+        return { content: [header, json({ id: args["nodeId"], name: "Page", component: "Root", width: null, height: null, worldX: null, worldY: null, isVisible: true, childIds, childCount: childIds.length })] };
+      }
       const found = node(args["nodeId"]);
       if (found === undefined) return failure(`Node ${String(args["nodeId"])} not found`);
       return {
         content: [
           header,
-          json({ id: args["nodeId"], name: "Artboard", component: "Frame", width: found.width, height: found.height, worldX: found.worldX ?? 0, worldY: found.worldY ?? 0, x: found.worldX ?? 0, y: found.worldY ?? 0, isVisible: true, isLocked: false, parentId: "root_node_p-1-0", childIds: [], childCount: 0, artboardId: args["nodeId"], textContent: null }),
+          json({ id: args["nodeId"], name: found.name ?? "Artboard", component: "Frame", width: found.width, height: found.height, worldX: found.worldX ?? 0, worldY: found.worldY ?? 0, x: found.worldX ?? 0, y: found.worldY ?? 0, isVisible: found.hidden !== true, isLocked: false, parentId: `root_node_${found.page ?? "p-1-0"}`, childIds: [], childCount: 0, artboardId: args["nodeId"], textContent: null }),
         ],
       };
     }

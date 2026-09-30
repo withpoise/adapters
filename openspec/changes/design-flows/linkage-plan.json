@@ -42,9 +42,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-09-30",
-            "digest": "sha256:19b4abad590fdee87bb8194bce9cd653bc85fb34617eecb7d16ba611c764031c",
+            "digest": "sha256:476ad70f76e8b8e6a5ca1cf33b8b71108734fd77326cb85e3f8086d83374d726",
             "via": "agent-confirmed",
-            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+            "revision": "fdd619e7f711a12983e1bcd0f84d775332677f0a",
+            "decision": "sha256:34923272f9932d81952d4a8545ea33a8927056bf078a2f1a3505ac9d3fc8dc44"
           }
         },
         {
@@ -55,9 +56,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-09-30",
-            "digest": "sha256:8c204f66e42f87d343215850b9be4b517821415fef5bd41dcc5e6f8fed2b062f",
+            "digest": "sha256:cf1fd257d030459e34021ae657ae178520f737cf2ddb260deb846ec3abb7b8d4",
             "via": "agent-confirmed",
-            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+            "revision": "fdd619e7f711a12983e1bcd0f84d775332677f0a",
+            "decision": "sha256:34923272f9932d81952d4a8545ea33a8927056bf078a2f1a3505ac9d3fc8dc44"
           }
         }
       ]
@@ -324,9 +326,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-09-30",
-            "digest": "sha256:b63cb334075ad0093ae7fd5b76e3f0b4e2c82099ea62fff5ebfd06583af41dd3",
+            "digest": "sha256:2b792eecf2d4d2d4bbfa3693a8d6368b0d22e363d7ee6d381aa0dcc4032e3ab0",
             "via": "agent-confirmed",
-            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+            "revision": "fdd619e7f711a12983e1bcd0f84d775332677f0a",
+            "decision": "sha256:34923272f9932d81952d4a8545ea33a8927056bf078a2f1a3505ac9d3fc8dc44"
           }
         }
       ]
@@ -507,9 +510,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-09-30",
-            "digest": "sha256:16a646b617b99f1854f99f066cb6b09bb46bb1534b99c5b0b481c2986a046863",
+            "digest": "sha256:b5ca6e237ccdff765cc0b445197c9ff97fc0299823b90bc1063eb4fb4c57fe15",
             "via": "agent-confirmed",
-            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+            "revision": "fdd619e7f711a12983e1bcd0f84d775332677f0a",
+            "decision": "sha256:34923272f9932d81952d4a8545ea33a8927056bf078a2f1a3505ac9d3fc8dc44"
           }
         }
       ]

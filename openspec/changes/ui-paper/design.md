@@ -20,7 +20,7 @@ What Paper offers, checked against Paper Desktop on 2026-09-30:
 **Non-Goals:**
 
 - A remote Paper MCP transport. The seam exists, but no remote endpoint is implemented.
-- Launching Paper Desktop from the adapter. Only the CI live job may start it.
+- Launching Paper Desktop from the adapter. Only `tooling/start-paper.sh`, used by the on-demand live check, starts it.
 - Writing to a design, with any tool.
 - Design tokens as members.
 - Flows and recordings.
@@ -105,11 +105,15 @@ Mappings keep ui-figma's shape, with `paper` for `figma`:
 
 `stele-ui-paper.json` holds the shared fields plus `paper.relay`. There is no `cache`.
 
-### 8. A fake relay for tests, the real Paper only on the Mac
+### 8. A fake relay for evidence, the real Paper on demand
 
 `tests/fake-paper-relay.ts` is an executable Node script with a shebang. It speaks the same line-delimited JSON-RPC and answers `tools/list` and the allowlisted tools from a design JSON named by `FAKE_PAPER_DESIGN`. It answers with the observed shapes above: a header item plus a payload, with screenshots as `{type: "image", data, mimeType}`. It appends every call to `FAKE_PAPER_LOG`, and it can play "Desktop isn't running" and the MCP limit. Screenshots are JPEGs at scale 2, as Paper answers them. `STELE_UI_PAPER_RELAY` points the adapter, and the pinned Stele in the conformance test, at it.
 
-The live check is `tests/live.test.ts`, the e2e evidence. It reads the fixture file named by `STELE_UI_PAPER_LIVE_FILE`, and it skips with the reason stated when the variable is unset or Paper is unavailable, so `pnpm test` stays green on any machine. It uses a scratch project:
+The fake relay and the pinned Stele are the evidence: the integration scenario runs Stele's own `stele ui discover` against the adapter command with the fake relay behind it. The real Paper Desktop is exercised by an **on-demand live check** that is not Stele evidence.
+
+The reason is Paper's quota. The free plan allows a weekly number of MCP calls per account ("Weekly MCP limit reached. It resets in 3 days."), and that allowance is shared with the maintainer's own agent work in Paper. A live check that ran as required evidence on every CI run, or in `pnpm verify` and the pre-push hook, would spend that quota and fail whenever it ran out. An e2e entry that skips counts as a failed test in Stele, so the check cannot be optional evidence either.
+
+The live check is `tests/live.ts`. Its name keeps it out of the package's `tests/*.test.ts`, so it never runs in `pnpm test`, `pnpm verify`, or the pre-push hook, and it has no `@verifies` anchor. It skips unless `STELE_UI_PAPER_LIVE_FILE` names the fixture file (an ID or a Paper file URL). It uses a scratch project:
 
 - a screen mapping built from the file's first artboard (`get_basic_info`);
 - a local HTTP server serving a page of that artboard's size and computed background;
@@ -117,22 +121,27 @@ The live check is `tests/live.test.ts`, the e2e evidence. It reads the fixture f
 
 It asserts that discovery is current and the digests are stable, and that the preview capture is `matched`. It calls only the adapter, whose client enforces decision 2.
 
-The live check runs in CI inside the `self-verify` job, which runs on `[self-hosted, stele-mac]` only and never in the Linux matrix. There, `stele check --all` runs every evidence test once, so the live test is not run twice per run. The job sets `STELE_UI_PAPER_LIVE_FILE` from the repository variable and `STELE_UI_PAPER_LIVE_REQUIRED=1`. Before the check, it runs `tooling/start-paper.sh`, which developers also use. The script starts Paper with `open -g -a Paper` when Paper does not answer, and polls `stele-ui-paper status` for up to 90 s. It exits 3 when the variable is unset or Paper still does not answer, and the job then leaves a `::notice title=Paper not available::`. Stele counts the e2e evidence that could not run as failed, so an unavailable Paper cannot pass the check.
+It runs only when asked:
 
-This supersedes the separate `Paper live` job with the notice-only outcome that was first planned. Once the e2e evidence is approved, a check without it cannot pass. The same applies to `pnpm verify` and the pre-push hook: they need Paper Desktop running and `STELE_UI_PAPER_LIVE_FILE` exported.
+- **Locally:** export `STELE_UI_PAPER_LIVE_FILE`, run `tooling/start-paper.sh`, then `pnpm --filter @stele/ui-paper test:live`.
+- **In CI:** `gh workflow run paper-live.yml`. The workflow is triggered by `workflow_dispatch` only, with no push, pull-request, or schedule trigger, and runs on `[self-hosted, stele-mac]`. It reads the fixture file from the repository variable and runs `tooling/start-paper.sh`, then runs `test:live` with `STELE_UI_PAPER_LIVE_REQUIRED=1`. When the script exits 3 it leaves a `::notice title=Paper not available::` instead of running the check.
 
-The runner is the maintainer's signed-in macOS user. The job never signs in, downloads Paper, or handles credentials.
+`tooling/start-paper.sh` starts Paper with `open -g -a Paper` when Paper does not answer, and polls `stele-ui-paper status` for up to 90 s. It exits 3 at once when the variable is unset or Paper answers with the MCP limit, since waiting cannot help. It also exits 3 when Paper still does not answer after the wait.
+
+The runner is the maintainer's signed-in macOS user. The workflow never signs in, downloads Paper, or handles credentials.
+
+This supersedes two earlier plans. The first was a `Paper live` job on every CI run. The second made the check required e2e evidence inside `self-verify`, with a scenario "Discover and capture a live Paper design". That scenario and its evidence entry are removed.
 
 ## Risks / Trade-offs
 
 - [JPEG compression and a 2× box filter make the expected image differ slightly from Paper's canvas] → The kit's per-pixel threshold and tolerances absorb flat-colour noise. The live check judges a real JPEG against a rendered page.
 - [Paper limits MCP use per account and week; the free plan ran out during development] → A limit answer is exit 3, not an error. The adapter lists Paper's files once per run, and each discovery or capture reads each mapped node once. The live check runs once per CI run.
-- [`get_jsx` might carry an artboard's canvas position, signed asset URLs, or generated IDs that vary between calls] → The live check asserts that two discoveries give equal digests. Normalization is kept small and extended only for what it shows.
+- [`get_jsx` might carry an artboard's canvas position, signed asset URLs, or generated IDs that vary between calls] → The on-demand live check asserts that two discoveries give equal digests. Normalization is kept small and extended only for what it shows.
 - [Reads go to the file open in Desktop; a closed file or an inactive page may answer `null` sizes] → The adapter opens the file with `open_file` (decision 2). A `null` size is an error naming the node and asking to open its page.
 - [The design can change between the digest and the screenshot] → The window is seconds long. The next discovery shows the change.
 - [The design digest depends on the mapping, so adding a member changes it] → That is intended: the digest covers the design as mapped. A mapping change already makes the approval stale.
 - [Moving render.ts touches ui-figma's code] → ui-figma's unchanged tests are the regression net. The move adds no behavior and no anchors.
-- [e2e evidence skips wherever the fixture file is not configured, and Stele counts a skipped evidence test as failed (`test-skipped`)] → `stele test` and `stele verify` for this change fail until the maintainer creates the fixture file and sets `STELE_UI_PAPER_LIVE_FILE`. The skip names its reason. The `self-verify` job runs the check with `STELE_UI_PAPER_LIVE_REQUIRED=1`.
+- [The live check is not evidence, so a Paper change in answer shapes shows up only when someone runs it] → Run `gh workflow run paper-live.yml` after a Paper Desktop update, or before a release. The fake relay encodes the shapes the live check observed: the file header, and a JPEG at scale 2.
 
 ## Verification plan
 
@@ -148,7 +157,6 @@ Approved by jensvansteen on 2026-09-30, confirmed in chat.
 | Judge stories and screens | unit | `scn.uipaper.5f43791146ad.unit` | `packages/ui-paper/tests/adapter.test.ts` | Fakes return fixed PNGs; the judgement is the kit's. |
 | Report a render it cannot judge | unit | `scn.uipaper.7f79a718537b.unit` | `packages/ui-paper/tests/adapter.test.ts` | The fake design source answers a PNG and a JPEG at scale 1, which is capped below twice the node. |
 | Write results that match Stele's schemas | unit | `scn.uipaper.818c10df2d83.unit` | `packages/ui-paper/tests/conformance.test.ts` | Schema validation in process against the pinned Stele's schemas. |
-| Discover and capture a live Paper design | e2e | `scn.uipaper.5cca33b1d353.e2e` | `packages/ui-paper/tests/live.test.ts`, run by the `self-verify` job on `stele-mac` | Only the real Paper Desktop proves the unobserved answer shapes (screenshot type, JSX stability) the fakes assume; it runs the real Stele, adapter command, relay, and browser. |
 | Speak MCP through the configured relay | unit | `scn.uipaper.065c5b0bdb25.unit` | `packages/ui-paper/tests/paper.test.ts` | A fake relay executable over real stdio; the risk is the framing and handshake, which a fake shows without Paper. |
 | Call only Paper's read tools | unit | `scn.uipaper.f0295eaa623b.unit` | `packages/ui-paper/tests/paper.test.ts` | The fake relay logs every call; the client's refusal is in process. |
 | Exit 3 without Paper Desktop or a service | unit | `scn.uipaper.b29fe12cfdf9.unit` | `packages/ui-paper/tests/adapter.test.ts` | A missing path, a fake relay answering "isn't running", and an unreachable local port stand for each unavailable dependency. |

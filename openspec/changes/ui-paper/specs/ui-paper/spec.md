@@ -68,12 +68,6 @@ Verification-ID: scn.uipaper.818c10df2d83
 - **WHEN** the adapter discovers and captures a component set
 - **THEN** its inventory and result validate against Stele's schemas
 
-#### Scenario: Discover and capture a live Paper design
-Verification-ID: scn.uipaper.5cca33b1d353
-
-- **WHEN** Paper Desktop runs with a fixture file of one artboard, and the implementation renders a page of the artboard's size and background
-- **THEN** the pinned Stele's discovery of the scope is current, a second discovery yields the same source digests, and the capture is matched against Paper's own screenshot
-
 ### Requirement: Read Paper through a read-only MCP endpoint
 Verification-ID: req.uipaper.133cc0ba787f
 

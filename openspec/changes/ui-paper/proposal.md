@@ -10,7 +10,7 @@ Projects that design in Paper (paper.design) rather than Figma have no Stele UI 
 - Exit 3 when the relay is missing, Paper Desktop is not running, the account's Paper MCP limit is reached, or Storybook or the app is unreachable; `stele-ui-paper status` reports whether Paper answers.
 - `stele-ui-paper audit` runs the captures of a whole mapping outside Stele.
 - Move the Storybook and running-app renderer and its configuration out of `@stele/ui-figma` into a shared `@stele/web-capture` package, with no change to `@stele/ui-figma`'s behavior.
-- Prove the adapter with a fake MCP relay against Stele's schemas and through the pinned Stele's `stele ui discover`. A live check against the real Paper Desktop runs only on the self-hosted Mac runner, reads a read-only fixture file the maintainer owns, and turns an unreachable Paper into a visible notice rather than a pass or a failure.
+- Prove the adapter with a fake MCP relay against Stele's schemas and through the pinned Stele's `stele ui discover`. A live check against the real Paper Desktop runs on demand only, locally or through a `workflow_dispatch` workflow on the self-hosted Mac. It reads a read-only fixture file the maintainer owns, and it is not Stele evidence, because Paper's weekly MCP quota is shared with the maintainer's own use of Paper.
 
 ## Capabilities
 
@@ -26,4 +26,4 @@ None.
 
 - New packages `@stele/ui-paper` and `@stele/web-capture`, which has an optional peer dependency on `playwright`. `@stele/ui-figma` imports its renderer and service configuration from `@stele/web-capture`.
 - Runtime: Paper Desktop with its bundled `paper` CLI on the machine that discovers or captures; no Paper credentials pass through the adapter.
-- CI: the `self-verify` job on the `stele-mac` runner starts Paper and runs the live check, configured by the repository variable `STELE_UI_PAPER_LIVE_FILE`. `pnpm verify` needs Paper Desktop running and that variable exported.
+- CI: a `Paper live` workflow (`.github/workflows/paper-live.yml`), triggered only by hand, on the `stele-mac` runner. It is configured by the repository variable `STELE_UI_PAPER_LIVE_FILE`. `pnpm verify` and every other CI job never reach Paper.

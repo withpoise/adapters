@@ -21,12 +21,12 @@ pnpm stele:install --checkout ../stele   # a Stele checkout at the pinned commit
 pnpm test
 ```
 
-`pnpm verify`, which the pre-push hook runs, also runs `@stele/ui-paper`'s live check against Paper Desktop. Paper must be running and signed in, and `STELE_UI_PAPER_LIVE_FILE` must name the Paper fixture file:
+`@stele/ui-paper`'s live check against the real Paper Desktop is not part of `pnpm verify` or CI, because Paper's weekly MCP quota is shared with the maintainer's own use of Paper. Run it on demand with `gh workflow run paper-live.yml`, or locally with Paper running and signed in:
 
 ```bash
 export STELE_UI_PAPER_LIVE_FILE=<fixture file ID>
 tooling/start-paper.sh   # starts Paper if needed and waits until it answers
-pnpm verify
+pnpm --filter @stele/ui-paper test:live
 ```
 
 In CI the pinned commit is built from source (`--source`) until a private release carries the contracts; then `--release`.

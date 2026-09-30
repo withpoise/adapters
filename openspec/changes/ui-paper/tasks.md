@@ -18,8 +18,8 @@
 ## 4. Conformance and live verification
 
 - [x] 4.1 Validate inventories and results against the pinned Stele's schemas, and run its `stele ui discover` with `STELE_UI_PAPER_RELAY` pointing at the fake relay. Verify with `tests/conformance.test.ts` (`scn.uipaper.818c10df2d83.unit`, `scn.uipaper.1b370c81baa6.integration`).
-- [ ] 4.2 Write `tests/live.test.ts` (`scn.uipaper.5cca33b1d353.e2e`). It runs against `STELE_UI_PAPER_LIVE_FILE`, discovers twice, and runs a preview capture against a served page of the artboard's size and background. It skips with its reason when the variable is unset or Paper is unavailable. Run it locally against the maintainer's fixture file.
-- [ ] 4.3 Run the live check in the `self-verify` job on `[self-hosted, stele-mac]` only. It sets `STELE_UI_PAPER_LIVE_FILE` from the repository variable and `STELE_UI_PAPER_LIVE_REQUIRED=1`, and runs `tooling/start-paper.sh` before `stele check --all`, leaving a notice on 3. Verify with a run on the pull request.
+- [x] 4.2 Write the on-demand live check `tests/live.ts`, with no Stele anchor and outside `pnpm test`, run by `pnpm --filter @stele/ui-paper test:live`. It runs against `STELE_UI_PAPER_LIVE_FILE`, discovers twice, and runs a preview capture against a served page of the artboard's size and background. It skips with its reason when the variable is unset or Paper is unavailable. Verify that it skips without the variable and that `pnpm test` does not run it.
+- [x] 4.3 Add `.github/workflows/paper-live.yml`, triggered by `workflow_dispatch` only, on `[self-hosted, stele-mac]`. It runs `tooling/start-paper.sh`, which stops at once on Paper's MCP limit, leaves a notice on 3, then runs `test:live` with `STELE_UI_PAPER_LIVE_REQUIRED=1`. Revert the live wiring in `self-verify`. Verify with actionlint, and with `gh workflow run paper-live.yml` once the quota allows.
 
 ## 5. Documentation and self-verification
 

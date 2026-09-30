@@ -16,6 +16,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "test": "node --test --test-reporter=spec \"tests/*.test.ts\"",
+    "test:live": "node --test --test-reporter=spec tests/live.ts",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {

@@ -87,18 +87,10 @@ jobs:
           fi
       - run: pnpm test
 
-  # This also runs @stele/ui-paper's live check (its e2e evidence) against
-  # the real Paper Desktop, which only this Mac has, installed and signed in:
-  # the job never downloads Paper, signs in, or handles a credential, and the
-  # adapter calls only Paper's read tools. It reads the fixture file the
-  # repository variable STELE_UI_PAPER_LIVE_FILE names.
   self-verify:
     name: Verify with the pinned Stele
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
     runs-on: [self-hosted, stele-mac]
-    env:
-      STELE_UI_PAPER_LIVE_FILE: ${{ vars.STELE_UI_PAPER_LIVE_FILE }}
-      STELE_UI_PAPER_LIVE_REQUIRED: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -124,21 +116,6 @@ jobs:
             pnpm stele:install --release
           else
             pnpm stele:install --source
-          fi
-      - name: Install the browser ui-paper's live check captures with
-        run: pnpm --filter @stele/ui-paper exec playwright install chromium
-      # Without the variable or an answering Paper, the live check cannot run,
-      # and Stele counts its evidence as failed; the notice says why.
-      - name: Start Paper and wait for it
-        run: |
-          set +e
-          tooling/start-paper.sh
-          status=$?
-          set -e
-          if [ "$status" -eq 3 ]; then
-            echo "::notice title=Paper not available::Paper Desktop did not answer, or STELE_UI_PAPER_LIVE_FILE is unset; ui-paper's live e2e evidence cannot run."
-          elif [ "$status" -ne 0 ]; then
-            exit "$status"
           fi
       - name: Check every specification and active change
         run: pnpm stele check --all --annotations github

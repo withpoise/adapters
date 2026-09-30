@@ -96,9 +96,17 @@ This runs the same captures for a whole mapping outside Stele, against the curre
 
 ## Tests
 
-The tests replace Paper with `tests/fake-paper-relay.ts`, an executable that speaks the relay's protocol. The live check, `tests/live.test.ts`, runs against the real Paper Desktop and only reads its fixture file:
+The tests replace Paper with `tests/fake-paper-relay.ts`, an executable that speaks the relay's protocol. The fake relay and the pinned Stele are the evidence. The live check, `tests/live.ts`, runs against the real Paper Desktop and only reads its fixture file:
 
 - `STELE_UI_PAPER_LIVE_FILE` is the ID or `https://app.paper.design/file/<id>` link of a fixture file whose first artboard has a plain background and no text, in a team where the signed-in Paper user can edit;
 - with `STELE_UI_PAPER_LIVE_REQUIRED=1`, an unavailable Paper fails the check instead of skipping it.
 
-It is approved e2e evidence, so `stele check` fails without it, and so do `pnpm verify` and the pre-push hook. Before verifying, export `STELE_UI_PAPER_LIVE_FILE` and run `tooling/start-paper.sh`, which starts Paper if needed and waits until it answers. In CI the `self-verify` job does the same on the self-hosted Mac runner only, reading the file ID from the repository variable `STELE_UI_PAPER_LIVE_FILE`. When Paper does not answer, the job leaves a notice explaining why the check fails.
+It runs only on demand, never in `pnpm test`, `pnpm verify`, or on a push or pull request. Paper's free plan allows a weekly number of MCP calls per account, and that allowance is shared with your own use of Paper.
+
+```bash
+export STELE_UI_PAPER_LIVE_FILE=<fixture file ID>
+tooling/start-paper.sh                    # starts Paper if needed; exits 3 at once on the MCP limit
+pnpm --filter @stele/ui-paper test:live
+```
+
+In CI, `gh workflow run paper-live.yml` does the same on the self-hosted Mac runner, reading the file from the repository variable `STELE_UI_PAPER_LIVE_FILE`. When Paper cannot answer, or its MCP limit is reached, the run leaves a notice instead of a result.

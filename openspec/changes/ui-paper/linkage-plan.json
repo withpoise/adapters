@@ -70,23 +70,6 @@
         }
       ]
     },
-    "scn.uipaper.5cca33b1d353": {
-      "evidence": [
-        {
-          "id": "scn.uipaper.5cca33b1d353.e2e",
-          "level": "e2e",
-          "rationale": "Only the real Paper Desktop proves the unobserved answer shapes (screenshot type, JSX stability) the fakes assume; it runs the real Stele, adapter command, relay, and browser.",
-          "placement": "packages/ui-paper/tests/live.test.ts, run by the self-verify job on stele-mac",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-09-30",
-            "digest": "sha256:e567901b16d1817096490531885fbdb293605372981043ce4e0560c8ae2e0f94",
-            "via": "agent-confirmed",
-            "revision": "b0587dbdc5284a8b3209d38c369495a2c3d55aa3"
-          }
-        }
-      ]
-    },
     "scn.uipaper.5f43791146ad": {
       "evidence": [
         {

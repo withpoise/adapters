@@ -1,12 +1,15 @@
-// The live check: the real Paper Desktop, the real pinned Stele, the adapter
-// command, and a browser, on a small fixture file the maintainer owns and
-// that this test only reads. It runs where STELE_UI_PAPER_LIVE_FILE names the
-// file, which is the stele-mac runner's `Paper live` job, and otherwise skips
-// with its reason. With STELE_UI_PAPER_LIVE_REQUIRED=1, as that job sets once
-// Paper answers, an unavailable Paper fails instead of skipping.
+// The on-demand live check: the real Paper Desktop, the real pinned Stele,
+// the adapter command, and a browser, on a small fixture file the maintainer
+// owns and that this check only reads. Paper's free plan allows a weekly
+// number of MCP calls, shared with the maintainer's own use of Paper, so this
+// is not Stele evidence and never runs in `pnpm test` or `pnpm verify`. Run
+// it with `pnpm --filter @stele/ui-paper test:live`, or in CI with
+// `gh workflow run paper-live.yml`. It skips unless STELE_UI_PAPER_LIVE_FILE
+// names the file. With STELE_UI_PAPER_LIVE_REQUIRED=1, as the workflow sets
+// once Paper answers, an unavailable Paper fails it instead of skipping it.
 //
 // The fixture file's first artboard should be a plain, text-free background;
-// the test serves a page of the same size and background as the app screen.
+// the check serves a page of the same size and background as the app screen.
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -39,7 +42,6 @@ function inventories(root: string): { members: { key: string; sourceDigest: stri
     .map((file) => JSON.parse(readFileSync(path.join(directory, file), "utf8")) as { members: { key: string; sourceDigest: string }[] });
 }
 
-// @verifies scn.uipaper.5cca33b1d353.e2e
 test("discovers and captures a live Paper design through Stele", { skip, timeout: 300_000 }, async (context) => {
   const fileId = (named ?? "").startsWith("https://") ? parsePaperLocator(named ?? "").fileId : (named ?? "");
   const root = mkdtempSync(path.join(tmpdir(), "ui-paper-live-"));

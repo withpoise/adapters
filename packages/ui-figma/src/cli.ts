@@ -9,7 +9,7 @@
 import path from "node:path";
 import { requestPath, UNAVAILABLE, writeJson } from "@stele/adapter-kit";
 import { capture, figmaDesignDigest, runRequest } from "./adapter.ts";
-import { loadFigmaAdapterConfig } from "./config.ts";
+import { configFileName, loadFigmaAdapterConfig } from "./config.ts";
 import { FigmaClient, readFigmaToken } from "./figma.ts";
 import { memberFigmaNodes, readMapping } from "./mapping.ts";
 import { Renderer } from "./render.ts";
@@ -55,7 +55,7 @@ async function audit(argv: string[]): Promise<number> {
         inputDigest: "audit",
       }));
   });
-  const renderer = new Renderer({ hide: config.hide, busy: config.busy, ...(config.signIn === undefined ? {} : { signIn: config.signIn }) });
+  const renderer = new Renderer({ hide: config.hide, busy: config.busy, configFile: configFileName, ...(config.signIn === undefined ? {} : { signIn: config.signIn }) });
   try {
     const entries = await capture(
       {

@@ -116,3 +116,80 @@ jobs:
           fi
       - name: Check every specification and active change
         run: pnpm stele check --all --annotations github
+
+  # The live check of @stele/ui-paper against the real Paper Desktop, which
+  # only the maintainer's Mac has, installed and signed in: this job never
+  # downloads Paper, signs in, or handles a credential, and the adapter calls
+  # only Paper's read tools. It reads the fixture file the repository variable
+  # STELE_UI_PAPER_LIVE_FILE names. Without the variable, or when Paper does
+  # not answer, it leaves a notice: neither a pass nor a failure.
+  paper-live:
+    name: Paper live
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
+    runs-on: [self-hosted, stele-mac]
+    env:
+      STELE_UI_PAPER_LIVE_FILE: ${{ vars.STELE_UI_PAPER_LIVE_FILE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          # Its default, ~/setup-pnpm, is shared by every runner on the Mac,
+          # so two repositories' jobs at once would replace each other's pnpm.
+          dest: ${{ runner.temp }}/setup-pnpm
+      # v6, unlike v4, caches the packageManager's store by itself; the Mac keeps
+      # its pnpm store between runs, so no Actions cache.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.24"
+          # The Mac already holds its modules; restoring a cache would write into its home.
+          cache: false
+      - run: pnpm install --frozen-lockfile
+      - name: Install the pinned Stele
+        env:
+          GH_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
+        run: |
+          if jq -e '.release != null' stele-artifact.json > /dev/null; then
+            pnpm stele:install --release
+          else
+            pnpm stele:install --source
+          fi
+      # Exit code 3 from `stele-ui-paper status` means Paper Desktop does not
+      # answer, which must read as a notice rather than a pass.
+      - name: Start Paper and wait for it
+        id: paper
+        run: |
+          if [ -z "$STELE_UI_PAPER_LIVE_FILE" ]; then
+            echo "::notice title=Paper live check skipped::Set the repository variable STELE_UI_PAPER_LIVE_FILE to the Paper fixture file's ID to run it."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          open -g -a Paper || true
+          for attempt in $(seq 1 30); do
+            set +e
+            node packages/ui-paper/src/cli.ts status
+            status=$?
+            set -e
+            if [ "$status" -eq 0 ]; then
+              echo "ready=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ "$status" -ne 3 ]; then
+              exit "$status"
+            fi
+            echo "Paper is not answering yet (attempt $attempt of 30)"
+            sleep 3
+          done
+          echo "::notice title=Paper not available::Paper Desktop did not answer on this runner within 90 seconds; the live check did not run."
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+      - name: Install the browser the capture uses
+        if: steps.paper.outputs.ready == 'true'
+        run: pnpm --filter @stele/ui-paper exec playwright install chromium
+      - name: Check a live Paper design
+        if: steps.paper.outputs.ready == 'true'
+        env:
+          STELE_UI_PAPER_LIVE_REQUIRED: "1"
+        run: node --test --test-reporter=spec packages/ui-paper/tests/live.test.ts

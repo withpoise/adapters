@@ -228,7 +228,7 @@ Neither is built here, and no requirement names Code Connect.
 
 ## Verification plan
 
-Proposed, awaiting approval.
+Approved by jensvansteen on 2026-09-30, confirmed in chat.
 
 | Scenario | Level | Evidence ID | Placement | Rationale |
 |---|---|---|---|---|

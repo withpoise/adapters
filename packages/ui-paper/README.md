@@ -101,4 +101,4 @@ The tests replace Paper with `tests/fake-paper-relay.ts`, an executable that spe
 - `STELE_UI_PAPER_LIVE_FILE` is the ID of a fixture file whose first artboard has a plain background and no text;
 - with `STELE_UI_PAPER_LIVE_REQUIRED=1`, an unavailable Paper fails the check instead of skipping it.
 
-In CI the `Paper live` job runs it on the self-hosted Mac runner only, from the repository variable `STELE_UI_PAPER_LIVE_FILE`. It starts Paper if needed, and turns an unreachable Paper into a notice.
+It is approved e2e evidence, so `stele check` fails without it, and so do `pnpm verify` and the pre-push hook. Before verifying, export `STELE_UI_PAPER_LIVE_FILE` and run `tooling/start-paper.sh`, which starts Paper if needed and waits until it answers. In CI the `self-verify` job does the same on the self-hosted Mac runner only, reading the file ID from the repository variable `STELE_UI_PAPER_LIVE_FILE`. When Paper does not answer, the job leaves a notice explaining why the check fails.

@@ -85,50 +85,18 @@ jobs:
           fi
       - run: pnpm test
 
+  # This also runs @stele/ui-paper's live check (its e2e evidence) against
+  # the real Paper Desktop, which only this Mac has, installed and signed in:
+  # the job never downloads Paper, signs in, or handles a credential, and the
+  # adapter calls only Paper's read tools. It reads the fixture file the
+  # repository variable STELE_UI_PAPER_LIVE_FILE names.
   self-verify:
     name: Verify with the pinned Stele
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
     runs-on: [self-hosted, stele-mac]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          # Its default, ~/setup-pnpm, is shared by every runner on the Mac,
-          # so two repositories' jobs at once would replace each other's pnpm.
-          dest: ${{ runner.temp }}/setup-pnpm
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - uses: actions/setup-go@v6
-        with:
-          go-version: "1.24"
-          # The Mac already holds its modules; restoring a cache would write into its home.
-          cache: false
-      - run: pnpm install --frozen-lockfile
-      - name: Install the pinned Stele
-        env:
-          GH_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
-        run: |
-          if jq -e '.release != null' stele-artifact.json > /dev/null; then
-            pnpm stele:install --release
-          else
-            pnpm stele:install --source
-          fi
-      - name: Check every specification and active change
-        run: pnpm stele check --all --annotations github
-
-  # The live check of @stele/ui-paper against the real Paper Desktop, which
-  # only the maintainer's Mac has, installed and signed in: this job never
-  # downloads Paper, signs in, or handles a credential, and the adapter calls
-  # only Paper's read tools. It reads the fixture file the repository variable
-  # STELE_UI_PAPER_LIVE_FILE names. Without the variable, or when Paper does
-  # not answer, it leaves a notice: neither a pass nor a failure.
-  paper-live:
-    name: Paper live
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
-    runs-on: [self-hosted, stele-mac]
     env:
       STELE_UI_PAPER_LIVE_FILE: ${{ vars.STELE_UI_PAPER_LIVE_FILE }}
+      STELE_UI_PAPER_LIVE_REQUIRED: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -157,39 +125,20 @@ jobs:
           else
             pnpm stele:install --source
           fi
-      # Exit code 3 from `stele-ui-paper status` means Paper Desktop does not
-      # answer, which must read as a notice rather than a pass.
-      - name: Start Paper and wait for it
-        id: paper
-        run: |
-          if [ -z "$STELE_UI_PAPER_LIVE_FILE" ]; then
-            echo "::notice title=Paper live check skipped::Set the repository variable STELE_UI_PAPER_LIVE_FILE to the Paper fixture file's ID to run it."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          open -g -a Paper || true
-          for attempt in $(seq 1 30); do
-            set +e
-            node packages/ui-paper/src/cli.ts status
-            status=$?
-            set -e
-            if [ "$status" -eq 0 ]; then
-              echo "ready=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            if [ "$status" -ne 3 ]; then
-              exit "$status"
-            fi
-            echo "Paper is not answering yet (attempt $attempt of 30)"
-            sleep 3
-          done
-          echo "::notice title=Paper not available::Paper Desktop did not answer on this runner within 90 seconds; the live check did not run."
-          echo "ready=false" >> "$GITHUB_OUTPUT"
-      - name: Install the browser the capture uses
-        if: steps.paper.outputs.ready == 'true'
+      - name: Install the browser ui-paper's live check captures with
         run: pnpm --filter @stele/ui-paper exec playwright install chromium
-      - name: Check a live Paper design
-        if: steps.paper.outputs.ready == 'true'
-        env:
-          STELE_UI_PAPER_LIVE_REQUIRED: "1"
-        run: node --test --test-reporter=spec packages/ui-paper/tests/live.test.ts
+      # Without the variable or an answering Paper, the live check cannot run,
+      # and Stele counts its evidence as failed; the notice says why.
+      - name: Start Paper and wait for it
+        run: |
+          set +e
+          tooling/start-paper.sh
+          status=$?
+          set -e
+          if [ "$status" -eq 3 ]; then
+            echo "::notice title=Paper not available::Paper Desktop did not answer, or STELE_UI_PAPER_LIVE_FILE is unset; ui-paper's live e2e evidence cannot run."
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+      - name: Check every specification and active change
+        run: pnpm stele check --all --annotations github

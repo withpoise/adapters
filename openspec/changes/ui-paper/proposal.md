@@ -26,4 +26,4 @@ None.
 
 - New packages `@stele/ui-paper` and `@stele/web-capture`, which has an optional peer dependency on `playwright`. `@stele/ui-figma` imports its renderer and service configuration from `@stele/web-capture`.
 - Runtime: Paper Desktop with its bundled `paper` CLI on the machine that discovers or captures; no Paper credentials pass through the adapter.
-- CI: a new `Paper live` job on the `stele-mac` runner only, configured by the repository variable `STELE_UI_PAPER_LIVE_FILE`.
+- CI: the `self-verify` job on the `stele-mac` runner starts Paper and runs the live check, configured by the repository variable `STELE_UI_PAPER_LIVE_FILE`. `pnpm verify` needs Paper Desktop running and that variable exported.

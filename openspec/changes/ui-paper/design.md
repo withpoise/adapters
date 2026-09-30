@@ -105,12 +105,9 @@ The live check is `tests/live.test.ts`, the e2e evidence. It reads the fixture f
 
 It asserts that discovery is current and the digests are stable, and that the preview capture is `matched`. It calls only the adapter, whose client enforces decision 2.
 
-The CI job `Paper live` runs on `[self-hosted, stele-mac]` only, never in the Linux matrix:
+The live check runs in CI inside the `self-verify` job, which runs on `[self-hosted, stele-mac]` only and never in the Linux matrix. There, `stele check --all` runs every evidence test once, so the live test is not run twice per run. The job sets `STELE_UI_PAPER_LIVE_FILE` from the repository variable and `STELE_UI_PAPER_LIVE_REQUIRED=1`. Before the check, it runs `tooling/start-paper.sh`, which developers also use. The script starts Paper with `open -g -a Paper` when Paper does not answer, and polls `stele-ui-paper status` for up to 90 s. It exits 3 when the variable is unset or Paper still does not answer, and the job then leaves a `::notice title=Paper not available::`. Stele counts the e2e evidence that could not run as failed, so an unavailable Paper cannot pass the check.
 
-1. Without `vars.STELE_UI_PAPER_LIVE_FILE`, the job emits `::notice title=Paper live check skipped::` and exits 0.
-2. Otherwise it runs `open -a Paper` and polls `stele-ui-paper status` for up to 90 s.
-3. If Paper is still unavailable (status 3), it emits `::notice title=Paper not available::` and exits 0, as stele-ui's "Elyx token export" job does for exit 2.
-4. Otherwise it runs the live test and fails on any failure.
+This supersedes the separate `Paper live` job with the notice-only outcome that was first planned. Once the e2e evidence is approved, a check without it cannot pass. The same applies to `pnpm verify` and the pre-push hook: they need Paper Desktop running and `STELE_UI_PAPER_LIVE_FILE` exported.
 
 The runner is the maintainer's signed-in macOS user. The job never signs in, downloads Paper, or handles credentials.
 
@@ -122,7 +119,7 @@ The runner is the maintainer's signed-in macOS user. The job never signs in, dow
 - [The design can change between the digest and the screenshot] → The window is seconds long. The next discovery shows the change.
 - [The design digest depends on the mapping, so adding a member changes it] → That is intended: the digest covers the design as mapped. A mapping change already makes the approval stale.
 - [Moving render.ts touches ui-figma's code] → ui-figma's unchanged tests are the regression net. The move adds no behavior and no anchors.
-- [e2e evidence skips wherever the fixture file is not configured, and Stele counts a skipped evidence test as failed (`test-skipped`)] → `stele test` and `stele verify` for this change fail until the maintainer creates the fixture file and sets `STELE_UI_PAPER_LIVE_FILE`. The skip names its reason. The `Paper live` job runs the check with `STELE_UI_PAPER_LIVE_REQUIRED=1`.
+- [e2e evidence skips wherever the fixture file is not configured, and Stele counts a skipped evidence test as failed (`test-skipped`)] → `stele test` and `stele verify` for this change fail until the maintainer creates the fixture file and sets `STELE_UI_PAPER_LIVE_FILE`. The skip names its reason. The `self-verify` job runs the check with `STELE_UI_PAPER_LIVE_REQUIRED=1`.
 
 ## Verification plan
 

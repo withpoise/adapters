@@ -1,0 +1,242 @@
+// The adapter's side of Stele's UI contract, with Paper and the browser
+// replaced by fakes: what a discovery writes, what a capture renders and
+// reports, and when the adapter refuses or reports Paper unavailable.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { test } from "node:test";
+import { UNAVAILABLE } from "@stele/adapter-kit";
+import { capture, currentDesignDigest, discover, runRequest, status } from "../src/adapter.ts";
+import { readMapping } from "../src/mapping.ts";
+import {
+  artboard,
+  captureOf,
+  componentMapping,
+  componentNodes,
+  fakeRenderer,
+  fixture,
+  LOCATOR,
+  png,
+  relayEnvironment,
+  scope,
+  screenMapping,
+  shot,
+  screenNodes,
+  solid,
+} from "./fixtures.ts";
+
+const desktop = { key: "desktop", environment: { viewport: { width: 1440, height: 1000 } } };
+const mobile = { key: "mobile", environment: { viewport: { width: 375, height: 812 } } };
+
+// @verifies scn.uipaper.fb6cc6a13893.unit
+test("writes one member per mapping entry with a render for each variant it has an artboard for", async () => {
+  const { root, options, paper } = fixture(screenMapping, screenNodes());
+  const digest = paper.digest(["3-0", "4-0", "5-0"]);
+  await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("surface-set", [desktop, mobile], digest)] }, options);
+  const inventory = JSON.parse(readFileSync(path.join(root, "artifacts/ui/inventories/scope.json"), "utf8"));
+  assert.equal(inventory.provider, "paper");
+  assert.equal(inventory.revision, digest);
+  assert.deepEqual(
+    inventory.members.map((member: { key: string; kind: string; variants: object }) => [member.key, member.kind, member.variants]),
+    [
+      ["rents", "screen", { desktop: ["render"] }],
+      ["login", "screen", { desktop: ["render"], mobile: ["render"] }],
+    ],
+  );
+  for (const member of inventory.members) {
+    assert.match(member.sourceDigest, /^sha256:[0-9a-f]{64}$/);
+  }
+  assert.notEqual(inventory.members[0].sourceDigest, inventory.members[1].sourceDigest);
+});
+
+// @verifies scn.uipaper.0257bba2d31f.unit
+test("refuses a scope of another provider or with a locator that is not a Paper file", async () => {
+  const { options, paper } = fixture(componentMapping, componentNodes());
+  const digest = paper.digest(["1-0", "2-0"]);
+  const figma = { ...scope("component-set", [], digest), design: { provider: "figma", locator: LOCATOR, digest } };
+  await assert.rejects(discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [figma] }, options), /uses provider figma, not paper/);
+  const elsewhere = { ...scope("component-set", [], digest), design: { provider: "paper", locator: "https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/X", digest } };
+  await assert.rejects(discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [elsewhere] }, options), /not a Paper file URL/);
+  const [entry] = await capture(
+    { schemaVersion: 1, operation: "capture", revision: "r", outputDir: "out", scopes: [elsewhere], captures: [captureOf("switch-on", "storybook", digest)] },
+    options,
+  );
+  assert.equal(entry?.status, "error");
+  assert.match(entry?.reason ?? "", /not a Paper file URL/);
+});
+
+// @verifies scn.uipaper.56f2e8e48746.unit
+test("reports a design edited after the plan recorded its digest, with the new digest", async () => {
+  const { root, options, paper, calls } = fixture(componentMapping, componentNodes());
+  const planned = paper.digest(["1-0", "2-0"]);
+  const edited = paper.nodesById["2-0"];
+  assert.ok(edited !== undefined);
+  paper.nodesById["2-0"] = artboard(46, 36, "#1b998b", edited.image, "Renamed");
+  const current = paper.digest(["1-0", "2-0"]);
+  assert.notEqual(current, planned);
+  const entries = await capture(
+    {
+      schemaVersion: 1,
+      operation: "capture",
+      revision: "r",
+      outputDir: "out",
+      scopes: [scope("component-set", [{ key: "storybook", environment: {} }], planned)],
+      captures: [captureOf("button-primary", "storybook", planned), captureOf("switch-on", "storybook", planned)],
+    },
+    options,
+  );
+  assert.deepEqual(
+    entries.map((entry) => [entry.status, entry.designDigest]),
+    [
+      ["error", current],
+      ["error", current],
+    ],
+  );
+  assert.match(entries[0]?.reason ?? "", new RegExp(`it is ${current}, the plan records ${planned}`));
+  assert.equal(calls.length, 0, "nothing is rendered against a changed design");
+  assert.equal(await currentDesignDigest(paper, LOCATOR, readMapping(root, "mappings/map.json")), current);
+  const lines: string[] = [];
+  await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("component-set", [], planned)] }, { ...options, log: (line) => lines.push(line) });
+  assert.ok(existsSync(path.join(root, "artifacts/ui/inventories/scope.json")));
+  assert.match(lines.join("\n"), new RegExp(`is ${current}; the plan records ${planned}`));
+});
+
+// @verifies scn.uipaper.5f43791146ad.unit
+test("renders each mapped story, judges it against its Paper node, and writes the three images", async () => {
+  const { root, options, calls, paper } = fixture(componentMapping, componentNodes());
+  const digest = paper.digest(["1-0", "2-0"]);
+  const entries = await capture(
+    {
+      schemaVersion: 1,
+      operation: "capture",
+      revision: "r",
+      outputDir: "artifacts/ui/captures/run",
+      scopes: [scope("component-set", [{ key: "storybook", environment: {} }], digest)],
+      captures: [captureOf("button-primary", "storybook", digest), captureOf("switch-on", "storybook", digest)],
+    },
+    options,
+  );
+  assert.deepEqual(
+    entries.map((entry) => [entry.member, entry.status]),
+    [
+      ["button-primary", "matched"],
+      ["switch-on", "mismatched"],
+    ],
+  );
+  const mismatched = entries[1];
+  assert.ok(mismatched?.diff !== undefined && mismatched.expected !== undefined && mismatched.actual !== undefined);
+  assert.equal(mismatched.designDigest, digest);
+  assert.match(mismatched.reason ?? "", /content pixels differ/);
+  assert.ok(readFileSync(path.join(root, mismatched.diff.ref)).length > 0);
+  const stories = calls.filter((call) => "story" in (call as object)) as { story: unknown[] }[];
+  assert.deepEqual(stories[0]?.story.slice(0, 3), ["http://sb", "atoms-button--playground", { variant: "primary" }]);
+  assert.ok(paper.calls.includes("screenshot 01FAKEPAPERFILE00000000000 1-0"));
+});
+
+// @verifies scn.uipaper.5f43791146ad.unit
+test("opens each mapped screen as its user at the variant viewport and judges it against its artboard", async () => {
+  const { options, calls, paper } = fixture(screenMapping, screenNodes());
+  const digest = paper.digest(["3-0", "4-0", "5-0"]);
+  const entries = await capture(
+    {
+      schemaVersion: 1,
+      operation: "capture",
+      revision: "r",
+      outputDir: "artifacts/ui/captures/run",
+      scopes: [scope("surface-set", [desktop, mobile], digest)],
+      captures: [captureOf("rents", "desktop", digest, desktop.environment), captureOf("login", "mobile", digest, mobile.environment)],
+    },
+    options,
+  );
+  assert.deepEqual(
+    entries.map((entry) => [entry.member, entry.status, entry.environment.platform]),
+    [
+      ["rents", "matched", "chromium"],
+      ["login", "mismatched", "chromium"],
+    ],
+  );
+  const screens = calls.map((call) => (call as { screen: { route: string; viewport: object; user?: string } }).screen);
+  assert.deepEqual(
+    screens.map(({ route, viewport, user }) => ({ route, viewport, user })),
+    [
+      { route: "/rents", viewport: { width: 1440, height: 1000 }, user: "resident@example.com" },
+      { route: "/login", viewport: { width: 375, height: 812 }, user: undefined },
+    ],
+  );
+});
+
+// @verifies scn.uipaper.7f79a718537b.unit
+test("refuses to judge a screenshot Paper answered in another format than JPEG or capped below twice the node's size", async () => {
+  const nodes = componentNodes();
+  nodes["1-0"] = artboard(20, 10, "#fece1f", png(solid(40, 20, [254, 206, 31])));
+  nodes["2-0"] = artboard(460, 360, "#1b998b", shot(460, 360, [27, 153, 139], 1));
+  const { options, calls, paper } = fixture(componentMapping, nodes);
+  const digest = paper.digest(["1-0", "2-0"]);
+  const entries = await capture(
+    {
+      schemaVersion: 1,
+      operation: "capture",
+      revision: "r",
+      outputDir: "out",
+      scopes: [scope("component-set", [], digest)],
+      captures: [captureOf("button-primary", "storybook", digest), captureOf("switch-on", "storybook", digest)],
+    },
+    options,
+  );
+  assert.deepEqual(
+    entries.map((entry) => entry.status),
+    ["error", "error"],
+  );
+  assert.match(entries[0]?.reason ?? "", /as image\/png, not the JPEG it answers/);
+  assert.match(entries[1]?.reason ?? "", /at scale 2 is 460×360, not 920×720; Paper capped it/);
+  assert.equal(entries[1]?.diff, undefined);
+  assert.equal(calls.length, 0);
+});
+
+function writeRequest(root: string, digest: string, operation: "discover" | "capture" = "capture"): void {
+  writeFileSync(
+    path.join(root, "request.json"),
+    JSON.stringify({
+      schemaVersion: 1,
+      operation,
+      revision: "r",
+      outputDir: "out",
+      result: "result.json",
+      scopes: [scope("component-set", [{ key: "storybook", environment: {} }], digest)],
+      captures: [captureOf("switch-on", "storybook", digest)],
+    }),
+  );
+}
+
+// @verifies scn.uipaper.b29fe12cfdf9.unit
+test("exits with 3 and writes no result when the relay is missing or Paper Desktop is not running", async () => {
+  const { root, paper } = fixture(componentMapping, componentNodes());
+  writeRequest(root, paper.digest(["1-0", "2-0"]));
+  const missing = { ...process.env, STELE_UI_PAPER_RELAY: path.join(root, "no-such-paper") };
+  const lines: string[] = [];
+  assert.equal(await runRequest("request.json", root, (line) => lines.push(line), missing, fakeRenderer([])), UNAVAILABLE);
+  assert.match(lines.join("\n"), /unavailable: the Paper relay .*no-such-paper could not start \(ENOENT\)/);
+  assert.equal(await status(root, (line) => lines.push(line), missing), UNAVAILABLE);
+  const stopped = relayEnvironment(root, paper.nodesById, { notRunning: true });
+  lines.length = 0;
+  assert.equal(await runRequest("request.json", root, (line) => lines.push(line), stopped, fakeRenderer([])), UNAVAILABLE);
+  assert.match(lines.join("\n"), /Paper Desktop isn't running/);
+  assert.equal(await status(root, (line) => lines.push(line), stopped), UNAVAILABLE);
+  const exhausted = relayEnvironment(root, paper.nodesById, { limitReached: true });
+  lines.length = 0;
+  assert.equal(await runRequest("request.json", root, (line) => lines.push(line), exhausted, fakeRenderer([])), UNAVAILABLE);
+  assert.match(lines.join("\n"), /unavailable: Weekly MCP limit reached/);
+  assert.equal(existsSync(path.join(root, "result.json")), false);
+  assert.equal(await status(root, () => undefined, relayEnvironment(root, paper.nodesById)), 0);
+});
+
+// @verifies scn.uipaper.b29fe12cfdf9.unit
+test("exits with 3 when Storybook is not reachable for a capture", async () => {
+  const { root, paper } = fixture(componentMapping, componentNodes());
+  writeRequest(root, paper.digest(["1-0", "2-0"]));
+  const lines: string[] = [];
+  const env = { ...relayEnvironment(root, paper.nodesById), STELE_UI_STORYBOOK_URL: "http://127.0.0.1:9" };
+  assert.equal(await runRequest("request.json", root, (line) => lines.push(line), env, fakeRenderer([])), UNAVAILABLE);
+  assert.match(lines.join("\n"), /storybook is unavailable at http:\/\/127.0.0.1:9/);
+  assert.equal(existsSync(path.join(root, "result.json")), false);
+});

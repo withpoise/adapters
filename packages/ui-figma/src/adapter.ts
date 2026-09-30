@@ -8,21 +8,23 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
-  comparePngs,
-  judge,
-  pngSize,
   readUiRequest,
-  sizeMismatch,
-  structureMismatch,
   UNAVAILABLE,
   type UiAdapterInventory,
   type UiAdapterRequest,
   type UiRequestScope,
   type UiResultEntry,
   writeJson,
-  writeMedia,
 } from "@stele/adapter-kit";
-import { type FigmaAdapterConfig, loadFigmaAdapterConfig } from "./config.ts";
+import {
+  type ImplementationRenderer,
+  judgeCapture,
+  Renderer,
+  renderImplementation,
+  ServiceUnavailableError,
+  unreachableService,
+} from "@stele/web-capture";
+import { configFileName, type FigmaAdapterConfig, loadFigmaAdapterConfig } from "./config.ts";
 import {
   designSourceDigest,
   FigmaClient,
@@ -33,17 +35,13 @@ import {
   readFigmaToken,
 } from "./figma.ts";
 import { type ComponentMember, type Mapping, memberFigmaNodes, readMapping, type ScreenMember } from "./mapping.ts";
-import { Renderer } from "./render.ts";
+
+export type { ImplementationRenderer } from "@stele/web-capture";
+/** Storybook or the app is unavailable; shared with @stele/web-capture. */
+export { ServiceUnavailableError as ProviderUnavailableError } from "@stele/web-capture";
 
 export const PROVIDER = "figma";
 export const PROVIDER_VERSION = "1.0.0";
-
-/** The renderer's side a capture needs; `Renderer` drives a browser, tests replace it. */
-export interface ImplementationRenderer {
-  story: (storybookUrl: string, storyId: string, args?: Record<string, string | number | boolean>, viewportWidth?: number) => Promise<Buffer>;
-  screen: (options: { appUrl: string; route: string; viewport: { width: number; height: number }; user?: string; ready?: string; click?: string }) => Promise<Buffer>;
-  close: () => Promise<void>;
-}
 
 /** The Figma side a discovery and a capture need. */
 export type DesignSource = Pick<FigmaClient, "nodes" | "renders">;
@@ -55,8 +53,6 @@ export interface AdapterOptions {
   config: FigmaAdapterConfig;
   log?: (line: string) => void;
 }
-
-export class ProviderUnavailableError extends Error {}
 
 /** The design digest a Figma scope plans: the SHA-256 of its locator, which pins the version. */
 export function figmaDesignDigest(locator: string): string {
@@ -171,7 +167,7 @@ export async function capture(request: UiAdapterRequest, options: AdapterOptions
       mappings.set(scope.id, mapping);
       entries.push({ ...base, ...(await captureOne(options, request.outputDir, wanted, locator, mapping)) });
     } catch (error) {
-      if (error instanceof FigmaUnavailableError || error instanceof ProviderUnavailableError) {
+      if (error instanceof FigmaUnavailableError || error instanceof ServiceUnavailableError) {
         throw error;
       }
       entries.push({ ...base, reason: (error as Error).message });
@@ -202,68 +198,26 @@ async function captureOne(
     throw new Error(`Figma rendered nothing for ${node}`);
   }
   const expected = readFileSync(expectedPath);
-  const tolerances = options.config.tolerances;
-  let actual: Buffer;
-  let tolerance: number;
-  if (mapping.kind === "components") {
-    const component = member as ComponentMember;
-    const storybook = options.config.storybookUrl;
-    if (storybook === undefined) {
-      throw new ProviderUnavailableError("no Storybook URL: set storybookUrl or STELE_UI_STORYBOOK_URL");
-    }
-    // A story that fills its container gets the design's width, plus the padded layout's sides.
-    actual = await options.renderer.story(storybook, component.story.id, component.story.args, component.viewportWidth ?? Math.max(pngSize(expected).width + 32, 160));
-    tolerance = component.tolerance ?? tolerances.component;
-  } else {
-    const screen = member as ScreenMember;
-    const viewport = wanted.environment.viewport;
-    if (viewport === undefined) {
-      throw new Error(`variant ${wanted.variant} plans no viewport`);
-    }
-    const app = options.config.appUrl;
-    if (app === undefined) {
-      throw new ProviderUnavailableError("no app URL: set appUrl or STELE_UI_APP_URL");
-    }
-    actual = await options.renderer.screen({
-      appUrl: app,
-      route: screen.route,
-      viewport: { width: viewport.width, height: viewport.height },
-      ...(screen.user === undefined ? {} : { user: screen.user }),
-      ...(screen.ready === undefined ? {} : { ready: screen.ready }),
-      ...(screen.click === undefined ? {} : { click: screen.click }),
-    });
-    tolerance = screen.tolerance ?? tolerances.screen;
-  }
   const components = mapping.kind === "components";
-  const comparison = comparePngs(expected, actual, { background: components ? "white" : "dominant" });
-  const structure = structureMismatch(expected, actual);
-  const status = judge(comparison, tolerance, { checkSize: components, structure, structureTolerance: components ? 1 : tolerances.screenStructure });
-  const offSize = components ? sizeMismatch(comparison) : undefined;
-  const directory = path.join(outputDir, wanted.id);
-  const percent = (comparison.ratio * 100).toFixed(2);
-  options.log?.(`${status.padEnd(10)} ${wanted.id} (${percent}%)`);
-  return {
-    status,
-    reason:
-      `${percent}% of content pixels differ (tolerance ${(tolerance * 100).toFixed(0)}%); ${(structure * 100).toFixed(0)}% of edges unmatched; ` +
-      `design ${String(comparison.expected.width)}×${String(comparison.expected.height)}, implementation ${String(comparison.actual.width)}×${String(comparison.actual.height)}` +
-      (offSize === undefined ? "" : `; the ${offSize} is off by more than 10%`),
-    expected: writeMedia(options.root, path.join(directory, "expected.png"), expected, "image/png"),
-    actual: writeMedia(options.root, path.join(directory, "actual.png"), actual, "image/png", { metric: "unmatched-edge-ratio", value: structure.toFixed(6) }),
-    diff: writeMedia(options.root, path.join(directory, "diff.png"), comparison.diff, "image/png", { metric: "mismatched-pixel-ratio", value: comparison.ratio.toFixed(6) }),
-  };
-}
-
-async function reachable(url: string | undefined): Promise<boolean> {
-  if (url === undefined) {
-    return false;
-  }
-  try {
-    const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(10_000) });
-    return response.status < 500;
-  } catch {
-    return false;
-  }
+  const { actual, tolerance } = await renderImplementation(
+    components ? { kind: "component", implementation: member as ComponentMember } : { kind: "screen", implementation: member as ScreenMember },
+    expected,
+    wanted.environment,
+    wanted.variant,
+    options.renderer,
+    options.config,
+  );
+  return judgeCapture({
+    root: options.root,
+    directory: path.join(outputDir, wanted.id),
+    captureId: wanted.id,
+    expected,
+    actual,
+    kind: components ? "component" : "screen",
+    tolerance,
+    structureTolerance: options.config.tolerances.screenStructure,
+    ...(options.log === undefined ? {} : { log: options.log }),
+  });
 }
 
 /**
@@ -288,18 +242,13 @@ export async function runRequest(
     return UNAVAILABLE;
   }
   if (request.operation === "capture") {
-    const needs = new Set(request.scopes.map((scope) => (scope.kind === "component-set" ? "storybook" : "app")));
-    for (const [service, url] of [
-      ["storybook", config.storybookUrl],
-      ["app", config.appUrl],
-    ] as const) {
-      if (needs.has(service) && !(await reachable(url))) {
-        log(`${service} is unavailable at ${url ?? "(no URL)"}`);
-        return UNAVAILABLE;
-      }
+    const unreachable = await unreachableService(request.scopes.map((scope) => scope.kind), config);
+    if (unreachable !== undefined) {
+      log(unreachable);
+      return UNAVAILABLE;
     }
   }
-  const used = renderer ?? new Renderer({ hide: config.hide, busy: config.busy, ...(config.signIn === undefined ? {} : { signIn: config.signIn }) });
+  const used = renderer ?? new Renderer({ hide: config.hide, busy: config.busy, configFile: configFileName, ...(config.signIn === undefined ? {} : { signIn: config.signIn }) });
   const options: AdapterOptions = { root, figma: new FigmaClient(token, path.join(root, config.cache)), renderer: used, config, log };
   try {
     if (request.operation === "discover") {
@@ -311,7 +260,7 @@ export async function runRequest(
     return captures.every((entry) => entry.status === "matched") ? 0 : 1;
   } catch (error) {
     log((error as Error).message);
-    return error instanceof FigmaUnavailableError || error instanceof ProviderUnavailableError ? UNAVAILABLE : 1;
+    return error instanceof FigmaUnavailableError || error instanceof ServiceUnavailableError ? UNAVAILABLE : 1;
   } finally {
     await used.close();
   }

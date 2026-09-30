@@ -1,0 +1,200 @@
+// Paper's side of the adapter: its file locators and a client that calls
+// Paper's read tools only, through any `PaperEndpoint`.
+import { SCREENSHOT_SCALE } from "./image.ts";
+import { type PaperEndpoint, PaperUnavailableError, saysPaperIsUnavailable } from "./endpoint.ts";
+
+/**
+ * The tools the adapter may call. Every other tool, and every tool that
+ * writes to a design, is refused before it is sent. `open_file`, which Paper
+ * marks read-only, opens a file that is not open and never switches pages.
+ */
+export const READ_TOOLS: ReadonlySet<string> = new Set([
+  "list_files",
+  "open_file",
+  "get_basic_info",
+  "get_node_info",
+  "get_children",
+  "get_tree_summary",
+  "get_screenshot",
+  "get_jsx",
+  "get_computed_styles",
+  "get_tokens",
+]);
+
+export interface PaperLocator {
+  fileId: string;
+  /** The page in the URL, for people; node IDs are unique in a file, so it is not used to read. */
+  pageId?: string;
+}
+
+const LOCATOR = /^\/file\/([0-9A-Za-z]{6,64})(?:\/([0-9A-Za-z_-]+))?\/?$/;
+
+/** Reads a Paper file URL, `https://app.paper.design/file/<fileId>[/<pageId>]`, the form Paper reports. */
+export function parsePaperLocator(locator: string): PaperLocator {
+  let url: URL;
+  try {
+    url = new URL(locator);
+  } catch {
+    throw new Error(`not a Paper file URL: ${locator}`);
+  }
+  const match = LOCATOR.exec(url.pathname);
+  if (url.protocol !== "https:" || url.hostname !== "app.paper.design" || match?.[1] === undefined) {
+    throw new Error(`not a Paper file URL (https://app.paper.design/file/<file id>): ${locator}`);
+  }
+  return match[2] === undefined ? { fileId: match[1] } : { fileId: match[1], pageId: match[2] };
+}
+
+/** What a node's digest is made of, as Paper answers it. */
+export interface NodeContent {
+  id: string;
+  width: number;
+  height: number;
+  /** The node's computed CSS. */
+  styles: Record<string, unknown>;
+  /** The node and its descendants as JSX with inline styles. */
+  jsx: string;
+}
+
+export interface Screenshot {
+  data: Buffer;
+  mimeType: string;
+}
+
+/** The Paper side a discovery and a capture need; `PaperClient` reads Paper, tests replace it. */
+export interface PaperDesign {
+  nodes: (fileId: string, ids: readonly string[]) => Promise<Map<string, NodeContent>>;
+  screenshot: (fileId: string, nodeId: string) => Promise<Screenshot>;
+  close: () => Promise<void>;
+}
+
+interface ContentItem {
+  type: string;
+  text?: string;
+  data?: string;
+  mimeType?: string;
+}
+
+/** A tool's answer without Paper's file header, which it checked names the requested file. */
+interface ToolAnswer {
+  items: ContentItem[];
+}
+
+function textOf(items: readonly ContentItem[]): string {
+  return items
+    .filter((item) => item.type === "text")
+    .map((item) => item.text ?? "")
+    .join("\n");
+}
+
+function parseJson(text: string, tool: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new Error(`Paper answered ${tool} with text that is not JSON: ${text.slice(0, 200)}`);
+  }
+}
+
+/**
+ * Paper through one endpoint: read tools only, each file-scoped answer checked
+ * against the file it was asked about.
+ *
+ * @implements req.uipaper.133cc0ba787f Call only Paper's read tools
+ */
+export class PaperClient implements PaperDesign {
+  private readonly endpoint: PaperEndpoint;
+  private readonly opened = new Set<string>();
+  private listed: { id: string; open?: boolean }[] | undefined;
+
+  constructor(endpoint: PaperEndpoint) {
+    this.endpoint = endpoint;
+  }
+
+  /** Calls one of `READ_TOOLS`; any other tool is refused and never sent. */
+  async call(tool: string, args: Record<string, unknown>): Promise<ToolAnswer> {
+    if (!READ_TOOLS.has(tool)) {
+      throw new Error(`refusing to call Paper's ${tool}: the adapter calls only Paper's read tools`);
+    }
+    const answer = (await this.endpoint.request("tools/call", { name: tool, arguments: args })) as { content?: ContentItem[]; isError?: boolean };
+    const content = answer.content ?? [];
+    // File-scoped tools answer a header, {"file": {"id", "name"}, "contentHash": …}, before the payload, errors included.
+    const [first, ...rest] = content;
+    const headed = first?.type === "text" && first.text?.includes('"contentHash"') === true;
+    const items = headed ? rest : content;
+    const text = textOf(items);
+    if (saysPaperIsUnavailable(text)) {
+      throw new PaperUnavailableError(text.split("\n")[0] ?? text);
+    }
+    if (answer.isError === true) {
+      throw new Error(`Paper's ${tool} failed: ${text}`);
+    }
+    if (headed) {
+      const header = parseJson(first.text ?? "", tool) as { file?: { id?: string } };
+      const requested = args["fileId"];
+      if (typeof requested === "string" && header.file?.id !== requested) {
+        throw new Error(`Paper answered ${tool} for file ${header.file?.id ?? "(none)"}, not ${requested}`);
+      }
+    }
+    return { items };
+  }
+
+  /**
+   * The files Paper lists, which also shows whether Paper answers; the
+   * listing is kept, so an adapter run asks for it once.
+   */
+  async files(): Promise<{ id: string; open?: boolean }[]> {
+    if (this.listed === undefined) {
+      const answer = parseJson(textOf((await this.call("list_files", { limit: 200 })).items), "list_files") as { files?: { id: string; open?: boolean }[] };
+      this.listed = answer.files ?? [];
+    }
+    return this.listed;
+  }
+
+  /** Opens the file in Paper Desktop when it is not open; reads go to open files. */
+  async ensureOpen(fileId: string): Promise<void> {
+    if (this.opened.has(fileId)) {
+      return;
+    }
+    if ((await this.files()).find((file) => file.id === fileId)?.open !== true) {
+      await this.call("open_file", { fileId });
+    }
+    this.opened.add(fileId);
+  }
+
+  async nodes(fileId: string, ids: readonly string[]): Promise<Map<string, NodeContent>> {
+    await this.ensureOpen(fileId);
+    const unique = [...new Set(ids)];
+    const result = new Map<string, NodeContent>();
+    if (unique.length === 0) {
+      return result;
+    }
+    const styles = parseJson(textOf((await this.call("get_computed_styles", { fileId, nodeIds: unique })).items), "get_computed_styles") as {
+      styles?: Record<string, Record<string, unknown>>;
+    };
+    for (const id of unique) {
+      const info = parseJson(textOf((await this.call("get_node_info", { fileId, nodeId: id })).items), "get_node_info") as {
+        width?: number | null;
+        height?: number | null;
+      };
+      if (typeof info.width !== "number" || typeof info.height !== "number") {
+        throw new Error(`Paper has not measured node ${id}: open its page in Paper Desktop`);
+      }
+      const jsx = textOf((await this.call("get_jsx", { fileId, nodeId: id, format: "inline-styles" })).items);
+      result.set(id, { id, width: info.width, height: info.height, styles: styles.styles?.[id] ?? {}, jsx });
+    }
+    return result;
+  }
+
+  async screenshot(fileId: string, nodeId: string): Promise<Screenshot> {
+    await this.ensureOpen(fileId);
+    const { items } = await this.call("get_screenshot", { fileId, nodeId, scale: SCREENSHOT_SCALE });
+    const image = items.find((item) => item.type === "image");
+    if (image?.data === undefined) {
+      throw new Error(`Paper answered no image for node ${nodeId}: ${textOf(items).slice(0, 200)}`);
+    }
+    return { data: Buffer.from(image.data, "base64"), mimeType: image.mimeType ?? "application/octet-stream" };
+  }
+
+  close(): Promise<void> {
+    return this.endpoint.close();
+  }
+}

@@ -1,0 +1,82 @@
+name: Paper live
+
+# @stele/ui-paper's live check against the real Paper Desktop, on demand only:
+# `gh workflow run paper-live.yml`. Paper's free plan allows a weekly number of
+# MCP calls, shared with the maintainer's own use of Paper, so the check is
+# not Stele evidence and never runs on a push, a pull request, or a schedule.
+#
+# It runs on the maintainer's Mac (the self-hosted runner labelled stele-mac),
+# where Paper Desktop is installed and signed in: the job never downloads
+# Paper, signs in, or handles a credential, and the adapter calls only Paper's
+# read tools. It reads the fixture file the repository variable
+# STELE_UI_PAPER_LIVE_FILE names. When Paper cannot answer, it leaves a
+# notice: neither a pass nor a failure.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  live:
+    name: Check a live Paper design
+    runs-on: [self-hosted, stele-mac]
+    env:
+      STELE_UI_PAPER_LIVE_FILE: ${{ vars.STELE_UI_PAPER_LIVE_FILE }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          # Its default, ~/setup-pnpm, is shared by every runner on the Mac,
+          # so two repositories' jobs at once would replace each other's pnpm.
+          dest: ${{ runner.temp }}/setup-pnpm
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          # The Mac keeps its pnpm store between runs; no Actions cache.
+          package-manager-cache: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.24"
+          # The Mac already holds its modules; restoring a cache would write into its home.
+          cache: false
+      - run: pnpm install --frozen-lockfile
+      - name: Install the pinned Stele
+        env:
+          GH_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
+        run: |
+          if jq -e '.release != null' stele-artifact.json > /dev/null; then
+            pnpm stele:install --release
+          else
+            pnpm stele:install --source
+          fi
+      # Exit code 3 means the check cannot run: the variable is unset, Paper
+      # Desktop does not answer, or the weekly MCP limit is reached. That must
+      # read as a notice, not a pass.
+      - name: Start Paper and wait for it
+        id: paper
+        run: |
+          set +e
+          tooling/start-paper.sh
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$status" -eq 3 ]; then
+            echo "::notice title=Paper not available::STELE_UI_PAPER_LIVE_FILE is unset, Paper Desktop did not answer, or Paper's weekly MCP limit is reached; the live check did not run."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            exit "$status"
+          fi
+      - name: Install the browser the capture uses
+        if: steps.paper.outputs.ready == 'true'
+        run: pnpm --filter @stele/ui-paper exec playwright install chromium
+      - name: Check a live Paper design
+        if: steps.paper.outputs.ready == 'true'
+        env:
+          STELE_UI_PAPER_LIVE_REQUIRED: "1"
+        run: pnpm --filter @stele/ui-paper test:live

@@ -19,7 +19,8 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@stele/adapter-kit": "workspace:*"
+    "@stele/adapter-kit": "workspace:*",
+    "@stele/web-capture": "workspace:*"
   },
   "peerDependencies": {
     "playwright": ">=1.40"

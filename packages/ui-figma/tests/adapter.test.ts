@@ -8,10 +8,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { UNAVAILABLE } from "@stele/adapter-kit";
 import { capture, discover, figmaDesignDigest, runRequest } from "../src/adapter.ts";
+import { designSourceDigest } from "../src/figma.ts";
 import { captureOf, componentMapping, fixture, LOCATOR, scope, screenMapping, solid } from "./fixtures.ts";
 
 // @verifies scn.uifigma.146111ca1682.unit
-test("writes one member per mapping entry with a render for each variant it has a design for", async () => {
+test("writes one member per mapping entry, listing every planned variant with a render", async () => {
   const { root, options } = fixture(screenMapping, {});
   const variants = [
     { key: "desktop", environment: { viewport: { width: 1440, height: 1000 } } },
@@ -24,10 +25,12 @@ test("writes one member per mapping entry with a render for each variant it has 
   assert.deepEqual(
     inventory.members.map((member: { key: string; kind: string; variants: object }) => [member.key, member.kind, member.variants]),
     [
-      ["rents", "screen", { desktop: ["render"] }],
+      ["rents", "screen", { desktop: ["render"], mobile: ["render"] }],
       ["login", "screen", { desktop: ["render"], mobile: ["render"] }],
     ],
   );
+  assert.deepEqual(Object.keys(inventory.members[0].designs), ["desktop"]);
+  assert.deepEqual(Object.keys(inventory.members[1].designs), ["desktop", "mobile"]);
   for (const member of inventory.members) {
     assert.match(member.sourceDigest, /^sha256:[0-9a-f]{64}$/);
   }
@@ -79,7 +82,12 @@ test("opens each mapped screen as its user at the variant viewport and judges it
       operation: "capture",
       revision: "r",
       outputDir: "artifacts/ui/captures/run",
-      scopes: [scope("surface-set", [])],
+      scopes: [
+        scope("surface-set", [
+          { key: "desktop", environment: { viewport: { width: 1440, height: 1000 } } },
+          { key: "mobile", environment: { viewport: { width: 375, height: 812 } } },
+        ]),
+      ],
       captures: [
         captureOf("rents", "desktop", { viewport: { width: 1440, height: 1000 } }),
         captureOf("login", "mobile", { viewport: { width: 375, height: 812 } }),
@@ -143,4 +151,48 @@ test("refuses a design locator without a pinned version, or with a digest that i
   );
   assert.equal(entry?.status, "error");
   assert.match(entry?.reason ?? "", /not the SHA-256 of its locator/);
+});
+
+// @verifies scn.designcoveragedata.c836dd37079b.unit
+test("declares a present, a not-applicable, and a missing design, and judges each variant accordingly", async () => {
+  const mapping = {
+    kind: "screens",
+    members: [{ key: "login", title: "Login", route: "/login", figma: { desktop: "2-2" }, notApplicable: { mobile: "The login is the same card on every width." } }],
+  };
+  const { root, options, calls } = fixture(mapping, { "2:2": solid(40, 30, [245, 246, 247]) });
+  const tablet = { key: "tablet", environment: { viewport: { width: 800, height: 1000 } } };
+  const planned = [
+    { key: "desktop", environment: { viewport: { width: 1440, height: 1000 } } },
+    tablet,
+    { key: "mobile", environment: { viewport: { width: 375, height: 812 } } },
+  ];
+  await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("surface-set", planned)] }, options);
+  const [login] = JSON.parse(readFileSync(path.join(root, "artifacts/ui/inventories/scope.json"), "utf8")).members;
+  assert.deepEqual(login.variants, { desktop: ["render"], tablet: ["render"], mobile: ["render"] });
+  assert.equal(login.designs.desktop.locator, `${LOCATOR}&node-id=2-2`);
+  assert.ok(login.designs.desktop.locator.startsWith(LOCATOR));
+  assert.equal(login.designs.desktop.selector, "2:2");
+  assert.equal(login.designs.desktop.digest, designSourceDigest([{ id: "2:2", name: "node 2:2", type: "COMPONENT" }]));
+  assert.deepEqual(login.designs.mobile, { notApplicable: "The login is the same card on every width." });
+  assert.equal(login.designs.tablet, undefined);
+  const entries = await capture(
+    {
+      schemaVersion: 1,
+      operation: "capture",
+      revision: "r",
+      outputDir: "artifacts/ui/captures/run",
+      scopes: [scope("surface-set", planned)],
+      captures: [captureOf("login", "mobile", planned[2]?.environment), captureOf("login", "tablet", tablet.environment)],
+    },
+    options,
+  );
+  assert.deepEqual(
+    entries.map((entry) => [entry.status, entry.reason?.startsWith("no figma") === true ? entry.reason : ""]),
+    [
+      ["matched", ""],
+      ["unavailable", "no figma design for variant tablet"],
+    ],
+  );
+  const renders = calls.filter((call) => "figma" in (call as object)) as { ids: string[] }[];
+  assert.deepEqual(renders.map((call) => call.ids), [["2:2"]]);
 });

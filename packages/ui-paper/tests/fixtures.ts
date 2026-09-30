@@ -11,7 +11,7 @@ import { PNG } from "pngjs";
 import type { AdapterOptions } from "../src/adapter.ts";
 import { parsePaperAdapterConfig } from "../src/config.ts";
 import { designDigest, nodeDigest } from "../src/digest.ts";
-import type { NodeContent, PaperDesign, Screenshot } from "../src/paper.ts";
+import type { NodeContent, PageFrame, PaperDesign, Screenshot } from "../src/paper.ts";
 
 export const FILE_ID = "01FAKEPAPERFILE00000000000";
 export const LOCATOR = `https://app.paper.design/file/${FILE_ID}/p-1-0`;
@@ -32,6 +32,10 @@ export interface FakeNode {
   height: number;
   worldX?: number;
   worldY?: number;
+  /** The artboard's name, and the page whose root holds it. */
+  name?: string;
+  page?: string;
+  hidden?: boolean;
   styles: Record<string, unknown>;
   jsx: string;
   image?: Screenshot;
@@ -80,8 +84,17 @@ export class FakePaper implements PaperDesign {
     );
   }
 
-  screenshot(fileId: string, nodeId: string): Promise<Screenshot> {
-    this.calls.push(`screenshot ${fileId} ${nodeId}`);
+  frames(fileId: string, pageId: string): Promise<PageFrame[]> {
+    this.calls.push(`frames ${fileId} ${pageId}`);
+    return Promise.resolve(
+      Object.entries(this.nodesById)
+        .filter(([, node]) => node.page === pageId)
+        .map(([id, node]) => ({ id, name: node.name ?? id, x: node.worldX ?? 0, y: node.worldY ?? 0, width: node.width, height: node.height, visible: node.hidden !== true })),
+    );
+  }
+
+  screenshot(fileId: string, nodeId: string, scale?: number): Promise<Screenshot> {
+    this.calls.push(`screenshot ${fileId} ${nodeId}${scale === undefined ? "" : ` @${String(scale)}`}`);
     const image = this.nodesById[nodeId]?.image;
     return image === undefined ? Promise.reject(new Error(`no image for ${nodeId}`)) : Promise.resolve(image);
   }
@@ -90,8 +103,8 @@ export class FakePaper implements PaperDesign {
     return Promise.resolve();
   }
 
-  /** The design digest of these nodes, as a plan records it. */
-  digest(ids: readonly string[]): string {
+  /** The design digest of these nodes, and of a flow's artboards per variant, as a plan records it. */
+  digest(ids: readonly string[], flows?: Record<string, string[]>): string {
     return designDigest(
       FILE_ID,
       new Map(
@@ -101,6 +114,7 @@ export class FakePaper implements PaperDesign {
           return [id, nodeDigest({ id, ...node })];
         }),
       ),
+      flows,
     );
   }
 }
@@ -114,6 +128,10 @@ export function fakeRenderer(calls: unknown[]): ImplementationRenderer {
     screen: (options: unknown) => {
       calls.push({ screen: options });
       return Promise.resolve(solid(40, 30, [245, 246, 247]));
+    },
+    journey: (walk: unknown) => {
+      calls.push({ journey: walk });
+      return Promise.resolve({ video: Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0]), durationMs: 987 });
     },
     close: () => Promise.resolve(),
   };
@@ -157,14 +175,14 @@ export function relayEnvironment(root: string, nodes: Record<string, FakeNode>, 
   };
 }
 
-export function scope(kind: "component-set" | "surface-set", variants: UiAdapterRequest["scopes"][number]["variants"], digest: string) {
+export function scope(kind: "component-set" | "surface-set" | "flow", variants: UiAdapterRequest["scopes"][number]["variants"], digest: string) {
   return {
     id: SCOPE_ID,
     kind,
     links: {},
     behavior: [],
     design: { provider: "paper", locator: LOCATOR, digest },
-    entrypoint: { kind: kind === "component-set" ? "storybook" : "web-app", ref: "mappings/map.json" },
+    entrypoint: { kind: kind === "component-set" ? "storybook" : kind === "flow" ? "web-flow" : "web-app", ref: "mappings/map.json" },
     variants,
     inputDigest: `sha256:${"1".repeat(64)}`,
     inventory: "artifacts/ui/inventories/scope.json",
@@ -211,3 +229,35 @@ export const screenNodes = (): Record<string, FakeNode> => ({
   "4-0": artboard(40, 30, "#f5f6f7", shot(40, 30, [245, 246, 247])),
   "5-0": artboard(40, 30, "#000000", shot(40, 30, [0, 0, 0])),
 });
+
+export const desktop = { key: "desktop", environment: { viewport: { width: 1440, height: 1000 } } };
+export const mobile = { key: "mobile", environment: { viewport: { width: 375, height: 812 } } };
+
+/** An artboard placed on a page. */
+export function placed(name: string, page: string, worldX: number, worldY: number, extra: Partial<FakeNode> = {}): FakeNode {
+  return { ...artboard(40, 30, "#f5f6f7", shot(40, 30, [245, 246, 247]), name), name, page, worldX, worldY, ...extra };
+}
+
+export const flowMapping = {
+  kind: "flow",
+  user: "resident@example.com",
+  sources: { desktop: { page: "p-1" }, mobile: { page: "p-2" } },
+  record: ["desktop"],
+  checkpoints: [
+    { key: "cart", frame: "Cart", route: "/cart" },
+    { key: "payment", frame: "Payment", route: "/pay", click: "Continue" },
+  ],
+};
+
+/** Two pages: desktop Cart and Payment side by side (out of Paper's order), mobile Cart only, and a hidden draft. */
+export const flowNodes = (): Record<string, FakeNode> => ({
+  "20-0": placed("Payment", "p-1", 500, 4),
+  "10-0": placed("Cart", "p-1", 0, 0),
+  "30-0": placed("Draft", "p-1", 900, 0, { hidden: true }),
+  "40-0": placed("Cart", "p-2", 0, 0),
+});
+
+/** The digest a plan records for `flowNodes` with `flowMapping`. */
+export function flowDigest(paper: FakePaper): string {
+  return paper.digest(["10-0", "20-0", "40-0"], { desktop: ["10-0", "20-0"], mobile: ["40-0"] });
+}

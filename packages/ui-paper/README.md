@@ -11,9 +11,9 @@ A [Stele](https://github.com/jensvansteen/stele) UI adapter with [Paper](https:/
 
 ## Scopes
 
-- **Design**: `design.locator` is the Paper file URL, `https://app.paper.design/file/<file id>`, optionally with `/<page id>` as Paper shows it. `design.digest` is the design's content digest, described below; print it with `npx stele-ui-paper digest <locator> <mapping.json>`.
-- **Entrypoint**: `kind` is `storybook` for a component set and `web-app` for a surface set; `ref` names the mapping file.
-- **Variants**: a component set has one variant. A screen set plans viewports, such as `desktop` 1440×1000 and `mobile` 375×812, and a screen member names an artboard for each variant it has a design for.
+- **Design**: `design.locator` is the Paper file URL, `https://app.paper.design/file/<file id>`, optionally with `/<page id>` as Paper shows it. `design.digest` is the design's content digest, described below; print it with `npx stele-ui-paper digest <locator> <mapping.json>` (add the scope's variants, `light,dark`, for a storybook mapping whose links name variants).
+- **Entrypoint**: `kind` is `storybook` for a component set, `web-app` for a surface set, and `web-flow` for a flow; `ref` names the mapping file. A mapping of the wrong kind for its scope fails discovery.
+- **Variants**: a component set usually has one variant. A screen set or a flow plans viewports, such as `desktop` 1440×1000 and `mobile` 375×812.
 
 ## The digest
 
@@ -21,7 +21,7 @@ Paper keeps no file versions, so a scope cannot pin one. Instead, digests are ta
 
 - **A node's digest** covers its size from `get_node_info`, its computed styles from `get_computed_styles`, and its JSX with inline styles from `get_jsx`. Line endings are normalized. The node's own placement (`position`, `left`, `top`, `right`, `bottom`, `inset`, `translate`, and `transform`) is removed from the styles and from the JSX root's style. Moving an artboard on the canvas therefore changes nothing, while editing or resizing it changes the digest.
 - **A member's source digest** covers its node per variant.
-- **The design digest** covers every node the mapping names, in the Paper file.
+- **The design digest** covers every node the mapping names, in the Paper file, and for a flow each variant's artboards in order: reordering, adding, removing, or editing an artboard changes it, while moving one within its place in the order does not.
 
 Discovery always writes the inventory, with the current design digest as its `revision`. When that digest is not the one the plan records, discovery logs both. Changed members appear as `changed` in Stele's delta, and the mapping approval goes stale.
 
@@ -44,7 +44,21 @@ The shape is `@stele/ui-figma`'s, with `paper` naming Paper node IDs:
     "paper": { "desktop": "2-0", "mobile": "3-0" }, "ready": "main" } ] }
 ```
 
-A member's `tolerance` overrides the default for it.
+A member's `tolerance` overrides the default for it, and a component's `paper.variants` names another node for a planned variant.
+
+Flows, storybook mappings, per-variant designs, and thumbnails work as in [`@stele/ui-figma`](../ui-figma#flows), with these Paper specifics:
+
+- **Designs per variant**: every member lists every planned variant with a `render`. A variant with a node declares the scope's Paper file URL as its locator, the node ID as selector, and the node's content digest. A `notApplicable` reason is judged against the member's first design; a variant with neither is a missing design whose capture is `unavailable` ("no paper design for variant tablet").
+- **Flows**: a source is a page, `{ "page": "<page id>" }`. Its checkpoints are the page's visible artboards (the children of `root_node_<page id>`, read with `get_node_info`) in reading order. Paper has no prototype links, so a `prototype` source is refused.
+
+  ```json
+  { "kind": "flow", "user": "resident@example.com",
+    "sources": { "desktop": { "page": "p-1-0" }, "mobile": { "page": "p-2-0" } }, "record": ["desktop"],
+    "checkpoints": [ { "key": "cart", "frame": "Cart", "route": "/cart" } ] }
+  ```
+
+- **Storybook links**: a story's design entry counts when its `url` is the scope's Paper file URL and its `node` names the node, such as `{ "type": "link", "url": "https://app.paper.design/file/<file id>", "node": "1-0" }`. Overrides use `paper: { "node": … }`.
+- **Thumbnails**: `"thumbnails": { "width": 320 }` takes one extra `get_screenshot` at scale 1 per declared design, reduced with the box filter. Each call counts against Paper's weekly MCP allowance, so they are off by default.
 
 ## Paper Desktop and the relay
 
@@ -79,11 +93,12 @@ Paper answers `get_screenshot` only as a JPEG. The adapter therefore asks for sc
   "hide": [".TanStackRouterDevtools"],
   "busy": ".animate-pulse, [aria-busy=\"true\"]",
   "tolerances": { "component": 0.04, "screen": 0.08, "screenStructure": 0.35 },
+  "thumbnails": { "width": 320 },
   "paper": { "relay": "/Applications/Paper.app/Contents/Resources/app.asar.unpacked/dist/cli-bin/darwin-arm64/paper" }
 }
 ```
 
-`STELE_UI_STORYBOOK_URL` and `STELE_UI_APP_URL` override the addresses. `paper.url` is reserved for a remote Paper MCP endpoint and refused until one exists. `playwright` is an optional peer dependency, needed only to capture. The judgement is [`@stele/ui-figma`'s](../ui-figma#judgement).
+`STELE_UI_STORYBOOK_URL` and `STELE_UI_APP_URL` override the addresses. `paper.url` is reserved for a remote Paper MCP endpoint and refused until one exists. `playwright` is an optional peer dependency, needed to capture and to read story parameters from a Storybook preview. The judgement is [`@stele/ui-figma`'s](../ui-figma#judgement).
 
 ## Audit
 

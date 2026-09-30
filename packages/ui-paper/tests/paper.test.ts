@@ -53,9 +53,9 @@ test("sends Paper only its read tools and opens a file that is not open, and ref
   const client = new PaperClient(await StdioRelayEndpoint.start(RELAY, env));
   try {
     const used = { ...options, paper: client, renderer: fakeRenderer([]) };
-    await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("component-set", [], digest)] }, used);
+    await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("component-set", [{ key: "storybook", environment: {} }], digest)] }, used);
     const entries = await capture(
-      { schemaVersion: 1, operation: "capture", revision: "r", outputDir: "out", scopes: [scope("component-set", [], digest)], captures: [captureOf("button-primary", "storybook", digest)] },
+      { schemaVersion: 1, operation: "capture", revision: "r", outputDir: "out", scopes: [scope("component-set", [{ key: "storybook", environment: {} }], digest)], captures: [captureOf("button-primary", "storybook", digest)] },
       used,
     );
     assert.equal(entries[0]?.status, "matched");

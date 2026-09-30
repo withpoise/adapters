@@ -113,3 +113,153 @@ export const screenMapping = {
     { key: "login", title: "Login", route: "/login", figma: { desktop: "2:2", mobile: "2:3" } },
   ],
 };
+
+/** A Figma node with a box, for flow and prototype documents. */
+export function frameNode(id: string, name: string, x: number, y: number, extra: Partial<FigmaNode> = {}): FigmaNode {
+  return { id, name, type: "FRAME", absoluteBoundingBox: { x, y, width: 100, height: 200 }, children: [{ id: `${id}-t`, name: "Title", type: "TEXT", characters: name }], ...extra };
+}
+
+/** A container (section or page) holding `children`. */
+export function containerNode(id: string, type: "SECTION" | "CANVAS", children: FigmaNode[], extra: Partial<FigmaNode> = {}): FigmaNode {
+  return { id, name: `${type} ${id}`, type, children, ...extra };
+}
+
+/** A prototype link from a node to a frame. */
+export function linkTo(destinationId: string, navigation = "NAVIGATE") {
+  return { trigger: { type: "ON_CLICK" }, actions: [{ type: "NODE", destinationId, navigation }] };
+}
+
+/**
+ * A project with one mapping and a fake Figma that serves node documents
+ * (depth 1 without grandchildren) and fixed renders, recording every call;
+ * the renderer records screens, stories, and journeys.
+ */
+export function designFixture(mapping: object, documents: FigmaNode[], designs: Record<string, Buffer> = {}, config: object = {}) {
+  const { root, options, calls } = fixture(mapping, designs);
+  const byId = new Map<string, FigmaNode>();
+  const index = (node: FigmaNode) => {
+    byId.set(node.id, node);
+    for (const child of node.children ?? []) index(child);
+  };
+  documents.forEach(index);
+  const figmaCalls: { ids: readonly string[]; depth?: number; scale?: number; kind: string }[] = [];
+  const renders = new Map<string, string>();
+  for (const [id, png] of Object.entries(designs)) {
+    const file = path.join(root, `${id.replace(":", "-")}.render.png`);
+    writeFileSync(file, png);
+    renders.set(id, file);
+  }
+  options.figma = {
+    nodes: (_locator: FigmaLocator, ids: readonly string[], depth?: number) => {
+      figmaCalls.push({ kind: "nodes", ids, ...(depth === undefined ? {} : { depth }) });
+      return Promise.resolve(
+        new Map(
+          ids.map((id) => {
+            const node = byId.get(id);
+            if (node === undefined) throw new Error(`Figma node ${id} does not exist in file`);
+            return [id, depth === 1 ? { ...node, children: (node.children ?? []).map((child) => ({ ...child, children: [] })) } : node];
+          }),
+        ),
+      );
+    },
+    renders: (_locator: FigmaLocator, ids: readonly string[], scale?: number) => {
+      figmaCalls.push({ kind: "renders", ids, ...(scale === undefined ? {} : { scale }) });
+      return Promise.resolve(new Map(ids.filter((id) => renders.has(id)).map((id) => [id, renders.get(id) ?? ""])));
+    },
+  };
+  options.renderer = {
+    ...options.renderer,
+    journey: (walk: { appUrl: string; viewport: object; user?: string; steps: readonly { key: string; route: string }[] }) => {
+      calls.push({ journey: walk });
+      return Promise.resolve({ video: Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0]), durationMs: 1234 });
+    },
+  };
+  options.config = parseFigmaAdapterConfig({ storybookUrl: "http://sb", appUrl: "http://app", ...config }, {});
+  return { root, options, calls, figmaCalls };
+}
+
+export function flowScope(variants: UiAdapterRequest["scopes"][number]["variants"]) {
+  return { ...scope("surface-set", variants), kind: "flow" as const, entrypoint: { kind: "web-flow", ref: "mappings/map.json" } };
+}
+
+export const desktop = { key: "desktop", environment: { viewport: { width: 1440, height: 1000 } } };
+export const mobile = { key: "mobile", environment: { viewport: { width: 375, height: 812 } } };
+
+/** A Storybook index.json (version 5) with a docs entry and one story per ID. */
+export function storybookIndex(ids: string[]) {
+  return {
+    v: 5,
+    entries: Object.fromEntries([
+      ["atoms-button--docs", { type: "docs", id: "atoms-button--docs", name: "Docs", title: "Atoms/Button", importPath: "./button.mdx" }],
+      ...ids.map((id) => [id, { type: "story", id, name: "Default", title: `Atoms/${id.split("--")[0]?.split("-")[1] ?? id}`, importPath: "./x.stories.tsx" }]),
+    ]),
+  };
+}
+
+/** A fake Figma REST API serving node documents (with `depth`) for the fixture token, recording each request. */
+export async function fakeFigmaApi(documents: FigmaNode[]): Promise<{ url: string; requests: string[]; close: () => void }> {
+  const { createServer } = await import("node:http");
+  const byId = new Map<string, FigmaNode>();
+  const index = (node: FigmaNode) => {
+    byId.set(node.id, node);
+    for (const child of node.children ?? []) index(child);
+  };
+  documents.forEach(index);
+  const requests: string[] = [];
+  const server = createServer((request, response) => {
+    const url = new URL(request.url ?? "/", "http://localhost");
+    requests.push(url.pathname + url.search);
+    if (request.headers["x-figma-token"] !== "fixture-token" || !url.pathname.endsWith("/nodes")) {
+      response.writeHead(404).end();
+      return;
+    }
+    const depth = url.searchParams.get("depth");
+    const nodes = Object.fromEntries(
+      (url.searchParams.get("ids") ?? "").split(",").map((id) => {
+        const node = byId.get(id) ?? { id, name: `Variant ${id}`, type: "COMPONENT", absoluteBoundingBox: { x: 5, y: 5, width: 20, height: 10 } };
+        return [id, { document: depth === "1" ? { ...node, children: (node.children ?? []).map((child) => ({ ...child, children: [] })) } : node }];
+      }),
+    );
+    response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ nodes }));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as { port: number };
+  return { url: `http://127.0.0.1:${String(port)}/v1`, requests, close: () => server.close() };
+}
+
+/** A project whose one UI scope is a Figma design the adapter command discovers. */
+export function steleProject(root: string, cli: string, options: { kind: "flow" | "component-set" | "surface-set"; mapping: object; variants: object[]; files?: Record<string, string> }): string {
+  const scopeId = "ui.design.0a1b2c3d4e5f";
+  const files: Record<string, string> = {
+    "stele.config.json": JSON.stringify({
+      schemaVersion: 1,
+      adapter: "openspec",
+      change: "design",
+      ui: { providers: { figma: { allowedPrefixes: ["https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/"] } }, adapter: { command: ["node", cli] } },
+    }),
+    "openspec/changes/design/specs/design/spec.md":
+      "## ADDED Requirements\n\n### Requirement: Show the design\nVerification-ID: req.design.000000000000\n\nThe app SHALL look as designed.\n\n" +
+      "#### Scenario: Show it\nVerification-ID: scn.design.000000000001\n\n- **WHEN** it is shown\n- **THEN** it looks as designed\n",
+    "openspec/changes/design/ui-verification-plan.json": JSON.stringify({
+      schemaVersion: 1,
+      changeId: "design",
+      scopes: [
+        {
+          id: scopeId,
+          kind: options.kind,
+          links: { scenarios: ["scn.design.000000000001"] },
+          design: { provider: "figma", locator: LOCATOR, digest: figmaDesignDigest(LOCATOR) },
+          entrypoint: { kind: options.kind === "component-set" ? "storybook" : options.kind === "flow" ? "web-flow" : "web-app", ref: "mappings/map.json" },
+          variants: options.variants,
+        },
+      ],
+    }),
+    "mappings/map.json": JSON.stringify(options.mapping),
+    ...options.files,
+  };
+  for (const [file, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), content);
+  }
+  return scopeId;
+}

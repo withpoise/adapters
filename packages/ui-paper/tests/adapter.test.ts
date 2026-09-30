@@ -8,6 +8,7 @@ import { test } from "node:test";
 import { UNAVAILABLE } from "@stele/adapter-kit";
 import { capture, currentDesignDigest, discover, runRequest, status } from "../src/adapter.ts";
 import { readMapping } from "../src/mapping.ts";
+import { nodeDigest } from "../src/digest.ts";
 import {
   artboard,
   captureOf,
@@ -29,7 +30,7 @@ const desktop = { key: "desktop", environment: { viewport: { width: 1440, height
 const mobile = { key: "mobile", environment: { viewport: { width: 375, height: 812 } } };
 
 // @verifies scn.uipaper.fb6cc6a13893.unit
-test("writes one member per mapping entry with a render for each variant it has an artboard for", async () => {
+test("writes one member per mapping entry, listing every planned variant with a render", async () => {
   const { root, options, paper } = fixture(screenMapping, screenNodes());
   const digest = paper.digest(["3-0", "4-0", "5-0"]);
   await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("surface-set", [desktop, mobile], digest)] }, options);
@@ -39,10 +40,11 @@ test("writes one member per mapping entry with a render for each variant it has 
   assert.deepEqual(
     inventory.members.map((member: { key: string; kind: string; variants: object }) => [member.key, member.kind, member.variants]),
     [
-      ["rents", "screen", { desktop: ["render"] }],
+      ["rents", "screen", { desktop: ["render"], mobile: ["render"] }],
       ["login", "screen", { desktop: ["render"], mobile: ["render"] }],
     ],
   );
+  assert.deepEqual(Object.keys(inventory.members[0].designs), ["desktop"]);
   for (const member of inventory.members) {
     assert.match(member.sourceDigest, /^sha256:[0-9a-f]{64}$/);
   }
@@ -178,7 +180,7 @@ test("refuses to judge a screenshot Paper answered in another format than JPEG o
       operation: "capture",
       revision: "r",
       outputDir: "out",
-      scopes: [scope("component-set", [], digest)],
+      scopes: [scope("component-set", [{ key: "storybook", environment: {} }], digest)],
       captures: [captureOf("button-primary", "storybook", digest), captureOf("switch-on", "storybook", digest)],
     },
     options,
@@ -239,4 +241,42 @@ test("exits with 3 when Storybook is not reachable for a capture", async () => {
   assert.equal(await runRequest("request.json", root, (line) => lines.push(line), env, fakeRenderer([])), UNAVAILABLE);
   assert.match(lines.join("\n"), /storybook is unavailable at http:\/\/127.0.0.1:9/);
   assert.equal(existsSync(path.join(root, "result.json")), false);
+});
+
+// @verifies scn.designcoveragedata.c836dd37079b.unit.2
+test("declares a present, a not-applicable, and a missing Paper design, and judges each variant accordingly", async () => {
+  const mapping = { kind: "screens", members: [{ key: "login", title: "Login", route: "/login", paper: { desktop: "4-0" }, notApplicable: { mobile: "The login is the same card on every width." } }] };
+  const nodes = { "4-0": artboard(40, 30, "#f5f6f7", shot(40, 30, [245, 246, 247])) };
+  const { root, options, paper } = fixture(mapping, nodes);
+  const digest = paper.digest(["4-0"]);
+  const tablet = { key: "tablet", environment: { viewport: { width: 800, height: 1000 } } };
+  const planned = scope("surface-set", [desktop, tablet, mobile], digest);
+  await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [planned] }, options);
+  const [login] = JSON.parse(readFileSync(path.join(root, "artifacts/ui/inventories/scope.json"), "utf8")).members;
+  assert.deepEqual(login.variants, { desktop: ["render"], tablet: ["render"], mobile: ["render"] });
+  assert.deepEqual(login.designs.desktop, { locator: LOCATOR, selector: "4-0", digest: nodeDigest({ id: "4-0", ...nodes["4-0"] }) });
+  assert.deepEqual(login.designs.mobile, { notApplicable: "The login is the same card on every width." });
+  assert.equal(login.designs.tablet, undefined);
+  const entries = await capture(
+    {
+      schemaVersion: 1,
+      operation: "capture",
+      revision: "r",
+      outputDir: "artifacts/ui/captures/run",
+      scopes: [planned],
+      captures: [captureOf("login", "mobile", digest, mobile.environment), captureOf("login", "tablet", digest, tablet.environment)],
+    },
+    options,
+  );
+  assert.deepEqual(
+    entries.map((entry) => [entry.status, entry.status === "unavailable" ? entry.reason : ""]),
+    [
+      ["matched", ""],
+      ["unavailable", "no paper design for variant tablet"],
+    ],
+  );
+  assert.deepEqual(
+    paper.calls.filter((call) => call.startsWith("screenshot")),
+    ["screenshot 01FAKEPAPERFILE00000000000 4-0"],
+  );
 });

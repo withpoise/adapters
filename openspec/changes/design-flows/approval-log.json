@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:34923272f9932d81952d4a8545ea33a8927056bf078a2f1a3505ac9d3fc8dc44",
+      "reviewer": "jensvansteen",
+      "date": "2026-09-30",
+      "via": "agent-confirmed",
+      "revision": "fdd619e7f711a12983e1bcd0f84d775332677f0a",
+      "scope": {
+        "kind": "change",
+        "id": "design-flows"
+      },
+      "reviewDigest": "sha256:bbabf8dee9a69a4f2357cff36334f3f5edf96549b6c87ce7eb586bf25cc9ae68",
+      "entries": [
+        {
+          "id": "scn.designcoveragedata.c836dd37079b.unit",
+          "outcome": "approved",
+          "digest": "sha256:476ad70f76e8b8e6a5ca1cf33b8b71108734fd77326cb85e3f8086d83374d726",
+          "scenario": "scn.designcoveragedata.c836dd37079b",
+          "level": "unit",
+          "rationale": "Inventory output from a fake Figma API. The locator, selector, and digest are pure."
+        },
+        {
+          "id": "scn.designcoveragedata.c836dd37079b.unit.2",
+          "outcome": "approved",
+          "digest": "sha256:cf1fd257d030459e34021ae657ae178520f737cf2ddb260deb846ec3abb7b8d4",
+          "scenario": "scn.designcoveragedata.c836dd37079b",
+          "level": "unit",
+          "rationale": "Paper's locator and node digest differ, so they need their own proof with the fake design source."
+        },
+        {
+          "id": "scn.designflows.b8fb0c9cf3ff.unit",
+          "outcome": "approved",
+          "digest": "sha256:2b792eecf2d4d2d4bbfa3693a8d6368b0d22e363d7ee6d381aa0dcc4032e3ab0",
+          "scenario": "scn.designflows.b8fb0c9cf3ff",
+          "level": "unit",
+          "rationale": "Alignment is a pure kit function shared by both adapters."
+        },
+        {
+          "id": "scn.storybookinventory.c3d1ed841aef.unit",
+          "outcome": "approved",
+          "digest": "sha256:b5ca6e237ccdff765cc0b445197c9ff97fc0299823b90bc1063eb4fb4c57fe15",
+          "scenario": "scn.storybookinventory.c3d1ed841aef",
+          "level": "unit",
+          "rationale": "Figma's link rules over a fixture parameters file and a fake Figma API."
+        }
+      ],
+      "scenarios": {
+        "scn.designcoveragedata.c836dd37079b": "Declare present, not-applicable, and missing designs - **WHEN** a screen mapping plans desktop, tablet, and mobile, and names a desktop frame and a reason that mobile needs no design of its own, once with each adapter - **THEN** the screen lists all three variants: desktop with a render and a design whose locator starts with the scope's locator, whose selector is the frame's node ID, and whose digest is the frame's; mobile with a render and the reason as `notApplicable`, whose capture is judged against the desktop frame; and tablet with a render and no declaration, whose capture is `unavailable` naming the provider and tablet",
+        "scn.designflows.b8fb0c9cf3ff": "Merge the variants' orders - **WHEN** the desktop source orders Cart, Payment, and Receipt, and the mobile source orders Cart, Menu, and Payment - **THEN** the checkpoints are cart, menu, payment, and receipt in that order, menu lists desktop with a render and no design, and receipt lists mobile with a render and no design",
+        "scn.storybookinventory.c3d1ed841aef": "Link stories to Figma nodes - **WHEN** one story has a single Figma entry, one has an array with a `light` and a `dark` entry, and one has none, in a scope that plans light and dark - **THEN** the first story's design in both variants is its node, the second's are the two named nodes, and the third lists both variants with a render and no declaration"
+      }
+    }
+  ]
+}

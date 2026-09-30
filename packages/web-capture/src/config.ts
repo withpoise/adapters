@@ -28,10 +28,12 @@ export interface WebCaptureConfig {
   /** A CSS selector of loading placeholders a capture waits to disappear. */
   busy: string;
   tolerances: Tolerances;
+  /** Thumbnails of each declared design, no wider than `width`; none when absent. */
+  thumbnails?: { width: number };
 }
 
 /** The fields `parseWebCaptureConfig` reads; an adapter allows these next to its own. */
-export const webCaptureFields = ["storybookUrl", "appUrl", "signIn", "hide", "busy", "tolerances"] as const;
+export const webCaptureFields = ["storybookUrl", "appUrl", "signIn", "hide", "busy", "tolerances", "thumbnails"] as const;
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -123,6 +125,18 @@ export function parseWebCaptureConfig(
       screen: ratio(tolerances["screen"], "tolerances.screen", config.tolerances.screen),
       screenStructure: ratio(tolerances["screenStructure"], "tolerances.screenStructure", config.tolerances.screenStructure),
     };
+  }
+  const thumbnails = value["thumbnails"];
+  if (thumbnails !== undefined) {
+    if (!isRecord(thumbnails)) {
+      throw new Error("thumbnails must be an object");
+    }
+    onlyConfigFields(thumbnails, "thumbnails", ["width"], file);
+    const width = thumbnails["width"];
+    if (typeof width !== "number" || !Number.isInteger(width) || width < 1) {
+      throw new Error("thumbnails.width must be a positive whole number of pixels");
+    }
+    config.thumbnails = { width };
   }
   return config;
 }

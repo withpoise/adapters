@@ -24,7 +24,7 @@ export function run(command: string, args: string[], env: NodeJS.ProcessEnv): Pr
 }
 
 /** A project whose one UI scope is a Paper design the adapter command discovers. */
-export function steleProject(root: string, options: { kind: "component-set" | "surface-set"; locator: string; digest: string; mapping: object; variants: object[]; allowedPrefix: string; appUrl?: string }): string {
+export function steleProject(root: string, options: { kind: "component-set" | "surface-set" | "flow"; locator: string; digest: string; mapping: object; variants: object[]; allowedPrefix: string; appUrl?: string }): string {
   const scopeId = "ui.design.0a1b2c3d4e5f";
   const files: Record<string, string> = {
     "stele.config.json": JSON.stringify({
@@ -45,7 +45,7 @@ export function steleProject(root: string, options: { kind: "component-set" | "s
           kind: options.kind,
           links: { scenarios: ["scn.design.000000000001"] },
           design: { provider: "paper", locator: options.locator, digest: options.digest },
-          entrypoint: { kind: options.kind === "component-set" ? "storybook" : "web-app", ref: "mappings/map.json" },
+          entrypoint: { kind: options.kind === "component-set" ? "storybook" : options.kind === "flow" ? "web-flow" : "web-app", ref: "mappings/map.json" },
           variants: options.variants,
         },
       ],

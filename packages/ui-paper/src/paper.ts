@@ -60,11 +60,36 @@ export interface Screenshot {
   mimeType: string;
 }
 
+/** A top-level node of a page, with its place on the canvas. */
+export interface PageFrame {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  visible: boolean;
+}
+
 /** The Paper side a discovery and a capture need; `PaperClient` reads Paper, tests replace it. */
 export interface PaperDesign {
   nodes: (fileId: string, ids: readonly string[]) => Promise<Map<string, NodeContent>>;
-  screenshot: (fileId: string, nodeId: string) => Promise<Screenshot>;
+  /** The top-level nodes (artboards) of a page, in Paper's order. */
+  frames: (fileId: string, pageId: string) => Promise<PageFrame[]>;
+  /** A JPEG screenshot of a node, at `scale` (by default the scale expected images are judged from). */
+  screenshot: (fileId: string, nodeId: string, scale?: number) => Promise<Screenshot>;
   close: () => Promise<void>;
+}
+
+/** What `get_node_info` answers about a node. */
+interface NodeInfo {
+  name?: string;
+  width?: number | null;
+  height?: number | null;
+  worldX?: number | null;
+  worldY?: number | null;
+  isVisible?: boolean;
+  childIds?: string[];
 }
 
 interface ContentItem {
@@ -103,6 +128,7 @@ function parseJson(text: string, tool: string): unknown {
 export class PaperClient implements PaperDesign {
   private readonly endpoint: PaperEndpoint;
   private readonly opened = new Set<string>();
+  private readonly infos = new Map<string, NodeInfo>();
   private listed: { id: string; open?: boolean }[] | undefined;
 
   constructor(endpoint: PaperEndpoint) {
@@ -171,10 +197,7 @@ export class PaperClient implements PaperDesign {
       styles?: Record<string, Record<string, unknown>>;
     };
     for (const id of unique) {
-      const info = parseJson(textOf((await this.call("get_node_info", { fileId, nodeId: id })).items), "get_node_info") as {
-        width?: number | null;
-        height?: number | null;
-      };
+      const info = await this.info(fileId, id);
       if (typeof info.width !== "number" || typeof info.height !== "number") {
         throw new Error(`Paper has not measured node ${id}: open its page in Paper Desktop`);
       }
@@ -184,9 +207,42 @@ export class PaperClient implements PaperDesign {
     return result;
   }
 
-  async screenshot(fileId: string, nodeId: string): Promise<Screenshot> {
+  /** A node's `get_node_info`, read once per run. */
+  private async info(fileId: string, nodeId: string): Promise<NodeInfo> {
+    const key = `${fileId} ${nodeId}`;
+    const known = this.infos.get(key);
+    if (known !== undefined) {
+      return known;
+    }
+    const info = parseJson(textOf((await this.call("get_node_info", { fileId, nodeId })).items), "get_node_info") as NodeInfo;
+    this.infos.set(key, info);
+    return info;
+  }
+
+  /**
+   * The artboards of a page: the children of its root node, `root_node_<page>`,
+   * each with its place on the canvas.
+   *
+   * @implements req.designflows.e090fe6590c6
+   */
+  async frames(fileId: string, pageId: string): Promise<PageFrame[]> {
     await this.ensureOpen(fileId);
-    const { items } = await this.call("get_screenshot", { fileId, nodeId, scale: SCREENSHOT_SCALE });
+    const root = await this.info(fileId, `root_node_${pageId}`);
+    const frames: PageFrame[] = [];
+    for (const id of root.childIds ?? []) {
+      const info = await this.info(fileId, id);
+      const { worldX, worldY, width, height } = info;
+      if (typeof worldX !== "number" || typeof worldY !== "number" || typeof width !== "number" || typeof height !== "number") {
+        throw new Error(`Paper has not placed artboard ${id} of page ${pageId}: open the page in Paper Desktop`);
+      }
+      frames.push({ id, name: info.name ?? id, x: worldX, y: worldY, width, height, visible: info.isVisible !== false });
+    }
+    return frames;
+  }
+
+  async screenshot(fileId: string, nodeId: string, scale: number = SCREENSHOT_SCALE): Promise<Screenshot> {
+    await this.ensureOpen(fileId);
+    const { items } = await this.call("get_screenshot", { fileId, nodeId, scale });
     const image = items.find((item) => item.type === "image");
     if (image?.data === undefined) {
       throw new Error(`Paper answered no image for node ${nodeId}: ${textOf(items).slice(0, 200)}`);

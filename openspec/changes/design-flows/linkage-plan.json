@@ -1,0 +1,539 @@
+{
+  "schemaVersion": 2,
+  "changeId": "design-flows",
+  "scenarios": {
+    "scn.designcoveragedata.a9811e7a12c2": {
+      "evidence": [
+        {
+          "id": "scn.designcoveragedata.a9811e7a12c2.integration",
+          "level": "integration",
+          "rationale": "Only the real pinned Stele (rc.15) proves that it accepts the cells and classifies them as intended.",
+          "placement": "packages/ui-figma/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:decff075d2c25001c77573582ed23c3726cfa9f78f9a4d4a25bb7c75491b697c",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        },
+        {
+          "id": "scn.designcoveragedata.a9811e7a12c2.integration.2",
+          "level": "integration",
+          "rationale": "The same with Paper's file-URL locators and the fake relay.",
+          "placement": "packages/ui-paper/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:e96c518a21da7908a5eaee8ddae9f570ec8ad339479e8315d89e9fbc4cd904c2",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designcoveragedata.c836dd37079b": {
+      "evidence": [
+        {
+          "id": "scn.designcoveragedata.c836dd37079b.unit",
+          "level": "unit",
+          "rationale": "Inventory output from a fake Figma API. The locator, selector, and digest are pure.",
+          "placement": "packages/ui-figma/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:476ad70f76e8b8e6a5ca1cf33b8b71108734fd77326cb85e3f8086d83374d726",
+            "via": "agent-confirmed",
+            "revision": "fdd619e7f711a12983e1bcd0f84d775332677f0a",
+            "decision": "sha256:34923272f9932d81952d4a8545ea33a8927056bf078a2f1a3505ac9d3fc8dc44"
+          }
+        },
+        {
+          "id": "scn.designcoveragedata.c836dd37079b.unit.2",
+          "level": "unit",
+          "rationale": "Paper's locator and node digest differ, so they need their own proof with the fake design source.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:cf1fd257d030459e34021ae657ae178520f737cf2ddb260deb846ec3abb7b8d4",
+            "via": "agent-confirmed",
+            "revision": "fdd619e7f711a12983e1bcd0f84d775332677f0a",
+            "decision": "sha256:34923272f9932d81952d4a8545ea33a8927056bf078a2f1a3505ac9d3fc8dc44"
+          }
+        }
+      ]
+    },
+    "scn.designcoveragedata.f945efbc05c2": {
+      "evidence": [
+        {
+          "id": "scn.designcoveragedata.f945efbc05c2.unit",
+          "level": "unit",
+          "rationale": "The fake Figma API counts image requests, and PNG sizes are read in process.",
+          "placement": "packages/ui-figma/tests/thumbnails.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:1c647ce022ac3ee8105bc3dede92b724688d13dac867e79e3a021905f2f729f5",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        },
+        {
+          "id": "scn.designcoveragedata.f945efbc05c2.unit.2",
+          "level": "unit",
+          "rationale": "The fake relay counts screenshots, and the JPEG-to-PNG box reduction is Paper's own.",
+          "placement": "packages/ui-paper/tests/thumbnails.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:9008bf2fb1a2ffa5adf689e3ee84c1ae4f3ae646a35bded5134fd5520aa22027",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.17e0873cfff0": {
+      "evidence": [
+        {
+          "id": "scn.designflows.17e0873cfff0.unit",
+          "level": "unit",
+          "rationale": "Fake renders and a fake renderer. The judgement is the kit's.",
+          "placement": "packages/ui-figma/tests/flow.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c810ff5a8b5b5f17f6fcf6d164c20c8280cede8e3dad54a85fd69cb17a8de078",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        },
+        {
+          "id": "scn.designflows.17e0873cfff0.unit.2",
+          "level": "unit",
+          "rationale": "Paper's capture path differs (JPEG expected images, design-digest check), so it needs its own proof.",
+          "placement": "packages/ui-paper/tests/flow.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:af1840e86f3bcd18a2c507ac524daffcbb1aea5c7fd4c00b06623516120948c4",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.232f3972d5bf": {
+      "evidence": [
+        {
+          "id": "scn.designflows.232f3972d5bf.unit",
+          "level": "unit",
+          "rationale": "The conflict check is part of the same pure function.",
+          "placement": "packages/adapter-kit/tests/flow.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:4396991522d527d4257bdc192ad4441eeadb994e9fa02be296d5f56f28925485",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.28f7ba101b5b": {
+      "evidence": [
+        {
+          "id": "scn.designflows.28f7ba101b5b.unit",
+          "level": "unit",
+          "rationale": "Reading order and frame selection are pure over a fake Figma section document.",
+          "placement": "packages/ui-figma/tests/flow.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:e2f50f7b2fcc12574fd7fa162136a5bf9b69b388c6cf2ce8d2b7e7753959ac48",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.30bcc8ceb1be": {
+      "evidence": [
+        {
+          "id": "scn.designflows.30bcc8ceb1be.unit",
+          "level": "unit",
+          "rationale": "The fake relay serves the page and logs calls. The risk is the tool sequence and the read-only allowlist, which the fake shows without Paper.",
+          "placement": "packages/ui-paper/tests/flow.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:a9110fd5cfb24636dbdaf075a774e3ba9056e22ac3f186d6e26cc26b5adf14c3",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.4999dadf2893": {
+      "evidence": [
+        {
+          "id": "scn.designflows.4999dadf2893.unit",
+          "level": "unit",
+          "rationale": "Mapping and scope checks are pure over the request and the mapping file.",
+          "placement": "packages/ui-figma/tests/flow.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:bc1167d4c3fd335edb10ecd8055f47295d1016c68cdd2462900e26a2903c6e21",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        },
+        {
+          "id": "scn.designflows.4999dadf2893.unit.2",
+          "level": "unit",
+          "rationale": "Paper parses its own source kinds, and the Paper-prototype refusal lives only there.",
+          "placement": "packages/ui-paper/tests/flow.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:89a84961a704d00c20ee8f7349d0b5000ed57f4fc451f7d93ee829360e79fd72",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.5d2598192344": {
+      "evidence": [
+        {
+          "id": "scn.designflows.5d2598192344.unit",
+          "level": "unit",
+          "rationale": "In-process schema validation against the pinned schemas.",
+          "placement": "packages/ui-figma/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:10a7cbd0c307df13ebb06fb1c59339b6fc1d24b7dab4fc3e77aad06275cbad34",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        },
+        {
+          "id": "scn.designflows.5d2598192344.unit.2",
+          "level": "unit",
+          "rationale": "The same for Paper's inventory and result.",
+          "placement": "packages/ui-paper/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:146e882ef3d2d23c8523069c42b9630a6768fb9a8c619333d575492fcabdf3b5",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.69844502340a": {
+      "evidence": [
+        {
+          "id": "scn.designflows.69844502340a.unit",
+          "level": "unit",
+          "rationale": "Path-following is pure over fake node documents with interactions.",
+          "placement": "packages/ui-figma/tests/prototype.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:16edb46d1c405079b68e911d314b10313f77cc0505b3a8b1fe0cee46db34baeb",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.6b16d77e473f": {
+      "evidence": [
+        {
+          "id": "scn.designflows.6b16d77e473f.unit",
+          "level": "unit",
+          "rationale": "The digest is pure over node answers and the ordered artboard lists. The capture error goes through the fake design source.",
+          "placement": "packages/ui-paper/tests/digest.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:482e7fccedf24b429b2c862115063dda7984bd05a5803c12ce3f7896b8c543f8",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.7fd006b7cbd1": {
+      "evidence": [
+        {
+          "id": "scn.designflows.7fd006b7cbd1.unit",
+          "level": "unit",
+          "rationale": "The same pure traversal, with and without `via`.",
+          "placement": "packages/ui-figma/tests/prototype.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:b790291f932f25fb96c1ab2e16ea1554e61d395c62101de88c011be05c90726f",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.99d23eb8b34e": {
+      "evidence": [
+        {
+          "id": "scn.designflows.99d23eb8b34e.unit",
+          "level": "unit",
+          "rationale": "Planning the recording on the last checkpoint, and the walk order, need only a fake renderer that records its steps.",
+          "placement": "packages/ui-figma/tests/flow.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:131557a5493feda1641e08277e8d96842962212027ef64a115af78b7fa5755f2",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        },
+        {
+          "id": "scn.designflows.99d23eb8b34e.integration",
+          "level": "integration",
+          "rationale": "Distinct risk: Playwright's `recordVideo` really writes a WebM after the context closes, with a measured duration. Only real Chromium against a local HTTP server shows that.",
+          "placement": "packages/web-capture/tests/journey.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:d406186b6c6f6817d639a064f3411ca1ff1ca995d6029823abc2f7e44783430b",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.b8fb0c9cf3ff": {
+      "evidence": [
+        {
+          "id": "scn.designflows.b8fb0c9cf3ff.unit",
+          "level": "unit",
+          "rationale": "Alignment is a pure kit function shared by both adapters.",
+          "placement": "packages/adapter-kit/tests/flow.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:2b792eecf2d4d2d4bbfa3693a8d6368b0d22e363d7ee6d381aa0dcc4032e3ab0",
+            "via": "agent-confirmed",
+            "revision": "fdd619e7f711a12983e1bcd0f84d775332677f0a",
+            "decision": "sha256:34923272f9932d81952d4a8545ea33a8927056bf078a2f1a3505ac9d3fc8dc44"
+          }
+        }
+      ]
+    },
+    "scn.designflows.e299bce02f54": {
+      "evidence": [
+        {
+          "id": "scn.designflows.e299bce02f54.integration",
+          "level": "integration",
+          "rationale": "The contract with the real pinned Stele (orders, the recording row in `ui show`), with a fake Figma API.",
+          "placement": "packages/ui-figma/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:169e85ba6086b210b5e25e3524b4ff204a489f7b7d755895c8672f8612e7ce30",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        },
+        {
+          "id": "scn.designflows.e299bce02f54.integration.2",
+          "level": "integration",
+          "rationale": "The same contract through the Paper adapter and the fake relay, whose digest now includes flows.",
+          "placement": "packages/ui-paper/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:e13bfa2c1cd855c0640f29571af913ebf6c3cfee80ee90a814f10075d1ae8ef2",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.e6bbb902cdea": {
+      "evidence": [
+        {
+          "id": "scn.designflows.e6bbb902cdea.unit",
+          "level": "unit",
+          "rationale": "Discovery and capture with a fake Figma API and a fake renderer. The risk is the slug key and the capture error.",
+          "placement": "packages/ui-figma/tests/flow.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:8ce4d646b735177b1656858c6d35438ce646694d5e55bfd2c41d922e00c9e774",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.designflows.f7bd8635ea92": {
+      "evidence": [
+        {
+          "id": "scn.designflows.f7bd8635ea92.unit",
+          "level": "unit",
+          "rationale": "A fake page whose ready selector never appears. The error and the absent media are in-process results.",
+          "placement": "packages/web-capture/tests/journey.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:4589c14f70962084bac0ca7bee6365a9f1a4e305aaec89d6d08c2f2371c76644",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.storybookinventory.00dc4d18783b": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.00dc4d18783b.unit",
+          "level": "unit",
+          "rationale": "A pure check over the parameters.",
+          "placement": "packages/ui-figma/tests/storybook.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:2e4e431467a40d726ec79f9a9a07f8a8d4aff65839ae459c64193732895f0f43",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.storybookinventory.0d502f24ba7b": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.0d502f24ba7b.unit",
+          "level": "unit",
+          "rationale": "Same reader, with bad fixtures.",
+          "placement": "packages/web-capture/tests/storybook.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:b519719f74fe9e4fa3da7a3a62ba28e5db4bdfcefca5422a3d70541123512580",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.storybookinventory.54ba0a7e87cb": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.54ba0a7e87cb.unit",
+          "level": "unit",
+          "rationale": "The index reader and selection are pure over a fixture `index.json`.",
+          "placement": "packages/web-capture/tests/storybook.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:34fff59586cf6ab7a17d002c5c0209144226758a70abfe79febde6ae0a11398a",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.storybookinventory.5ca7b8bccbc2": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.5ca7b8bccbc2.integration",
+          "level": "integration",
+          "rationale": "The real pinned Stele with a served fixture index, a parameters file, and the fake Figma API. The risk is the `story` kind and the members in Stele's contract.",
+          "placement": "packages/ui-figma/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:7a05343d201ed2f1c24b3fa97fdbb407ab43d09fee18f95f54babe64305088b7",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.storybookinventory.918cac3fec6c": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.918cac3fec6c.unit",
+          "level": "unit",
+          "rationale": "The override merge is shared and pure.",
+          "placement": "packages/web-capture/tests/storybook.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:f6b7748e6e449235c117a617d7cbea017ed1f2c4a1c59afa6150b289796de762",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.storybookinventory.bad67674fd97": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.bad67674fd97.unit",
+          "level": "unit",
+          "rationale": "Paper's link rule over a fixture parameters file and the fake design source.",
+          "placement": "packages/ui-paper/tests/storybook.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:cc9ce7e6222a2bcb58b4ee428db378c2f23836d97d40f9d84e8e6f7ecc4b1cf7",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    },
+    "scn.storybookinventory.c3d1ed841aef": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.c3d1ed841aef.unit",
+          "level": "unit",
+          "rationale": "Figma's link rules over a fixture parameters file and a fake Figma API.",
+          "placement": "packages/ui-figma/tests/storybook.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:b5ca6e237ccdff765cc0b445197c9ff97fc0299823b90bc1063eb4fb4c57fe15",
+            "via": "agent-confirmed",
+            "revision": "fdd619e7f711a12983e1bcd0f84d775332677f0a",
+            "decision": "sha256:34923272f9932d81952d4a8545ea33a8927056bf078a2f1a3505ac9d3fc8dc44"
+          }
+        }
+      ]
+    },
+    "scn.storybookinventory.c7c0c0857d69": {
+      "evidence": [
+        {
+          "id": "scn.storybookinventory.c7c0c0857d69.unit",
+          "level": "unit",
+          "rationale": "An unreachable local port stands for Storybook, through `runRequest`'s exit code, as the existing exit-3 tests do.",
+          "placement": "packages/ui-figma/tests/storybook.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:d8de3cd28a410d682ec1ce047b6436d1b7e79d6a65271ef9c415e042e5b2aca5",
+            "via": "agent-confirmed",
+            "revision": "760d726b16eef6da97d95a24d52703379e78ae75"
+          }
+        }
+      ]
+    }
+  }
+}

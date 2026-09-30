@@ -33,6 +33,8 @@ test("reads a mapping and names the Figma nodes of each member", () => {
   const root = mkdtempSync(path.join(tmpdir(), "mapping-"));
   writeFileSync(path.join(root, "screens.json"), JSON.stringify({ kind: "screens", members: [{ key: "login", title: "Login", route: "/login", figma: { desktop: "2:2", mobile: "2:3" } }] }));
   const mapping = readMapping(root, "screens.json");
+  assert.equal(mapping.kind, "screens");
+  if (mapping.kind !== "screens") return;
   assert.deepEqual(memberFigmaNodes(mapping, mapping.members[0] ?? assert.fail()), { desktop: "2:2", mobile: "2:3" });
   writeFileSync(path.join(root, "broken.json"), JSON.stringify({ kind: "screens", members: [{ key: "x", title: "X", route: "x", figma: {} }] }));
   assert.throws(() => readMapping(root, "broken.json"), /mapping broken.json is invalid/);

@@ -21,3 +21,10 @@ test("rejects fields it cannot use, naming the adapter's file", () => {
   assert.throws(() => parseWebCaptureConfig({ appUrl: "localhost" }, {}, "adapter.json"), /http or https URL/);
   assert.throws(() => onlyConfigFields({ token: "x" }, "configuration", ["hide"], "adapter.json"), /configuration: token is not a field of adapter.json/);
 });
+
+test("reads thumbnails only as a positive width", () => {
+  assert.deepEqual(parseWebCaptureConfig({ thumbnails: { width: 64 } }, {}, "adapter.json").thumbnails, { width: 64 });
+  assert.equal(parseWebCaptureConfig({}, {}, "adapter.json").thumbnails, undefined);
+  assert.throws(() => parseWebCaptureConfig({ thumbnails: { width: 0 } }, {}, "adapter.json"), /thumbnails.width must be a positive/);
+  assert.throws(() => parseWebCaptureConfig({ thumbnails: { height: 5 } }, {}, "adapter.json"), /thumbnails: height is not a field/);
+});

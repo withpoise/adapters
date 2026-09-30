@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "changeId": "ui-paper",
+  "scenarios": {
+    "scn.uipaper.0257bba2d31f": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.0257bba2d31f.unit",
+          "level": "unit",
+          "rationale": "Pure over the request; the design source is a fake.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.065c5b0bdb25": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.065c5b0bdb25.unit",
+          "level": "unit",
+          "rationale": "A fake relay executable over real stdio; the risk is the framing and handshake, which a fake shows without Paper.",
+          "placement": "packages/ui-paper/tests/paper.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.1b370c81baa6": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.1b370c81baa6.integration",
+          "level": "integration",
+          "rationale": "The risk is the contract with the real pinned Stele: its request, provider allowlist, and inventory validation; the fake relay serves the design.",
+          "placement": "packages/ui-paper/tests/conformance.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.56f2e8e48746": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.56f2e8e48746.unit",
+          "level": "unit",
+          "rationale": "The fake design source changes one node between plan and capture; the risk is the digest comparison and what the entry reports.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.5cca33b1d353": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.5cca33b1d353.e2e",
+          "level": "e2e",
+          "rationale": "Only the real Paper Desktop proves the unobserved answer shapes (screenshot type, JSX stability) the fakes assume; it runs the real Stele, adapter command, relay, and browser.",
+          "placement": "packages/ui-paper/tests/live.test.ts, run by the Paper live job on stele-mac"
+        }
+      ]
+    },
+    "scn.uipaper.5f43791146ad": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.5f43791146ad.unit",
+          "level": "unit",
+          "rationale": "Fakes return fixed PNGs; the judgement is the kit's.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.7f79a718537b": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.7f79a718537b.unit",
+          "level": "unit",
+          "rationale": "The fake design source answers a JPEG and a capped PNG.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.818c10df2d83": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.818c10df2d83.unit",
+          "level": "unit",
+          "rationale": "Schema validation in process against the pinned Stele's schemas.",
+          "placement": "packages/ui-paper/tests/conformance.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.b0a5f85f95cf": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.b0a5f85f95cf.unit",
+          "level": "unit",
+          "rationale": "Pure over node answers: move, text change, resize.",
+          "placement": "packages/ui-paper/tests/digest.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.b29fe12cfdf9": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.b29fe12cfdf9.unit",
+          "level": "unit",
+          "rationale": "A missing path, a fake relay answering \"isn't running\", and an unreachable local port stand for each unavailable dependency.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.f0295eaa623b": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.f0295eaa623b.unit",
+          "level": "unit",
+          "rationale": "The fake relay logs every call; the client's refusal is in process.",
+          "placement": "packages/ui-paper/tests/paper.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.fb6cc6a13893": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.fb6cc6a13893.unit",
+          "level": "unit",
+          "rationale": "A fake design source; the inventory is file output.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts"
+        }
+      ]
+    }
+  }
+}

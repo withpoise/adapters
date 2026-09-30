@@ -1,23 +1,23 @@
 ## 1. Shared implementation side
 
-- [ ] 1.1 Move `render.ts` and the service, sign-in, hide, busy, and tolerance parsing from `@stele/ui-figma` into a new `packages/web-capture` (`@stele/web-capture`, optional `playwright` peer), have ui-figma import it, and verify ui-figma's tests pass unchanged and `pnpm typecheck` passes.
+- [x] 1.1 Move `render.ts` and the service, sign-in, hide, busy, and tolerance parsing from `@stele/ui-figma` into a new `packages/web-capture` (`@stele/web-capture`, optional `playwright` peer), have ui-figma import it, and verify ui-figma's tests pass unchanged and `pnpm typecheck` passes.
 
 ## 2. Paper endpoint
 
-- [ ] 2.1 Add `packages/ui-paper` (package.json, tsconfigs, bin `stele-ui-paper`) mirroring ui-figma, and verify `pnpm install` and `pnpm typecheck` pass.
-- [ ] 2.2 Implement the endpoint interface and `StdioRelayEndpoint`: relay resolution (`STELE_UI_PAPER_RELAY`, `paper.relay`, the app bundle, `~/.paper/bin/paper`), handshake, deadlines, and the header and file checks. Verify it with `tests/paper.test.ts` against `tests/fake-paper-relay.ts` (`scn.uipaper.065c5b0bdb25.unit`).
-- [ ] 2.3 Enforce the read-tool allowlist and `open_file` only for a file that is not open, and verify the fake relay's log and the refusal (`scn.uipaper.f0295eaa623b.unit`).
+- [x] 2.1 Add `packages/ui-paper` (package.json, tsconfigs, bin `stele-ui-paper`) mirroring ui-figma, and verify `pnpm install` and `pnpm typecheck` pass.
+- [x] 2.2 Implement the endpoint interface and `StdioRelayEndpoint`: relay resolution (`STELE_UI_PAPER_RELAY`, `paper.relay`, the app bundle, `~/.paper/bin/paper`), handshake, deadlines, and the header and file checks. Verify it with `tests/paper.test.ts` against `tests/fake-paper-relay.ts` (`scn.uipaper.065c5b0bdb25.unit`).
+- [x] 2.3 Enforce the read-tool allowlist and `open_file` only for a file that is not open, and verify the fake relay's log and the refusal (`scn.uipaper.f0295eaa623b.unit`).
 
 ## 3. Digest, discovery, capture
 
-- [ ] 3.1 Implement the Paper locator, node, member, and design digests, and the `digest` command, and verify `tests/digest.test.ts` (`scn.uipaper.b0a5f85f95cf.unit`).
-- [ ] 3.2 Implement mappings with `paper` nodes, `stele-ui-paper.json` (refusing `url`), and discovery, and verify the member, variant, and revision output (`scn.uipaper.fb6cc6a13893.unit`, `scn.uipaper.0257bba2d31f.unit`).
-- [ ] 3.3 Implement capture: the design check, the PNG and size checks on `get_screenshot`, and the kit's judgement. Verify `scn.uipaper.56f2e8e48746.unit`, `scn.uipaper.5f43791146ad.unit`, and `scn.uipaper.7f79a718537b.unit`.
-- [ ] 3.4 Implement `runRequest`, `status`, and `audit` with exit 3 for an unavailable relay, Desktop, Storybook, or app, and verify `scn.uipaper.b29fe12cfdf9.unit`.
+- [x] 3.1 Implement the Paper locator, node, member, and design digests, and the `digest` command, and verify `tests/digest.test.ts` (`scn.uipaper.b0a5f85f95cf.unit`).
+- [x] 3.2 Implement mappings with `paper` nodes, `stele-ui-paper.json` (refusing `url`), and discovery, and verify the member, variant, and revision output (`scn.uipaper.fb6cc6a13893.unit`, `scn.uipaper.0257bba2d31f.unit`).
+- [x] 3.3 Implement capture: the design check, the PNG and size checks on `get_screenshot`, and the kit's judgement. Verify `scn.uipaper.56f2e8e48746.unit`, `scn.uipaper.5f43791146ad.unit`, and `scn.uipaper.7f79a718537b.unit`.
+- [x] 3.4 Implement `runRequest`, `status`, and `audit` with exit 3 for an unavailable relay, Desktop, Storybook, or app, and verify `scn.uipaper.b29fe12cfdf9.unit`.
 
 ## 4. Conformance and live verification
 
-- [ ] 4.1 Validate inventories and results against the pinned Stele's schemas, and run its `stele ui discover` with `STELE_UI_PAPER_RELAY` pointing at the fake relay. Verify with `tests/conformance.test.ts` (`scn.uipaper.818c10df2d83.unit`, `scn.uipaper.1b370c81baa6.integration`).
+- [x] 4.1 Validate inventories and results against the pinned Stele's schemas, and run its `stele ui discover` with `STELE_UI_PAPER_RELAY` pointing at the fake relay. Verify with `tests/conformance.test.ts` (`scn.uipaper.818c10df2d83.unit`, `scn.uipaper.1b370c81baa6.integration`).
 - [ ] 4.2 Write `tests/live.test.ts` (`scn.uipaper.5cca33b1d353.e2e`). It runs against `STELE_UI_PAPER_LIVE_FILE`, discovers twice, and runs a preview capture against a served page of the artboard's size and background. It skips with its reason when the variable is unset or Paper is unavailable. Run it locally against the maintainer's fixture file.
 - [ ] 4.3 Add the `Paper live` job on `[self-hosted, stele-mac]` only, in three steps: a notice when `vars.STELE_UI_PAPER_LIVE_FILE` is unset; `open -a Paper` and polling `stele-ui-paper status` for 90 s, with a notice on 3; then the live test. Verify with a run on the pull request that shows the job's outcome or notice.
 

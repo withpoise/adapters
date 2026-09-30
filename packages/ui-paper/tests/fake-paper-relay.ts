@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+// A stand-in for Paper Desktop's relay (`paper mcp`) in tests: it speaks
+// newline-delimited JSON-RPC over stdio like the real relay and answers
+// Paper's read tools, in the shapes Paper answers them, from a design file.
+//
+//   FAKE_PAPER_DESIGN  a JSON design: { files: [{ id, name, open }], notRunning?,
+//                      nodes: { <id>: { width, height, worldX?, worldY?, styles, jsx,
+//                      image?: { mimeType, base64 } } } }
+//   FAKE_PAPER_LOG     a file each request is appended to, one JSON line each
+import { appendFileSync, readFileSync } from "node:fs";
+import { createInterface } from "node:readline";
+
+interface FakeNode {
+  width: number | null;
+  height: number | null;
+  worldX?: number;
+  worldY?: number;
+  styles?: Record<string, unknown>;
+  jsx?: string;
+  image?: { mimeType: string; base64: string };
+}
+
+interface FakeDesign {
+  files: { id: string; name: string; open?: boolean }[];
+  notRunning?: boolean;
+  nodes: Record<string, FakeNode>;
+}
+
+if (process.argv[2] !== "mcp") {
+  process.stderr.write("usage: paper mcp\n");
+  process.exit(2);
+}
+
+const design = JSON.parse(readFileSync(process.env["FAKE_PAPER_DESIGN"] ?? "", "utf8")) as FakeDesign;
+const logFile = process.env["FAKE_PAPER_LOG"];
+
+function send(message: object): void {
+  process.stdout.write(`${JSON.stringify(message)}\n`);
+}
+
+const text = (value: string) => ({ type: "text", text: value });
+const json = (value: unknown) => text(JSON.stringify(value, null, 2));
+const failure = (message: string) => ({ content: [text(message)], isError: true });
+
+function call(name: string, args: Record<string, unknown>): object {
+  if (design.notRunning === true) {
+    return failure("Paper Desktop isn't running. Tell the user to open it, then end your turn. Don't launch Paper Desktop yourself.");
+  }
+  if (name === "list_files") {
+    return { content: [json({ teamId: "team_fake", teamName: "Fake team", files: design.files, count: design.files.length })] };
+  }
+  const file = design.files.find((candidate) => candidate.id === args["fileId"]);
+  if (file === undefined) {
+    return failure(`File ${String(args["fileId"])} not found`);
+  }
+  const header = json({ file: { id: file.id, name: file.name }, contentHash: { tokens: "811c9dc5" } });
+  const node = (id: unknown) => design.nodes[String(id)];
+  switch (name) {
+    case "open_file":
+      file.open = true;
+      return { content: [header, json({ fileName: file.name })] };
+    case "get_basic_info": {
+      const artboards = Object.entries(design.nodes).map(([id, found]) => ({ id, name: id, width: found.width, height: found.height }));
+      return {
+        content: [
+          header,
+          json({ fileName: file.name, pageName: "Page 1", pageId: "p-1-0", url: `https://app.paper.design/file/${file.id}/p-1-0`, rootNodeId: "root_node_p-1-0", nodeCount: artboards.length + 1, artboardCount: artboards.length, artboards, pages: [{ id: "p-1-0", name: "Page 1", isActive: true }], fontFamilies: [], tokens: { items: [] } }),
+        ],
+      };
+    }
+    case "get_node_info": {
+      const found = node(args["nodeId"]);
+      if (found === undefined) return failure(`Node ${String(args["nodeId"])} not found`);
+      return {
+        content: [
+          header,
+          json({ id: args["nodeId"], name: "Artboard", component: "Frame", width: found.width, height: found.height, worldX: found.worldX ?? 0, worldY: found.worldY ?? 0, x: found.worldX ?? 0, y: found.worldY ?? 0, isVisible: true, isLocked: false, parentId: "root_node_p-1-0", childIds: [], childCount: 0, artboardId: args["nodeId"], textContent: null }),
+        ],
+      };
+    }
+    case "get_computed_styles":
+      return { content: [header, json({ styles: Object.fromEntries(((args["nodeIds"] as string[] | undefined) ?? []).map((id) => [id, node(id)?.styles ?? {}])) })] };
+    case "get_jsx": {
+      const found = node(args["nodeId"]);
+      if (found === undefined) return failure(`Node ${String(args["nodeId"])} not found`);
+      return { content: [header, text(found.jsx ?? "")] };
+    }
+    case "get_screenshot": {
+      const found = node(args["nodeId"]);
+      if (found?.image === undefined) return failure(`Cannot screenshot node ${String(args["nodeId"])}`);
+      return { content: [header, { type: "image", data: found.image.base64, mimeType: found.image.mimeType }] };
+    }
+    default:
+      return failure(`the fake relay does not serve ${name}`);
+  }
+}
+
+for await (const line of createInterface({ input: process.stdin })) {
+  if (line.trim() === "") continue;
+  const message = JSON.parse(line) as { id?: number; method: string; params?: { name?: string; arguments?: Record<string, unknown> } };
+  if (logFile !== undefined) {
+    appendFileSync(logFile, `${JSON.stringify({ method: message.method, name: message.params?.name, arguments: message.params?.arguments })}\n`);
+  }
+  if (message.id === undefined) continue;
+  if (message.method === "initialize") {
+    send({ jsonrpc: "2.0", id: message.id, result: { protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "paper-desktop", version: "0.0.1" } } });
+  } else if (message.method === "tools/list") {
+    send({ jsonrpc: "2.0", id: message.id, result: { tools: [] } });
+  } else if (message.method === "tools/call") {
+    send({ jsonrpc: "2.0", id: message.id, result: call(message.params?.name ?? "", message.params?.arguments ?? {}) });
+  } else {
+    send({ jsonrpc: "2.0", id: message.id, error: { code: -32601, message: `unknown method ${message.method}` } });
+  }
+}

@@ -87,6 +87,34 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  packages/ui-paper:
+    dependencies:
+      '@stele/adapter-kit':
+        specifier: workspace:*
+        version: link:../adapter-kit
+      '@stele/web-capture':
+        specifier: workspace:*
+        version: link:../web-capture
+    devDependencies:
+      '@types/node':
+        specifier: 24.13.6
+        version: 24.13.6
+      '@types/pngjs':
+        specifier: 6.0.5
+        version: 6.0.5
+      ajv:
+        specifier: 8.20.0
+        version: 8.20.0
+      playwright:
+        specifier: 1.63.0
+        version: 1.63.0
+      pngjs:
+        specifier: 7.0.0
+        version: 7.0.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   packages/web-capture:
     dependencies:
       '@stele/adapter-kit':

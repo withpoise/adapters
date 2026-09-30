@@ -7,7 +7,9 @@ Runner and UI/design-provider adapters for [Stele](https://github.com/jensvanste
 | [`@stele/adapter-kit`](packages/adapter-kit) | Shared pieces: Stele's runner arguments, Playwright-shaped reports, the UI adapter contract and media, image comparison, processes, locks | ready |
 | [`@stele/runner-playwright`](packages/runner-playwright) | Playwright journeys in a disposable environment | ready |
 | `@stele/runner-maestro` | React Native journeys on the iOS simulator | #3 |
+| [`@stele/web-capture`](packages/web-capture) | The implementation side of the web UI adapters: Storybook and running-app capture with Playwright, and the judgement | ready |
 | [`@stele/ui-figma`](packages/ui-figma) | Figma design provider with Storybook and running-app capture | ready |
+| [`@stele/ui-paper`](packages/ui-paper) | Paper design provider through Paper Desktop's MCP relay, with Storybook and running-app capture | ready |
 
 ## Contracts
 

@@ -122,7 +122,7 @@ The runner is the maintainer's signed-in macOS user. The job never signs in, dow
 - [The design can change between the digest and the screenshot] → The window is seconds long. The next discovery shows the change.
 - [The design digest depends on the mapping, so adding a member changes it] → That is intended: the digest covers the design as mapped. A mapping change already makes the approval stale.
 - [Moving render.ts touches ui-figma's code] → ui-figma's unchanged tests are the regression net. The move adds no behavior and no anchors.
-- [e2e evidence skips wherever the fixture file is not configured] → The `stele-mac` runner sets the variable, so `stele check --all` there runs it. Elsewhere the skip names its reason.
+- [e2e evidence skips wherever the fixture file is not configured, and Stele counts a skipped evidence test as failed (`test-skipped`)] → `stele test` and `stele verify` for this change fail until the maintainer creates the fixture file and sets `STELE_UI_PAPER_LIVE_FILE`. The skip names its reason. The `Paper live` job runs the check with `STELE_UI_PAPER_LIVE_REQUIRED=1`.
 
 ## Verification plan
 

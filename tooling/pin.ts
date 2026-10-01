@@ -25,10 +25,14 @@ export interface InstallReceipt {
 
 const fields = ["package", "version", "repository", "sourceCommit", "release"];
 
+/** Core's package: its name until 0.1.0-rc.15, and its name on GitHub Packages after. */
+export const corePackages = ["stele-spec", "@jensvansteen/stele-spec"] as const;
+
 /**
  * Reads and checks a pin; every problem is an error that names the field.
  *
  * @implements req.adapterkit.8ae040974f9a Read the pin
+ * @implements req.packagedistribution.4b2a15719c6c Accept core under its current or renamed package
  */
 export function parsePin(value: unknown): SteleArtifactPin {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -40,8 +44,9 @@ export function parsePin(value: unknown): SteleArtifactPin {
       throw new Error(`stele-artifact.json: ${key} is not a field of the pin`);
     }
   }
-  if (pin["package"] !== "stele-spec") {
-    throw new Error("stele-artifact.json: package must be stele-spec");
+  const name = pin["package"];
+  if (typeof name !== "string" || !(corePackages as readonly string[]).includes(name)) {
+    throw new Error(`stele-artifact.json: package must be ${corePackages.join(" or ")}`);
   }
   const version = pin["version"];
   if (typeof version !== "string" || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u.test(version)) {
@@ -55,7 +60,7 @@ export function parsePin(value: unknown): SteleArtifactPin {
   if (typeof sourceCommit !== "string" || !/^[a-f0-9]{40}$/u.test(sourceCommit)) {
     throw new Error("stele-artifact.json: sourceCommit must be a full commit hash");
   }
-  return { package: "stele-spec", version, repository, sourceCommit, release: parseRelease(pin["release"]) };
+  return { package: name, version, repository, sourceCommit, release: parseRelease(pin["release"]) };
 }
 
 function parseRelease(value: unknown): ReleasePin | null {
@@ -111,10 +116,12 @@ export function releaseProblem(pin: SteleArtifactPin, sha256: string): string | 
 
 /**
  * Why an installed Stele does not match the pin, or undefined when it does.
+ *
+ * @implements req.packagedistribution.4b2a15719c6c Report under the pinned name
  */
 export function installedProblem(pin: SteleArtifactPin, version: string, receipt: InstallReceipt): string | undefined {
   if (version !== pin.version || receipt.version !== pin.version) {
-    return `installed stele-spec ${version}; the pin needs ${pin.version}`;
+    return `installed ${pin.package} ${version}; the pin needs ${pin.version}`;
   }
   if (receipt.sourceCommit !== pin.sourceCommit) {
     return `installed Stele is from ${receipt.sourceCommit}; the pin needs ${pin.sourceCommit}`;

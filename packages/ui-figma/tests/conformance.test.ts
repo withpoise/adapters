@@ -27,8 +27,10 @@ import {
 } from "./fixtures.ts";
 
 const repository = path.resolve(import.meta.dirname, "..", "..", "..");
+// Core's package under the name stele-artifact.json pins.
+const steleSpec = (JSON.parse(readFileSync(path.join(repository, "stele-artifact.json"), "utf8")) as { package: string }).package;
 const stele = path.join(repository, ".stele", "node_modules", ".bin", "stele");
-const schemas = path.join(repository, ".stele", "node_modules", "stele-spec", "fixtures", "ui-adapter", "v1");
+const schemas = path.join(repository, ".stele", "node_modules", steleSpec, "fixtures", "ui-adapter", "v1");
 const cli = path.resolve(import.meta.dirname, "..", "src", "cli.ts");
 const skip = existsSync(schemas) ? false : "the pinned Stele is not installed; run pnpm stele:install";
 

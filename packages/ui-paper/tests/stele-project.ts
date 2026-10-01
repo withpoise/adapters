@@ -1,12 +1,14 @@
 // Running the pinned Stele on a scratch project whose one UI scope is a Paper
 // design, for the conformance and live tests.
 import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const repository = path.resolve(import.meta.dirname, "..", "..", "..");
+// Core's package under the name stele-artifact.json pins.
+const steleSpec = (JSON.parse(readFileSync(path.join(repository, "stele-artifact.json"), "utf8")) as { package: string }).package;
 export const stele = path.join(repository, ".stele", "node_modules", ".bin", "stele");
-export const schemas = path.join(repository, ".stele", "node_modules", "stele-spec", "fixtures", "ui-adapter", "v1");
+export const schemas = path.join(repository, ".stele", "node_modules", steleSpec, "fixtures", "ui-adapter", "v1");
 export const cli = path.resolve(import.meta.dirname, "..", "src", "cli.ts");
 
 export function run(command: string, args: string[], env: NodeJS.ProcessEnv): Promise<{ code: number; stdout: string; stderr: string }> {

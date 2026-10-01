@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { UNAVAILABLE } from "@stele/adapter-kit";
+import { UNAVAILABLE } from "@jensvansteen/stele-adapter-kit";
 import { capture, discover, figmaDesignDigest, runRequest } from "../src/adapter.ts";
 import { designSourceDigest } from "../src/figma.ts";
 import { captureOf, componentMapping, fixture, LOCATOR, scope, screenMapping, solid } from "./fixtures.ts";

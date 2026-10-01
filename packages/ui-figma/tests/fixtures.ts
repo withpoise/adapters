@@ -3,7 +3,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { UiAdapterRequest } from "@stele/adapter-kit";
+import type { UiAdapterRequest } from "@jensvansteen/stele-adapter-kit";
 import { PNG } from "pngjs";
 import { type AdapterOptions, figmaDesignDigest } from "../src/adapter.ts";
 import { parseFigmaAdapterConfig } from "../src/config.ts";

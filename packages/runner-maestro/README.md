@@ -1,10 +1,12 @@
-# @stele/runner-maestro
+# @jensvansteen/stele-runner-maestro
 
 A [Stele](https://github.com/jensvansteen/stele) runner for React Native journeys with [Maestro](https://maestro.mobile.dev) on the iOS simulator. Stele runs Maestro journeys as `playwright` batches: a journey is a `test(title, { flow })` call in a `.spec.ts` file that carries the `@verifies` anchor and names a Maestro flow, and the runner hands Stele a Playwright-shaped report with each flow's recording as an attachment.
 
+Install it from GitHub Packages with the `.npmrc` that the [repository README](../../README.md#install) describes: `pnpm add -D @jensvansteen/stele-runner-maestro`. Its command keeps the name `stele-runner-maestro`.
+
 ```ts
 // e2e/journeys/door-lock.spec.ts
-import { test } from "@stele/runner-maestro/journey";
+import { test } from "@jensvansteen/stele-runner-maestro/journey";
 
 // @verifies scn.doorlock.f4ffd5ba9248.e2e
 test("Door key — the locks, the access code and its reset", { flow: "12-door-lock" });
@@ -19,7 +21,7 @@ test("Door key — the locks, the access code and its reset", { flow: "12-door-l
 ## What a batch does
 
 1. Takes the machine's simulator (one batch at a time, across processes) and the app's simulator build, cached under `app.cache` by a key of its native inputs, so a long first build never holds an environment. Older builds are pruned.
-2. Starts the group's environment, as [`@stele/runner-playwright`](../runner-playwright) does (`wrap`, or `setup` and `teardown`, with retention on failure).
+2. Starts the group's environment, as [`@jensvansteen/stele-runner-playwright`](../runner-playwright) does (`wrap`, or `setup` and `teardown`, with retention on failure).
 3. Inside it: copies the build, exports the JavaScript bundle with the environment's values and checks each value is in it, signs the app again, installs it afresh, waits until `app.ready` succeeds, and runs each selected journey's flow while recording the simulator.
 4. Writes a Playwright-shaped report with the recordings and screenshots as attachments, and hands it to Stele.
 

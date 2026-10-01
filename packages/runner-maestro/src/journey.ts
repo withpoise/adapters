@@ -2,7 +2,7 @@
 // Stele's anchors must live in code, so each journey is a `test` call in a
 // `.spec.ts` file that names its flow:
 //
-//   import { test } from "@stele/runner-maestro/journey";
+//   import { test } from "@jensvansteen/stele-runner-maestro/journey";
 //
 //   test("Door key — the locks, the access code and its reset", { flow: "12-door-lock" });
 //

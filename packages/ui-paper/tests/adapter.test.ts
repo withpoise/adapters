@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { UNAVAILABLE } from "@stele/adapter-kit";
+import { UNAVAILABLE } from "@jensvansteen/stele-adapter-kit";
 import { capture, currentDesignDigest, discover, runRequest, status } from "../src/adapter.ts";
 import { readMapping } from "../src/mapping.ts";
 import { nodeDigest } from "../src/digest.ts";

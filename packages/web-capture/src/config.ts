@@ -2,7 +2,7 @@
 // Storybook and the running app are, how a screen signs its user in, what
 // never belongs in a capture, and the judgement's tolerances. Each adapter
 // reads these fields from its own file and adds its provider's.
-import { COMPONENT_TOLERANCE, SCREEN_STRUCTURE_TOLERANCE, SCREEN_TOLERANCE } from "@stele/adapter-kit";
+import { COMPONENT_TOLERANCE, SCREEN_STRUCTURE_TOLERANCE, SCREEN_TOLERANCE } from "@jensvansteen/stele-adapter-kit";
 
 export interface SignIn {
   /** The path, on the app's origin, that signs a user in with a POST. */

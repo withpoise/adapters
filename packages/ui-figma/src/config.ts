@@ -1,13 +1,13 @@
 // The project's configuration of the adapter, `stele-ui-figma.json` in the
 // project root, all of it optional: where Storybook and the running app are,
 // how a screen signs its user in, what never belongs in a capture, and the
-// judgement's tolerances (read by @stele/web-capture), and where Figma
+// judgement's tolerances (read by @jensvansteen/stele-web-capture), and where Figma
 // answers are cached.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { isRecord, onlyConfigFields, parseWebCaptureConfig, type WebCaptureConfig, webCaptureFields } from "@stele/web-capture";
+import { isRecord, onlyConfigFields, parseWebCaptureConfig, type WebCaptureConfig, webCaptureFields } from "@jensvansteen/stele-web-capture";
 
-export type { SignIn } from "@stele/web-capture";
+export type { SignIn } from "@jensvansteen/stele-web-capture";
 
 export interface FigmaAdapterConfig extends WebCaptureConfig {
   /** Where Figma answers are cached, relative to the project root. */

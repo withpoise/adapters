@@ -4,8 +4,8 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { UiAdapterRequest } from "@stele/adapter-kit";
-import type { ImplementationRenderer } from "@stele/web-capture";
+import type { UiAdapterRequest } from "@jensvansteen/stele-adapter-kit";
+import type { ImplementationRenderer } from "@jensvansteen/stele-web-capture";
 import { encode } from "jpeg-js";
 import { PNG } from "pngjs";
 import type { AdapterOptions } from "../src/adapter.ts";

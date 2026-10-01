@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { type ProcessRunner, runRequired } from "@stele/adapter-kit";
+import { type ProcessRunner, runRequired } from "@jensvansteen/stele-adapter-kit";
 import type { MaestroConfig } from "./config.ts";
 
 export interface NativeBuild {

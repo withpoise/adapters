@@ -1,13 +1,15 @@
 {
-  "name": "@stele/ui-figma",
+  "name": "@jensvansteen/stele-ui-figma",
   "version": "0.1.0",
   "description": "A Stele UI adapter with Figma as the design provider, capturing Storybook stories and screens of the running app",
   "license": "MIT",
   "author": "Jens Van Steen <jensvansteen@icloud.com>",
+  "repository": { "type": "git", "url": "git+https://github.com/jensvansteen/stele-adapters.git", "directory": "packages/ui-figma" },
   "type": "module",
   "bin": { "stele-ui-figma": "./src/cli.ts" },
   "exports": { ".": "./src/index.ts" },
   "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
     "bin": { "stele-ui-figma": "./dist/cli.js" },
     "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } }
   },
@@ -15,12 +17,13 @@
   "engines": { "node": ">=24.0.0" },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "prepack": "tsc -p tsconfig.build.json",
     "test": "node --test --test-reporter=spec \"tests/*.test.ts\"",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@stele/adapter-kit": "workspace:*",
-    "@stele/web-capture": "workspace:*"
+    "@jensvansteen/stele-adapter-kit": "workspace:*",
+    "@jensvansteen/stele-web-capture": "workspace:*"
   },
   "peerDependencies": {
     "playwright": ">=1.40"

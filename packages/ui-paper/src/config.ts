@@ -1,10 +1,10 @@
 // The project's configuration of the adapter, `stele-ui-paper.json` in the
 // project root, all of it optional: the implementation side that
-// @stele/web-capture reads (Storybook, the app, sign-in, hidden overlays,
+// @jensvansteen/stele-web-capture reads (Storybook, the app, sign-in, hidden overlays,
 // loading placeholders, tolerances) and where Paper's relay is.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { isRecord, onlyConfigFields, parseWebCaptureConfig, type WebCaptureConfig, webCaptureFields } from "@stele/web-capture";
+import { isRecord, onlyConfigFields, parseWebCaptureConfig, type WebCaptureConfig, webCaptureFields } from "@jensvansteen/stele-web-capture";
 
 export interface PaperAdapterConfig extends WebCaptureConfig {
   /** The Paper relay executable, started as `<relay> mcp`; `STELE_UI_PAPER_RELAY` overrides it. */

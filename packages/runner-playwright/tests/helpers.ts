@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after } from "node:test";
-import type { ProcessInvocation, ProcessResult, ProcessRunner } from "@stele/adapter-kit";
+import type { ProcessInvocation, ProcessResult, ProcessRunner } from "@jensvansteen/stele-adapter-kit";
 
 /** A project in a new temporary folder, removed after the tests. */
 export function project(files: Record<string, string>): string {

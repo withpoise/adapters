@@ -11,8 +11,8 @@
 // runs the same captures for every member of a mapping outside Stele, for an
 // audit before a mapping is approved.
 import path from "node:path";
-import { requestPath, UNAVAILABLE, writeJson } from "@stele/adapter-kit";
-import { Renderer, ServiceUnavailableError } from "@stele/web-capture";
+import { requestPath, UNAVAILABLE, writeJson } from "@jensvansteen/stele-adapter-kit";
+import { Renderer, ServiceUnavailableError } from "@jensvansteen/stele-web-capture";
 import { capture, connect, currentDesignDigest, resolveScope, runRequest, status } from "./adapter.ts";
 import { configFileName, loadPaperAdapterConfig } from "./config.ts";
 import { PaperUnavailableError } from "./endpoint.ts";

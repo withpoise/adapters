@@ -3,7 +3,7 @@
 // reads each variant's source into its frames in order; everything after
 // that, keying, aligning the variants, and planning the recording, is the
 // same for every provider.
-import { alignFlow } from "@stele/adapter-kit";
+import { alignFlow } from "@jensvansteen/stele-adapter-kit";
 import type { DesignMember, MemberSource } from "./members.ts";
 
 /** The running app's side of one checkpoint, found by its design frame's name. */

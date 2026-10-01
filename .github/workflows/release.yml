@@ -1,0 +1,96 @@
+name: Release
+
+# Publishes every public package to GitHub Packages (npm.pkg.github.com) when
+# a version tag is pushed: `git tag v0.2.0-rc.1 && git push origin v0.2.0-rc.1`.
+# Every public package must carry the tag's version, and the tagged commit
+# must be on main. A prerelease publishes under the dist-tag `next`, any other
+# version under `latest`. Nothing is published to npmjs.
+#
+# It runs on the maintainer's Mac (the self-hosted runner labelled stele-mac),
+# which costs no Actions minutes and already runs the full gate. Publishing
+# uses only this workflow's GITHUB_TOKEN with packages: write; the pinned
+# Stele is installed with STELE_RELEASE_TOKEN, as in CI. After publishing, it
+# fails unless every public package is private on GitHub Packages.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to GitHub Packages
+    runs-on: [self-hosted, stele-mac]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Require a tagged commit on main
+        run: |
+          git fetch --quiet origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: pnpm/action-setup@v6
+        with:
+          # Its default, ~/setup-pnpm, is shared by every runner on the Mac,
+          # so two repositories' jobs at once would replace each other's pnpm.
+          dest: ${{ runner.temp }}/setup-pnpm
+      # registry-url and scope write an .npmrc under the runner's temporary
+      # directory that maps @jensvansteen to GitHub Packages and reads the
+      # token from NODE_AUTH_TOKEN; it never holds the token itself.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: "@jensvansteen"
+          # The Mac keeps its pnpm store between runs; no Actions cache.
+          package-manager-cache: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.24"
+          # The Mac already holds its modules; restoring a cache would write into its home.
+          cache: false
+      - run: pnpm install --frozen-lockfile
+      # `pnpm verify` runs the journey recording test, which drives real Chromium.
+      - name: Install Playwright's Chromium
+        run: pnpm --filter @jensvansteen/stele-web-capture exec playwright install chromium
+      - name: Install the pinned Stele
+        env:
+          GH_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
+        run: |
+          if jq -e '.release != null' stele-artifact.json > /dev/null; then
+            pnpm stele:install --release
+          else
+            pnpm stele:install --source
+          fi
+      - name: Run the full checks
+        run: pnpm verify
+      - name: Check the tag against the packages and choose the dist-tag
+        id: channel
+        # A separate assignment, so a refused tag fails the step instead of
+        # leaving an empty dist-tag.
+        run: |
+          dist_tag=$(node tooling/release.ts --tag "$GITHUB_REF_NAME")
+          echo "dist_tag=$dist_tag" >> "$GITHUB_OUTPUT"
+      # Each package's prepack builds its dist/ first. pnpm skips private
+      # packages and versions the registry already holds, so a re-run after a
+      # partial failure publishes only what is missing.
+      - name: Publish every public package
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIST_TAG: ${{ steps.channel.outputs.dist_tag }}
+        run: pnpm -r publish --no-git-checks --tag "$DIST_TAG" --registry https://npm.pkg.github.com
+      # The packages must stay private. A package linked to this private
+      # repository inherits its visibility; this fails the release, naming
+      # the package, if any is not private or its visibility cannot be read.
+      # packages: write includes the read this needs.
+      - name: Require every published package to be private
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tooling/release.ts --check-private

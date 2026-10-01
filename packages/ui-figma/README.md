@@ -1,6 +1,8 @@
-# @stele/ui-figma
+# @jensvansteen/stele-ui-figma
 
 A [Stele](https://github.com/jensvansteen/stele) UI adapter with [Figma](https://www.figma.com) as the design provider. It discovers a scope's members from a project-owned mapping and a pinned Figma file version, renders the implementation side (a Storybook story for a component, a screen of the running app at the variant's viewport), and judges each capture against the Figma render. Stele never compares pixels; this adapter decides `matched` or `mismatched`.
+
+Install it from GitHub Packages with the `.npmrc` that the [repository README](../../README.md#install) describes: `pnpm add -D @jensvansteen/stele-ui-figma`. Its command keeps the name `stele-ui-figma`.
 
 ```json
 // stele.config.json

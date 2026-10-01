@@ -1,6 +1,8 @@
-# @stele/ui-paper
+# @jensvansteen/stele-ui-paper
 
-A [Stele](https://github.com/jensvansteen/stele) UI adapter with [Paper](https://paper.design) as the design provider. It discovers a scope's members from a project-owned mapping of Paper nodes. It reads their content through Paper Desktop's MCP relay, calling Paper's read tools only. It renders the implementation side, a Storybook story for a component or a screen of the running app at the variant's viewport, with [`@stele/web-capture`](../web-capture), and judges each capture against Paper's screenshot of the node. Stele never compares pixels; this adapter decides `matched` or `mismatched`.
+A [Stele](https://github.com/jensvansteen/stele) UI adapter with [Paper](https://paper.design) as the design provider. It discovers a scope's members from a project-owned mapping of Paper nodes. It reads their content through Paper Desktop's MCP relay, calling Paper's read tools only. It renders the implementation side, a Storybook story for a component or a screen of the running app at the variant's viewport, with [`@jensvansteen/stele-web-capture`](../web-capture), and judges each capture against Paper's screenshot of the node. Stele never compares pixels; this adapter decides `matched` or `mismatched`.
+
+Install it from GitHub Packages with the `.npmrc` that the [repository README](../../README.md#install) describes: `pnpm add -D @jensvansteen/stele-ui-paper`. Its command keeps the name `stele-ui-paper`.
 
 ```json
 // stele.config.json
@@ -29,7 +31,7 @@ A capture of a scope whose design changed since the plan does not judge anything
 
 ## Mappings
 
-The shape is `@stele/ui-figma`'s, with `paper` naming Paper node IDs:
+The shape is `@jensvansteen/stele-ui-figma`'s, with `paper` naming Paper node IDs:
 
 ```json
 { "kind": "components", "members": [
@@ -46,7 +48,7 @@ The shape is `@stele/ui-figma`'s, with `paper` naming Paper node IDs:
 
 A member's `tolerance` overrides the default for it, and a component's `paper.variants` names another node for a planned variant.
 
-Flows, storybook mappings, per-variant designs, and thumbnails work as in [`@stele/ui-figma`](../ui-figma#flows), with these Paper specifics:
+Flows, storybook mappings, per-variant designs, and thumbnails work as in [`@jensvansteen/stele-ui-figma`](../ui-figma#flows), with these Paper specifics:
 
 - **Designs per variant**: every member lists every planned variant with a `render`. A variant with a node declares the scope's Paper file URL as its locator, the node ID as selector, and the node's content digest. A `notApplicable` reason is judged against the member's first design; a variant with neither is a missing design whose capture is `unavailable` ("no paper design for variant tablet").
 - **Flows**: a source is a page, `{ "page": "<page id>" }`. Its checkpoints are the page's visible artboards (the children of `root_node_<page id>`, read with `get_node_info`) in reading order. Paper has no prototype links, so a `prototype` source is refused.
@@ -98,7 +100,7 @@ Paper answers `get_screenshot` only as a JPEG. The adapter therefore asks for sc
 }
 ```
 
-`STELE_UI_STORYBOOK_URL` and `STELE_UI_APP_URL` override the addresses. `paper.url` is reserved for a remote Paper MCP endpoint and refused until one exists. `playwright` is an optional peer dependency, needed to capture and to read story parameters from a Storybook preview. The judgement is [`@stele/ui-figma`'s](../ui-figma#judgement).
+`STELE_UI_STORYBOOK_URL` and `STELE_UI_APP_URL` override the addresses. `paper.url` is reserved for a remote Paper MCP endpoint and refused until one exists. `playwright` is an optional peer dependency, needed to capture and to read story parameters from a Storybook preview. The judgement is [`@jensvansteen/stele-ui-figma`'s](../ui-figma#judgement).
 
 ## Audit
 
@@ -121,7 +123,7 @@ It runs only on demand, never in `pnpm test`, `pnpm verify`, or on a push or pul
 ```bash
 export STELE_UI_PAPER_LIVE_FILE=<fixture file ID>
 tooling/start-paper.sh                    # starts Paper if needed; exits 3 at once on the MCP limit
-pnpm --filter @stele/ui-paper test:live
+pnpm --filter @jensvansteen/stele-ui-paper test:live
 ```
 
 In CI, `gh workflow run paper-live.yml` does the same on the self-hosted Mac runner, reading the file from the repository variable `STELE_UI_PAPER_LIVE_FILE`. When Paper cannot answer, or its MCP limit is reached, the run leaves a notice instead of a result.

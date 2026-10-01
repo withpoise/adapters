@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "changeId": "private-distribution",
+  "scenarios": {
+    "scn.packagedistribution.3070067b8f45": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.3070067b8f45.unit",
+          "level": "unit",
+          "rationale": "Names, registry, repository, workspace dependencies, command names, and the absence of @stele/ are facts of the manifests and tracked files, read in process.",
+          "placement": "tooling/tests/distribution.test.ts"
+        }
+      ]
+    },
+    "scn.packagedistribution.5364d10b93e4": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.5364d10b93e4.integration",
+          "level": "integration",
+          "rationale": "The risk is in pnpm's rewriting of workspace:*, its publishConfig overrides, and the prepack build, which only a real pnpm pack shows; reading manifests cannot.",
+          "placement": "tooling/tests/pack.test.ts"
+        }
+      ]
+    },
+    "scn.packagedistribution.701509148cfa": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.701509148cfa.unit",
+          "level": "unit",
+          "rationale": "The choice is pure over the tag and temporary manifests.",
+          "placement": "tooling/tests/release.test.ts"
+        }
+      ]
+    },
+    "scn.packagedistribution.cd6637d813c1": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.cd6637d813c1.unit",
+          "level": "unit",
+          "rationale": "The same pure check, with a malformed tag and mismatched temporary manifests.",
+          "placement": "tooling/tests/release.test.ts"
+        }
+      ]
+    },
+    "scn.packagedistribution.ab98daa78f87": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.ab98daa78f87.unit",
+          "level": "unit",
+          "rationale": "Publishing for real is excluded; reading the workflow is the lowest level that shows its trigger, guard, order, permissions, token, and registry.",
+          "placement": "tooling/tests/release-workflow.test.ts"
+        }
+      ]
+    },
+    "scn.packagedistribution.e238eca0ddd2": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.e238eca0ddd2.integration",
+          "level": "integration",
+          "rationale": "The risk is a snippet the package manager reads differently than intended; running pnpm config get against the README's snippet shows how it resolves.",
+          "placement": "tooling/tests/distribution.test.ts"
+        }
+      ]
+    },
+    "scn.packagedistribution.898b44331206": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.898b44331206.unit",
+          "level": "unit",
+          "rationale": "Pin parsing and the installed-version message are pure functions already tested there.",
+          "placement": "tooling/tests/pin.test.ts, beside the existing pin tests"
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 // One Stele batch of Playwright journeys: the shared environment lifecycle of
-// @stele/adapter-kit with Playwright as the tool. Playwright runs exactly the
+// @jensvansteen/stele-adapter-kit with Playwright as the tool. Playwright runs exactly the
 // selected file and titles with its JSON reporter and its outputs in the
 // run's evidence folder.
 import path from "node:path";
@@ -10,7 +10,7 @@ import {
   type Selection,
   type SteleArguments,
   selectGroup as selectBatchGroup,
-} from "@stele/adapter-kit";
+} from "@jensvansteen/stele-adapter-kit";
 import type { PlaywrightGroupSettings, RunnerConfig } from "./config.ts";
 
 /**

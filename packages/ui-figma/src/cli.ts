@@ -7,7 +7,7 @@
 // runs the same captures for every member of a mapping outside Stele, for an
 // audit before a mapping is approved.
 import path from "node:path";
-import { requestPath, UNAVAILABLE, writeJson } from "@stele/adapter-kit";
+import { requestPath, UNAVAILABLE, writeJson } from "@jensvansteen/stele-adapter-kit";
 import { capture, figmaDesignDigest, resolveScope, runRequest } from "./adapter.ts";
 import { configFileName, loadFigmaAdapterConfig } from "./config.ts";
 import { FigmaClient, readFigmaToken } from "./figma.ts";

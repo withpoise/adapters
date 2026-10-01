@@ -1,6 +1,6 @@
 name: Paper live
 
-# @stele/ui-paper's live check against the real Paper Desktop, on demand only:
+# @jensvansteen/stele-ui-paper's live check against the real Paper Desktop, on demand only:
 # `gh workflow run paper-live.yml`. Paper's free plan allows a weekly number of
 # MCP calls, shared with the maintainer's own use of Paper, so the check is
 # not Stele evidence and never runs on a push, a pull request, or a schedule.
@@ -74,9 +74,9 @@ jobs:
           fi
       - name: Install the browser the capture uses
         if: steps.paper.outputs.ready == 'true'
-        run: pnpm --filter @stele/ui-paper exec playwright install chromium
+        run: pnpm --filter @jensvansteen/stele-ui-paper exec playwright install chromium
       - name: Check a live Paper design
         if: steps.paper.outputs.ready == 'true'
         env:
           STELE_UI_PAPER_LIVE_REQUIRED: "1"
-        run: pnpm --filter @stele/ui-paper test:live
+        run: pnpm --filter @jensvansteen/stele-ui-paper test:live

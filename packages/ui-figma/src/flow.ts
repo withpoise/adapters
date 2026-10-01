@@ -1,8 +1,8 @@
 // A flow's checkpoints as Figma orders them: the visible frames of a section
 // or page in reading order, or the frames a prototype's connections reach
 // from a flow starting point.
-import { readingOrder } from "@stele/adapter-kit";
-import type { DesignFrame } from "@stele/web-capture";
+import { readingOrder } from "@jensvansteen/stele-adapter-kit";
+import type { DesignFrame } from "@jensvansteen/stele-web-capture";
 import { type FigmaLocator, type FigmaNode, normalizeNodeId } from "./figma.ts";
 import type { FigmaFlowSource } from "./mapping.ts";
 

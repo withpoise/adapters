@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:1344dd71a4f203fc0add258915061aa1bf7f175d8a94321ca212a29d7a44d243",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-01",
+      "via": "agent-confirmed",
+      "revision": "3f56f045db95fca9515fe94f3bdba51b05eb4064",
+      "scope": {
+        "kind": "change",
+        "id": "private-distribution"
+      },
+      "reviewDigest": "sha256:7fc5c463f928d6161598ca66df5c1b953d2f0e869bbe4ce2814e9362580627dc",
+      "entries": [
+        {
+          "id": "scn.packagedistribution.3070067b8f45.unit",
+          "outcome": "approved",
+          "digest": "sha256:0a3618d5563c68e1e676822ca405f5a837c9f52943d0f71a06198727abeddb3c",
+          "scenario": "scn.packagedistribution.3070067b8f45",
+          "level": "unit",
+          "rationale": "Names, registry, repository, workspace dependencies, command names, and the absence of @stele/ are facts of the manifests and tracked files, read in process."
+        },
+        {
+          "id": "scn.packagedistribution.5364d10b93e4.integration",
+          "outcome": "approved",
+          "digest": "sha256:7dc51b997b280474deeba241208f65c687ae84e9d1c1f99143eb57f604b77199",
+          "scenario": "scn.packagedistribution.5364d10b93e4",
+          "level": "integration",
+          "rationale": "The risk is in pnpm's rewriting of workspace:*, its publishConfig overrides, and the prepack build, which only a real pnpm pack shows; reading manifests cannot."
+        },
+        {
+          "id": "scn.packagedistribution.701509148cfa.unit",
+          "outcome": "approved",
+          "digest": "sha256:c823eae4fc238a20489c036f6136ed7b8b86922119abc9764ddd729b4e02bfd2",
+          "scenario": "scn.packagedistribution.701509148cfa",
+          "level": "unit",
+          "rationale": "The choice is pure over the tag and temporary manifests."
+        },
+        {
+          "id": "scn.packagedistribution.898b44331206.unit",
+          "outcome": "approved",
+          "digest": "sha256:188eb8b926817f8e5834eb03d717ec0de53c623b2c86903b8c06f9cd08a60ee6",
+          "scenario": "scn.packagedistribution.898b44331206",
+          "level": "unit",
+          "rationale": "Pin parsing and the installed-version message are pure functions already tested there."
+        },
+        {
+          "id": "scn.packagedistribution.ab98daa78f87.unit",
+          "outcome": "approved",
+          "digest": "sha256:06780d61d4b5b92c0fcf14fad55b60e536a877894374570c80436f05afc64b52",
+          "scenario": "scn.packagedistribution.ab98daa78f87",
+          "level": "unit",
+          "rationale": "Publishing for real is excluded; reading the workflow is the lowest level that shows its trigger, guard, order, permissions, token, and registry."
+        },
+        {
+          "id": "scn.packagedistribution.cd6637d813c1.unit",
+          "outcome": "approved",
+          "digest": "sha256:f670802f412496a5dd4477be03397b5965cf538aa02386eda5101065c6cbfa66",
+          "scenario": "scn.packagedistribution.cd6637d813c1",
+          "level": "unit",
+          "rationale": "The same pure check, with a malformed tag and mismatched temporary manifests."
+        },
+        {
+          "id": "scn.packagedistribution.e238eca0ddd2.integration",
+          "outcome": "approved",
+          "digest": "sha256:3e082744b4bffffeb0a0438e57b38a27cae43d069c29bd0bd1b8d5e46855c19b",
+          "scenario": "scn.packagedistribution.e238eca0ddd2",
+          "level": "integration",
+          "rationale": "The risk is a snippet the package manager reads differently than intended; running pnpm config get against the README's snippet shows how it resolves."
+        }
+      ],
+      "scenarios": {
+        "scn.packagedistribution.3070067b8f45": "Every public package is scoped and bound to GitHub Packages - **WHEN** the workspace's package manifests, sources, and tests are read - **THEN** every public package has its scoped name, GitHub Packages as its publish registry, and this repository with its directory; every workspace dependency uses a scoped name; nothing refers to an `@stele/` package; and each command keeps its former name",
+        "scn.packagedistribution.5364d10b93e4": "A packed package is ready to install - **WHEN** each public package is packed - **THEN** the tarball's manifest has the scoped name, the package's version, its workspace dependencies at that version under their scoped names, and its unchanged command names, and the tarball contains every file its exports and commands point to",
+        "scn.packagedistribution.701509148cfa": "Choose the dist-tag from the version tag - **WHEN** the release reads the tag `v0.2.0-rc.1`, and then the tag `v0.2.0`, with every public package at that version - **THEN** it publishes under `next` for the first and `latest` for the second",
+        "scn.packagedistribution.898b44331206": "Pin core's renamed package - **WHEN** the pin names `@jensvansteen/stele-spec`, `stele-spec`, or another package - **THEN** the first two are read with that name, the installed version is looked up and reported under that name, and the third is refused with a message that names both accepted names",
+        "scn.packagedistribution.ab98daa78f87": "Publish only to GitHub Packages with the workflow's token - **WHEN** the release workflow is read - **THEN** it runs only for `v*` tags, refuses a commit not on `main`, runs the full checks before publishing, grants its token `packages: write`, publishes with that token to GitHub Packages, and names no other registry",
+        "scn.packagedistribution.cd6637d813c1": "Refuse a tag the packages do not carry - **WHEN** the release reads a tag that is not `v` and an exact version, or a version tag while a public package carries another version - **THEN** it refuses before publishing and names the tag or each package whose version differs",
+        "scn.packagedistribution.e238eca0ddd2": "The documented `.npmrc` resolves the scope to GitHub Packages - **WHEN** a package manager reads the `.npmrc` the README documents, with `NODE_AUTH_TOKEN` set - **THEN** `@jensvansteen` resolves to `https://npm.pkg.github.com`, the registry's token comes from `NODE_AUTH_TOKEN`, and the README names a classic personal access token with `read:packages` and `GITHUB_TOKEN` with `packages: read`"
+      }
+    }
+  ]
+}

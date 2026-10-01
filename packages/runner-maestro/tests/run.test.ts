@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { reportTests } from "@stele/adapter-kit";
+import { reportTests } from "@jensvansteen/stele-adapter-kit";
 import { grepSubject, journeyScreenshots, junitFailure, parseMaestroConfig, runJourneys } from "../src/index.ts";
 import { app, fakeRunner, journeyModule, project } from "./helpers.ts";
 

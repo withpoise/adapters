@@ -102,7 +102,7 @@ function acquire(pin: SteleArtifactPin, directory: string): { tarball: string; f
 }
 
 function check(pin: SteleArtifactPin): void {
-  const installed = JSON.parse(readFileSync(path.join(installRoot, "node_modules", "stele-spec", "package.json"), "utf8")) as { version: string };
+  const installed = JSON.parse(readFileSync(path.join(installRoot, "node_modules", pin.package, "package.json"), "utf8")) as { version: string };
   const receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as InstallReceipt;
   const problem = installedProblem(pin, installed.version, receipt);
   if (problem !== undefined) {
@@ -114,7 +114,7 @@ const pin = parsePin(JSON.parse(readFileSync(path.join(root, "stele-artifact.jso
 try {
   if (process.argv.includes("--check")) {
     check(pin);
-    console.log(`✓ .stele/ holds stele-spec ${pin.version} from ${pin.sourceCommit.slice(0, 12)}.`);
+    console.log(`✓ .stele/ holds ${pin.package} ${pin.version} from ${pin.sourceCommit.slice(0, 12)}.`);
   } else {
     const temporary = mkdtempSync(path.join(tmpdir(), "stele-adapters-artifact-"));
     try {
@@ -126,7 +126,7 @@ try {
       const receipt: InstallReceipt = { version: pin.version, sourceCommit: pin.sourceCommit, installedFrom: from, packageSha256: sha256(tarball) };
       writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`);
       check(pin);
-      console.log(`✓ installed stele-spec ${pin.version} from ${from} into .stele/.`);
+      console.log(`✓ installed ${pin.package} ${pin.version} from ${from} into .stele/.`);
     } finally {
       rmSync(temporary, { recursive: true, force: true });
     }

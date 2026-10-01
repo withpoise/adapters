@@ -1,9 +1,10 @@
 {
-  "name": "@stele/runner-maestro",
+  "name": "@jensvansteen/stele-runner-maestro",
   "version": "0.1.0",
   "description": "A Stele runner for React Native journeys with Maestro on the iOS simulator",
   "license": "MIT",
   "author": "Jens Van Steen <jensvansteen@icloud.com>",
+  "repository": { "type": "git", "url": "git+https://github.com/jensvansteen/stele-adapters.git", "directory": "packages/runner-maestro" },
   "type": "module",
   "bin": { "stele-runner-maestro": "./src/cli.ts" },
   "exports": {
@@ -11,6 +12,7 @@
     "./journey": "./src/journey.ts"
   },
   "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
     "bin": { "stele-runner-maestro": "./dist/cli.js" },
     "exports": {
       ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
@@ -21,11 +23,12 @@
   "engines": { "node": ">=24.0.0" },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "prepack": "tsc -p tsconfig.build.json",
     "test": "node --test --test-reporter=spec \"tests/*.test.ts\"",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@stele/adapter-kit": "workspace:*"
+    "@jensvansteen/stele-adapter-kit": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "24.13.6",

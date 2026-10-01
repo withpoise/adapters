@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pngSize } from "@stele/adapter-kit";
+import { pngSize } from "@jensvansteen/stele-adapter-kit";
 import { PNG } from "pngjs";
 import { boxDownscale, expectedPng } from "../src/image.ts";
 import { shot } from "./fixtures.ts";

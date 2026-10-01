@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { UNAVAILABLE } from "@stele/adapter-kit";
+import { UNAVAILABLE } from "@jensvansteen/stele-adapter-kit";
 import { discover, runRequest } from "../src/adapter.ts";
 import { designFixture, frameNode, scope, storybookIndex } from "./fixtures.ts";
 

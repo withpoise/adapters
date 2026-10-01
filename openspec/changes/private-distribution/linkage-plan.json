@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "changeId": "private-distribution",
+  "scenarios": {
+    "scn.packagedistribution.3070067b8f45": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.3070067b8f45.unit",
+          "level": "unit",
+          "rationale": "Names, registry, repository, workspace dependencies, command names, and the absence of @stele/ are facts of the manifests and tracked files, read in process.",
+          "placement": "tooling/tests/distribution.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:0a3618d5563c68e1e676822ca405f5a837c9f52943d0f71a06198727abeddb3c",
+            "via": "agent-confirmed",
+            "revision": "3f56f045db95fca9515fe94f3bdba51b05eb4064",
+            "decision": "sha256:1344dd71a4f203fc0add258915061aa1bf7f175d8a94321ca212a29d7a44d243"
+          }
+        }
+      ]
+    },
+    "scn.packagedistribution.5364d10b93e4": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.5364d10b93e4.integration",
+          "level": "integration",
+          "rationale": "The risk is in pnpm's rewriting of workspace:*, its publishConfig overrides, and the prepack build, which only a real pnpm pack shows; reading manifests cannot.",
+          "placement": "tooling/tests/pack.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:7dc51b997b280474deeba241208f65c687ae84e9d1c1f99143eb57f604b77199",
+            "via": "agent-confirmed",
+            "revision": "3f56f045db95fca9515fe94f3bdba51b05eb4064",
+            "decision": "sha256:1344dd71a4f203fc0add258915061aa1bf7f175d8a94321ca212a29d7a44d243"
+          }
+        }
+      ]
+    },
+    "scn.packagedistribution.701509148cfa": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.701509148cfa.unit",
+          "level": "unit",
+          "rationale": "The choice is pure over the tag and temporary manifests.",
+          "placement": "tooling/tests/release.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:c823eae4fc238a20489c036f6136ed7b8b86922119abc9764ddd729b4e02bfd2",
+            "via": "agent-confirmed",
+            "revision": "3f56f045db95fca9515fe94f3bdba51b05eb4064",
+            "decision": "sha256:1344dd71a4f203fc0add258915061aa1bf7f175d8a94321ca212a29d7a44d243"
+          }
+        }
+      ]
+    },
+    "scn.packagedistribution.898b44331206": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.898b44331206.unit",
+          "level": "unit",
+          "rationale": "Pin parsing and the installed-version message are pure functions already tested there.",
+          "placement": "tooling/tests/pin.test.ts, beside the existing pin tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:188eb8b926817f8e5834eb03d717ec0de53c623b2c86903b8c06f9cd08a60ee6",
+            "via": "agent-confirmed",
+            "revision": "3f56f045db95fca9515fe94f3bdba51b05eb4064",
+            "decision": "sha256:1344dd71a4f203fc0add258915061aa1bf7f175d8a94321ca212a29d7a44d243"
+          }
+        }
+      ]
+    },
+    "scn.packagedistribution.ab98daa78f87": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.ab98daa78f87.unit",
+          "level": "unit",
+          "rationale": "Publishing for real is excluded; reading the workflow is the lowest level that shows its trigger, guard, order, permissions, token, and registry.",
+          "placement": "tooling/tests/release-workflow.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:06780d61d4b5b92c0fcf14fad55b60e536a877894374570c80436f05afc64b52",
+            "via": "agent-confirmed",
+            "revision": "3f56f045db95fca9515fe94f3bdba51b05eb4064",
+            "decision": "sha256:1344dd71a4f203fc0add258915061aa1bf7f175d8a94321ca212a29d7a44d243"
+          }
+        }
+      ]
+    },
+    "scn.packagedistribution.cd6637d813c1": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.cd6637d813c1.unit",
+          "level": "unit",
+          "rationale": "The same pure check, with a malformed tag and mismatched temporary manifests.",
+          "placement": "tooling/tests/release.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:f670802f412496a5dd4477be03397b5965cf538aa02386eda5101065c6cbfa66",
+            "via": "agent-confirmed",
+            "revision": "3f56f045db95fca9515fe94f3bdba51b05eb4064",
+            "decision": "sha256:1344dd71a4f203fc0add258915061aa1bf7f175d8a94321ca212a29d7a44d243"
+          }
+        }
+      ]
+    },
+    "scn.packagedistribution.e238eca0ddd2": {
+      "evidence": [
+        {
+          "id": "scn.packagedistribution.e238eca0ddd2.integration",
+          "level": "integration",
+          "rationale": "The risk is a snippet the package manager reads differently than intended; running pnpm config get against the README's snippet shows how it resolves.",
+          "placement": "tooling/tests/distribution.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:3e082744b4bffffeb0a0438e57b38a27cae43d069c29bd0bd1b8d5e46855c19b",
+            "via": "agent-confirmed",
+            "revision": "3f56f045db95fca9515fe94f3bdba51b05eb4064",
+            "decision": "sha256:1344dd71a4f203fc0add258915061aa1bf7f175d8a94321ca212a29d7a44d243"
+          }
+        }
+      ]
+    }
+  }
+}

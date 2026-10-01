@@ -46,7 +46,7 @@ jobs:
       # keeps its browsers in ~/Library/Caches/ms-playwright, so this is a no-op
       # after the first run; GitHub's runner downloads it with its system libraries.
       - name: Install Playwright's Chromium
-        run: pnpm --filter @stele/web-capture exec playwright install ${{ matrix.runner == 'linux' && '--with-deps ' || '' }}chromium
+        run: pnpm --filter @jensvansteen/stele-web-capture exec playwright install ${{ matrix.runner == 'linux' && '--with-deps ' || '' }}chromium
       - run: pnpm typecheck
       - run: pnpm test
 
@@ -85,7 +85,7 @@ jobs:
       # keeps its browsers in ~/Library/Caches/ms-playwright, so this is a no-op
       # after the first run; GitHub's runner downloads it with its system libraries.
       - name: Install Playwright's Chromium
-        run: pnpm --filter @stele/web-capture exec playwright install ${{ matrix.runner == 'linux' && '--with-deps ' || '' }}chromium
+        run: pnpm --filter @jensvansteen/stele-web-capture exec playwright install ${{ matrix.runner == 'linux' && '--with-deps ' || '' }}chromium
       - name: Install the pinned Stele
         env:
           GH_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
@@ -120,7 +120,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # `stele check` runs the tests, and the journey recording test drives real Chromium.
       - name: Install Playwright's Chromium
-        run: pnpm --filter @stele/web-capture exec playwright install chromium
+        run: pnpm --filter @jensvansteen/stele-web-capture exec playwright install chromium
       - name: Install the pinned Stele
         env:
           GH_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}

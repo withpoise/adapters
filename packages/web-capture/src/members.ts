@@ -3,7 +3,7 @@
 // the stories Storybook indexes. A member source resolves a scope's mapping
 // into these; a design-tool's own component-to-code mapping, such as Figma
 // Code Connect, would be one more source of the same shape.
-import { planVariants, type UiDesignCell, type UiInventoryMember, type UiRequestCapture, type UiThumbnail, type VariantDesign } from "@stele/adapter-kit";
+import { planVariants, type UiDesignCell, type UiInventoryMember, type UiRequestCapture, type UiThumbnail, type VariantDesign } from "@jensvansteen/stele-adapter-kit";
 import type { ScreenImplementation, StoryImplementation } from "./capture.ts";
 
 /** How a member's implementation is rendered: its story, or its route in the running app. */

@@ -3,7 +3,7 @@
 // write the expected, actual, and diff images. The design provider supplies
 // the expected image; everything after it is the same for every provider.
 import path from "node:path";
-import { comparePngs, judge, pngSize, sizeMismatch, structureMismatch, type UiEnvironment, type UiResultEntry, writeMedia } from "@stele/adapter-kit";
+import { comparePngs, judge, pngSize, sizeMismatch, structureMismatch, type UiEnvironment, type UiResultEntry, writeMedia } from "@jensvansteen/stele-adapter-kit";
 import type { WebCaptureConfig } from "./config.ts";
 
 /** A component member's implementation: the Storybook story that renders it in the design's state. */

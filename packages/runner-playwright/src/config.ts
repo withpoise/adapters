@@ -11,7 +11,7 @@ import {
   parseBatchConfig,
   readCommand,
   readRelativePath,
-} from "@stele/adapter-kit";
+} from "@jensvansteen/stele-adapter-kit";
 
 export interface PlaywrightSettings {
   /** The Playwright command without arguments. */

@@ -5,7 +5,7 @@
 //   "command": ["npx", "stele-runner-maestro", "--config", "e2e/stele-runner-maestro.json"]
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { runProcess } from "@stele/adapter-kit";
+import { runProcess } from "@jensvansteen/stele-adapter-kit";
 import { nativeBuildVariable, runMaestroBatch } from "./batch.ts";
 import { nativeBuildAt } from "./build.ts";
 import { findMaestroConfig, loadMaestroConfig } from "./config.ts";

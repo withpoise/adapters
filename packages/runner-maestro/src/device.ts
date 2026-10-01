@@ -1,7 +1,7 @@
 // The iOS simulator a Maestro batch runs on: which one, booting it,
 // installing the app afresh, and recording it.
 import { type ChildProcess, spawn } from "node:child_process";
-import { type ProcessRunner, runRequired } from "@stele/adapter-kit";
+import { type ProcessRunner, runRequired } from "@jensvansteen/stele-adapter-kit";
 
 export interface SimulatorDevice {
   udid: string;

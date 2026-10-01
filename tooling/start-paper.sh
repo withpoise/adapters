@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts Paper Desktop if it is not answering and waits until
-# `stele-ui-paper status` does, for @stele/ui-paper's on-demand live check.
+# `stele-ui-paper status` does, for @jensvansteen/stele-ui-paper's on-demand live check.
 # It never signs in, downloads Paper, or handles a credential: Paper must
 # already be installed and signed in on this machine.
 #

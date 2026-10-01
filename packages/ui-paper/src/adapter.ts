@@ -20,7 +20,7 @@ import {
   readingOrder,
   writeJson,
   writeThumbnail,
-} from "@stele/adapter-kit";
+} from "@jensvansteen/stele-adapter-kit";
 import {
   buildFlow,
   type DesignFrame,
@@ -44,7 +44,7 @@ import {
   storyMembers,
   unmappedCheckpointReason,
   unreachableService,
-} from "@stele/web-capture";
+} from "@jensvansteen/stele-web-capture";
 import { decode } from "jpeg-js";
 import { configFileName, loadPaperAdapterConfig, type PaperAdapterConfig } from "./config.ts";
 import { designDigest, memberSourceDigest, nodeDigest } from "./digest.ts";

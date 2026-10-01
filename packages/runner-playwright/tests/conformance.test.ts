@@ -6,8 +6,10 @@ import { test } from "node:test";
 import { project } from "./helpers.ts";
 
 const repository = path.resolve(import.meta.dirname, "..", "..", "..");
+// Core's package under the name stele-artifact.json pins.
+const steleSpec = (JSON.parse(readFileSync(path.join(repository, "stele-artifact.json"), "utf8")) as { package: string }).package;
 const stele = path.join(repository, ".stele", "node_modules", ".bin", "stele");
-const fixtures = path.join(repository, ".stele", "node_modules", "stele-spec", "fixtures", "test-runner", "v1");
+const fixtures = path.join(repository, ".stele", "node_modules", steleSpec, "fixtures", "test-runner", "v1");
 const cli = path.resolve(import.meta.dirname, "..", "src", "cli.ts");
 
 // A stand-in for `playwright test`: it writes the report Playwright 1.63 wrote

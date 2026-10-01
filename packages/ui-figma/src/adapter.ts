@@ -20,7 +20,7 @@ import {
   type UiResultEntry,
   writeJson,
   writeThumbnail,
-} from "@stele/adapter-kit";
+} from "@jensvansteen/stele-adapter-kit";
 import {
   buildFlow,
   type DesignFrame,
@@ -43,7 +43,7 @@ import {
   storyMembers,
   unmappedCheckpointReason,
   unreachableService,
-} from "@stele/web-capture";
+} from "@jensvansteen/stele-web-capture";
 import { configFileName, type FigmaAdapterConfig, loadFigmaAdapterConfig } from "./config.ts";
 import {
   designSourceDigest,
@@ -58,9 +58,9 @@ import {
 import { sourceFrames } from "./flow.ts";
 import { checkMappingFits, type Mapping, memberFigmaNodes, readMapping } from "./mapping.ts";
 
-export type { ImplementationRenderer } from "@stele/web-capture";
-/** Storybook or the app is unavailable; shared with @stele/web-capture. */
-export { ServiceUnavailableError as ProviderUnavailableError } from "@stele/web-capture";
+export type { ImplementationRenderer } from "@jensvansteen/stele-web-capture";
+/** Storybook or the app is unavailable; shared with @jensvansteen/stele-web-capture. */
+export { ServiceUnavailableError as ProviderUnavailableError } from "@jensvansteen/stele-web-capture";
 
 export const PROVIDER = "figma";
 export const PROVIDER_VERSION = "1.1.0";

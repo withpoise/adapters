@@ -1,11 +1,11 @@
 // One Stele batch of Maestro journeys: the shared environment lifecycle of
-// @stele/adapter-kit. Before the environment starts, the batch takes the
+// @jensvansteen/stele-adapter-kit. Before the environment starts, the batch takes the
 // machine's simulator and the cached native build, so a long first build never
 // holds an environment or its timeout. Inside the environment it runs this
 // package's `run` command, which writes the report Stele reads.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { acquireLock, type BatchResult, type ProcessRunner, runEnvironmentBatch, runProcess } from "@stele/adapter-kit";
+import { acquireLock, type BatchResult, type ProcessRunner, runEnvironmentBatch, runProcess } from "@jensvansteen/stele-adapter-kit";
 import { ensureNativeBuild } from "./build.ts";
 import type { MaestroConfig } from "./config.ts";
 

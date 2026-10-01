@@ -19,7 +19,7 @@ import {
   runRequired,
   type ShapedOutcome,
   shapedReport,
-} from "@stele/adapter-kit";
+} from "@jensvansteen/stele-adapter-kit";
 import type { NativeBuild } from "./build.ts";
 import { fillEnvironment, type MaestroConfig, type MaestroGroup } from "./config.ts";
 import type { Device } from "./device.ts";

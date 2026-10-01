@@ -6,7 +6,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { trimUniformBorder } from '@stele/adapter-kit';
+import { trimUniformBorder } from '@jensvansteen/stele-adapter-kit';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { type Journey, JourneyError, type JourneyStep } from './capture.ts';
 import type { SignIn } from './config.ts';

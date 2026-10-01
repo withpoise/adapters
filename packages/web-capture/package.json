@@ -1,23 +1,26 @@
 {
-  "name": "@stele/web-capture",
+  "name": "@jensvansteen/stele-web-capture",
   "version": "0.1.0",
   "description": "The implementation side of Stele's web UI adapters: Storybook stories and running-app screens rendered with Playwright, their configuration, and the judgement against a design image",
   "license": "MIT",
   "author": "Jens Van Steen <jensvansteen@icloud.com>",
+  "repository": { "type": "git", "url": "git+https://github.com/jensvansteen/stele-adapters.git", "directory": "packages/web-capture" },
   "type": "module",
   "exports": { ".": "./src/index.ts" },
   "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
     "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } }
   },
   "files": ["dist/"],
   "engines": { "node": ">=24.0.0" },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "prepack": "tsc -p tsconfig.build.json",
     "test": "node --test --test-reporter=spec \"tests/*.test.ts\"",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@stele/adapter-kit": "workspace:*"
+    "@jensvansteen/stele-adapter-kit": "workspace:*"
   },
   "peerDependencies": {
     "playwright": ">=1.40"

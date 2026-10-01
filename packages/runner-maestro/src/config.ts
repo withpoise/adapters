@@ -14,7 +14,7 @@ import {
   readCommand,
   readRelativePath,
   readVariables,
-} from "@stele/adapter-kit";
+} from "@jensvansteen/stele-adapter-kit";
 
 export interface BundleSettings {
   /** Exports the JavaScript bundle into `{app}`, from the app's folder. */

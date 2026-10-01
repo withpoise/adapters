@@ -14,14 +14,14 @@
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { UiRequestScope } from '@stele/adapter-kit';
+import type { UiRequestScope } from '@jensvansteen/stele-adapter-kit';
 import {
   type FlowMapping,
   flowMappingProblems,
   type StorybookMapping,
   type StoryOverride,
   storybookMappingProblems,
-} from '@stele/web-capture';
+} from '@jensvansteen/stele-web-capture';
 
 export interface ComponentMember {
   /** The Stele member key: lowercase letters, digits and hyphens. */

@@ -1,6 +1,6 @@
 // The project-owned mapping between Paper and the web code. A UI scope's
 // entrypoint ref names one mapping file; its members become the scope's
-// inventory. The shape is @stele/ui-figma's, with `paper` naming Paper nodes.
+// inventory. The shape is @jensvansteen/stele-ui-figma's, with `paper` naming Paper nodes.
 //
 // - A component mapping pairs one Paper node with the Storybook story that
 //   renders the code component in the same state.
@@ -12,7 +12,7 @@
 //   index and their designs from each story's `parameters.design`.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { UiRequestScope } from "@stele/adapter-kit";
+import type { UiRequestScope } from "@jensvansteen/stele-adapter-kit";
 import {
   type FlowMapping,
   flowMappingProblems,
@@ -21,7 +21,7 @@ import {
   type StoryImplementation,
   type StoryOverride,
   storybookMappingProblems,
-} from "@stele/web-capture";
+} from "@jensvansteen/stele-web-capture";
 
 export interface ComponentMember extends StoryImplementation {
   /** The Stele member key: lowercase letters, digits and hyphens. */

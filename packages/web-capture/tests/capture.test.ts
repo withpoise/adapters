@@ -35,7 +35,7 @@ test("renders a story at the design's width and a screen at the variant's viewpo
   const story = await renderImplementation({ kind: "component", implementation: { story: { id: "a--b" } } }, solid(100, 10, [0, 0, 0]), {}, "storybook", fakeRenderer(calls), config);
   assert.equal(story.tolerance, 0.04);
   const screen = await renderImplementation(
-    { kind: "screen", implementation: { route: "/rents", user: "resident@example.com", tolerance: 0.2 } },
+    { kind: "screen", implementation: { route: "/orders", user: "shopper@example.com", tolerance: 0.2 } },
     solid(40, 30, [0, 0, 0]),
     { viewport: { width: 1440, height: 1000 } },
     "desktop",
@@ -45,7 +45,7 @@ test("renders a story at the design's width and a screen at the variant's viewpo
   assert.equal(screen.tolerance, 0.2);
   assert.deepEqual(calls, [
     { story: ["http://sb", "a--b", undefined, 160] },
-    { screen: { appUrl: "http://app", route: "/rents", viewport: { width: 1440, height: 1000 }, user: "resident@example.com" } },
+    { screen: { appUrl: "http://app", route: "/orders", viewport: { width: 1440, height: 1000 }, user: "shopper@example.com" } },
   ]);
   const bare = parseWebCaptureConfig({}, {}, "adapter.json");
   await assert.rejects(renderImplementation({ kind: "component", implementation: { story: { id: "a--b" } } }, solid(1, 1, [0, 0, 0]), {}, "s", fakeRenderer([]), bare), ServiceUnavailableError);

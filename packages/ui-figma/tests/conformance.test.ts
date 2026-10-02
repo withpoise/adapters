@@ -41,7 +41,7 @@ function validator(name: string): (value: unknown) => string[] {
 
 // @verifies scn.uifigma.5ab72291ea73.unit
 test("writes inventories and results that match Stele's schemas", { skip }, async () => {
-  const { root, options } = fixture(componentMapping, { "1:1": solid(20, 10, [254, 206, 31]), "1:2": solid(46, 36, [27, 153, 139]) });
+  const { root, options } = fixture(componentMapping, { "1:1": solid(20, 10, [250, 196, 46]), "1:2": solid(46, 36, [32, 140, 160]) });
   await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("component-set", [{ key: "storybook", environment: {} }])] }, options);
   const inventory = JSON.parse(readFileSync(path.join(root, "artifacts/ui/inventories/scope.json"), "utf8"));
   assert.deepEqual(validator("inventory.schema.json")(inventory), []);
@@ -96,7 +96,7 @@ test("discovers a Figma scope through Stele's own ui discover", { skip }, async 
         schemaVersion: 1,
         adapter: "openspec",
         change: "design",
-        ui: { providers: { figma: { allowedPrefixes: ["https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/"] } }, adapter: { command: ["node", cli] } },
+        ui: { providers: { figma: { allowedPrefixes: ["https://www.figma.com/design/SteleExampleDesignKey1/"] } }, adapter: { command: ["node", cli] } },
       }),
       "openspec/changes/design/specs/design/spec.md":
         "## ADDED Requirements\n\n### Requirement: Show the design system\nVerification-ID: req.design.000000000000\n\nThe app SHALL show its components as designed.\n\n" +
@@ -136,7 +136,7 @@ test("discovers a Figma scope through Stele's own ui discover", { skip }, async 
 
 const flowMapping = {
   kind: "flow",
-  user: "resident@example.com",
+  user: "shopper@example.com",
   sources: { desktop: { section: "10:0" }, mobile: { section: "20:0" } },
   record: ["desktop"],
   checkpoints: [
@@ -151,7 +151,7 @@ const flowBoards = () => [
 
 // @verifies scn.designflows.5d2598192344.unit
 test("writes flow inventories and results, recordings included, that match Stele's schemas", { skip }, async () => {
-  const { root, options } = designFixture(flowMapping, flowBoards(), { "10:1": solid(40, 30, [245, 246, 247]), "10:2": solid(40, 30, [0, 0, 0]) });
+  const { root, options } = designFixture(flowMapping, flowBoards(), { "10:1": solid(40, 30, [242, 244, 246]), "10:2": solid(40, 30, [0, 0, 0]) });
   const planned = flowScope([desktop, mobile]);
   await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [planned] }, options);
   const inventory = JSON.parse(readFileSync(path.join(root, "artifacts/ui/inventories/scope.json"), "utf8"));
@@ -248,7 +248,7 @@ test("discovers a Storybook component set through Stele from a served index and 
   });
   await new Promise<void>((resolve) => storybook.listen(0, "127.0.0.1", resolve));
   try {
-    const parameters = { v: 3, stories: { "atoms-badge--default": { parameters: { design: { type: "figma", url: "https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/Design-system?node-id=10-1" } } } } };
+    const parameters = { v: 3, stories: { "atoms-badge--default": { parameters: { design: { type: "figma", url: "https://www.figma.com/design/SteleExampleDesignKey1/Example-kit?node-id=10-1" } } } } };
     const shown = await discoverAndShow(
       "component-set",
       { kind: "storybook", index: { url: true }, parameters: { file: "stories.json" } },

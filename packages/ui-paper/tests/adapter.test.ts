@@ -40,7 +40,7 @@ test("writes one member per mapping entry, listing every planned variant with a 
   assert.deepEqual(
     inventory.members.map((member: { key: string; kind: string; variants: object }) => [member.key, member.kind, member.variants]),
     [
-      ["rents", "screen", { desktop: ["render"], mobile: ["render"] }],
+      ["orders", "screen", { desktop: ["render"], mobile: ["render"] }],
       ["login", "screen", { desktop: ["render"], mobile: ["render"] }],
     ],
   );
@@ -57,7 +57,7 @@ test("refuses a scope of another provider or with a locator that is not a Paper 
   const digest = paper.digest(["1-0", "2-0"]);
   const figma = { ...scope("component-set", [], digest), design: { provider: "figma", locator: LOCATOR, digest } };
   await assert.rejects(discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [figma] }, options), /uses provider figma, not paper/);
-  const elsewhere = { ...scope("component-set", [], digest), design: { provider: "paper", locator: "https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/X", digest } };
+  const elsewhere = { ...scope("component-set", [], digest), design: { provider: "paper", locator: "https://www.figma.com/design/SteleExampleDesignKey1/X", digest } };
   await assert.rejects(discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [elsewhere] }, options), /not a Paper file URL/);
   const [entry] = await capture(
     { schemaVersion: 1, operation: "capture", revision: "r", outputDir: "out", scopes: [elsewhere], captures: [captureOf("switch-on", "storybook", digest)] },
@@ -73,7 +73,7 @@ test("reports a design edited after the plan recorded its digest, with the new d
   const planned = paper.digest(["1-0", "2-0"]);
   const edited = paper.nodesById["2-0"];
   assert.ok(edited !== undefined);
-  paper.nodesById["2-0"] = artboard(46, 36, "#1b998b", edited.image, "Renamed");
+  paper.nodesById["2-0"] = artboard(46, 36, "#208ca0", edited.image, "Renamed");
   const current = paper.digest(["1-0", "2-0"]);
   assert.notEqual(current, planned);
   const entries = await capture(
@@ -146,14 +146,14 @@ test("opens each mapped screen as its user at the variant viewport and judges it
       revision: "r",
       outputDir: "artifacts/ui/captures/run",
       scopes: [scope("surface-set", [desktop, mobile], digest)],
-      captures: [captureOf("rents", "desktop", digest, desktop.environment), captureOf("login", "mobile", digest, mobile.environment)],
+      captures: [captureOf("orders", "desktop", digest, desktop.environment), captureOf("login", "mobile", digest, mobile.environment)],
     },
     options,
   );
   assert.deepEqual(
     entries.map((entry) => [entry.member, entry.status, entry.environment.platform]),
     [
-      ["rents", "matched", "chromium"],
+      ["orders", "matched", "chromium"],
       ["login", "mismatched", "chromium"],
     ],
   );
@@ -161,7 +161,7 @@ test("opens each mapped screen as its user at the variant viewport and judges it
   assert.deepEqual(
     screens.map(({ route, viewport, user }) => ({ route, viewport, user })),
     [
-      { route: "/rents", viewport: { width: 1440, height: 1000 }, user: "resident@example.com" },
+      { route: "/orders", viewport: { width: 1440, height: 1000 }, user: "shopper@example.com" },
       { route: "/login", viewport: { width: 375, height: 812 }, user: undefined },
     ],
   );
@@ -170,8 +170,8 @@ test("opens each mapped screen as its user at the variant viewport and judges it
 // @verifies scn.uipaper.7f79a718537b.unit
 test("refuses to judge a screenshot Paper answered in another format than JPEG or capped below twice the node's size", async () => {
   const nodes = componentNodes();
-  nodes["1-0"] = artboard(20, 10, "#fece1f", png(solid(40, 20, [254, 206, 31])));
-  nodes["2-0"] = artboard(460, 360, "#1b998b", shot(460, 360, [27, 153, 139], 1));
+  nodes["1-0"] = artboard(20, 10, "#fac42e", png(solid(40, 20, [250, 196, 46])));
+  nodes["2-0"] = artboard(460, 360, "#208ca0", shot(460, 360, [32, 140, 160], 1));
   const { options, calls, paper } = fixture(componentMapping, nodes);
   const digest = paper.digest(["1-0", "2-0"]);
   const entries = await capture(
@@ -246,7 +246,7 @@ test("exits with 3 when Storybook is not reachable for a capture", async () => {
 // @verifies scn.designcoveragedata.c836dd37079b.unit.2
 test("declares a present, a not-applicable, and a missing Paper design, and judges each variant accordingly", async () => {
   const mapping = { kind: "screens", members: [{ key: "login", title: "Login", route: "/login", paper: { desktop: "4-0" }, notApplicable: { mobile: "The login is the same card on every width." } }] };
-  const nodes = { "4-0": artboard(40, 30, "#f5f6f7", shot(40, 30, [245, 246, 247])) };
+  const nodes = { "4-0": artboard(40, 30, "#f2f4f6", shot(40, 30, [242, 244, 246])) };
   const { root, options, paper } = fixture(mapping, nodes);
   const digest = paper.digest(["4-0"]);
   const tablet = { key: "tablet", environment: { viewport: { width: 800, height: 1000 } } };

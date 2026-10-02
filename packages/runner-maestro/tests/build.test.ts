@@ -22,7 +22,7 @@ test("reads the app's block of the lockfile, not the rest of the monorepo's", ()
 // @verifies scn.runnermaestro.b73e1f38c10c.unit
 test("builds once per native key, reuses the cached build, and removes older ones", async () => {
   const root = project({ "app/app.config.ts": "export default {};\n" });
-  const config = parseMaestroConfig({ app, groups: [{ id: "door", files: ["**/*.spec.ts"], flows: "flows" }] }, root);
+  const config = parseMaestroConfig({ app, groups: [{ id: "cart", files: ["**/*.spec.ts"], flows: "flows" }] }, root);
   const { runner, calls } = fakeRunner((invocation) => {
     if (invocation.command === "build-app") {
       mkdirSync(path.join(root, "app", "build", "Example.app"), { recursive: true });

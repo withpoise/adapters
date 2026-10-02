@@ -1,7 +1,7 @@
 // The adapter's side of Stele's UI contract, with Figma and the browser
 // replaced by fakes: what a discovery writes, what a capture renders and
 // reports, and when the adapter refuses or reports the provider unavailable.
-// Ported from the Coloc pilot's adapter tests.
+// Ported from a pilot project's adapter tests.
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -25,7 +25,7 @@ test("writes one member per mapping entry, listing every planned variant with a 
   assert.deepEqual(
     inventory.members.map((member: { key: string; kind: string; variants: object }) => [member.key, member.kind, member.variants]),
     [
-      ["rents", "screen", { desktop: ["render"], mobile: ["render"] }],
+      ["orders", "screen", { desktop: ["render"], mobile: ["render"] }],
       ["login", "screen", { desktop: ["render"], mobile: ["render"] }],
     ],
   );
@@ -39,8 +39,8 @@ test("writes one member per mapping entry, listing every planned variant with a 
 // @verifies scn.uifigma.1747d794a359.unit
 test("renders each mapped story, judges it against its Figma variant, and writes the three images", async () => {
   const { root, options, calls } = fixture(componentMapping, {
-    "1:1": solid(20, 10, [254, 206, 31]),
-    "1:2": solid(46, 36, [27, 153, 139]),
+    "1:1": solid(20, 10, [250, 196, 46]),
+    "1:2": solid(46, 36, [32, 140, 160]),
   });
   const entries = await capture(
     {
@@ -73,7 +73,7 @@ test("renders each mapped story, judges it against its Figma variant, and writes
 // @verifies scn.uifigma.1747d794a359.unit
 test("opens each mapped screen as its user at the variant viewport and judges it against its frame", async () => {
   const { options, calls } = fixture(screenMapping, {
-    "2:1": solid(40, 30, [245, 246, 247]),
+    "2:1": solid(40, 30, [242, 244, 246]),
     "2:3": solid(40, 30, [0, 0, 0]),
   });
   const entries = await capture(
@@ -89,7 +89,7 @@ test("opens each mapped screen as its user at the variant viewport and judges it
         ]),
       ],
       captures: [
-        captureOf("rents", "desktop", { viewport: { width: 1440, height: 1000 } }),
+        captureOf("orders", "desktop", { viewport: { width: 1440, height: 1000 } }),
         captureOf("login", "mobile", { viewport: { width: 375, height: 812 } }),
       ],
     },
@@ -98,7 +98,7 @@ test("opens each mapped screen as its user at the variant viewport and judges it
   assert.deepEqual(
     entries.map((entry) => [entry.member, entry.status, entry.environment.platform]),
     [
-      ["rents", "matched", "chromium"],
+      ["orders", "matched", "chromium"],
       ["login", "mismatched", "chromium"],
     ],
   );
@@ -106,7 +106,7 @@ test("opens each mapped screen as its user at the variant viewport and judges it
   assert.deepEqual(
     screens.map(({ route, viewport, user }) => ({ route, viewport, user })),
     [
-      { route: "/rents", viewport: { width: 1440, height: 1000 }, user: "resident@example.com" },
+      { route: "/orders", viewport: { width: 1440, height: 1000 }, user: "shopper@example.com" },
       { route: "/login", viewport: { width: 375, height: 812 }, user: undefined },
     ],
   );
@@ -141,7 +141,7 @@ test("exits with code 3 when Storybook is not reachable for a capture", async ()
 // @verifies scn.uifigma.02a717ad530f.unit
 test("refuses a design locator without a pinned version, or with a digest that is not its own", async () => {
   const { options } = fixture(componentMapping, {});
-  const unpinned = "https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/Design-system";
+  const unpinned = "https://www.figma.com/design/SteleExampleDesignKey1/Example-kit";
   const moving = { ...scope("component-set", []), design: { provider: "figma", locator: unpinned, digest: figmaDesignDigest(unpinned) } };
   await assert.rejects(discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [moving] }, options), /must pin a version-id/);
   const forged = { ...scope("component-set", []), design: { provider: "figma", locator: LOCATOR, digest: `sha256:${"0".repeat(64)}` } };
@@ -159,7 +159,7 @@ test("declares a present, a not-applicable, and a missing design, and judges eac
     kind: "screens",
     members: [{ key: "login", title: "Login", route: "/login", figma: { desktop: "2-2" }, notApplicable: { mobile: "The login is the same card on every width." } }],
   };
-  const { root, options, calls } = fixture(mapping, { "2:2": solid(40, 30, [245, 246, 247]) });
+  const { root, options, calls } = fixture(mapping, { "2:2": solid(40, 30, [242, 244, 246]) });
   const tablet = { key: "tablet", environment: { viewport: { width: 800, height: 1000 } } };
   const planned = [
     { key: "desktop", environment: { viewport: { width: 1440, height: 1000 } } },

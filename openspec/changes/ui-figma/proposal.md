@@ -1,6 +1,6 @@
 ## Why
 
-The Coloc pilot verified its web design system and screens against Figma with a project-owned UI adapter: a Figma REST provider, Storybook and running-app capture, and a pixel and edge judgement (jensvansteen/stele#60, #46). Every project with Figma designs would rebuild it; its project-specific parts, the mappings, the service addresses, and the sign-in, are configuration.
+A pilot project verified its web design system and screens against Figma with a project-owned UI adapter: a Figma REST provider, Storybook and running-app capture, and a pixel and edge judgement (jensvansteen/stele#60, #46). Every project with Figma designs would rebuild it; its project-specific parts, the mappings, the service addresses, and the sign-in, are configuration.
 
 ## What Changes
 

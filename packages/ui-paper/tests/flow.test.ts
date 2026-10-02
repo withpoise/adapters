@@ -122,9 +122,9 @@ test("judges each Paper checkpoint against its artboard, as the flow's user at i
   assert.deepEqual(
     screens.map(({ route, viewport, user }) => ({ route, viewport, user })),
     [
-      { route: "/cart", viewport: desktop.environment.viewport, user: "resident@example.com" },
-      { route: "/cart", viewport: mobile.environment.viewport, user: "resident@example.com" },
-      { route: "/pay", viewport: desktop.environment.viewport, user: "resident@example.com" },
+      { route: "/cart", viewport: desktop.environment.viewport, user: "shopper@example.com" },
+      { route: "/cart", viewport: mobile.environment.viewport, user: "shopper@example.com" },
+      { route: "/pay", viewport: desktop.environment.viewport, user: "shopper@example.com" },
     ],
   );
 });

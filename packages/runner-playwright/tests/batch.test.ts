@@ -68,7 +68,7 @@ test("runs a group inside its wrapping environment and hands Stele the report", 
   });
   const result = await runBatch({
     argv: stele(root, "apps/admin/journeys/sign-in.spec.ts"),
-    config: config(root, { wrap: ["pnpm", "bootstrap:test", "--run-id", "{runId}", "--retention", "{retention}", "--"] }),
+    config: config(root, { wrap: ["pnpm", "stack:test", "--run-id", "{runId}", "--retention", "{retention}", "--"] }),
     environment: { PLAYWRIGHT_JSON_OUTPUT_FILE: steleReport },
     processRunner: runner,
     now: new Date("2026-09-29T12:00:00Z"),
@@ -78,7 +78,7 @@ test("runs a group inside its wrapping environment and hands Stele the report", 
   const runId = "stele-admin-20260929t120000-abc";
   assert.equal(result.exitCode, 1);
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls[0]?.args.slice(0, 6), ["bootstrap:test", "--run-id", runId, "--retention", "cleanup", "--"]);
+  assert.deepEqual(calls[0]?.args.slice(0, 6), ["stack:test", "--run-id", runId, "--retention", "cleanup", "--"]);
   assert.equal(calls[0]?.env?.["E2E_GROUP"], "admin");
   assert.equal(calls[0]?.env?.["PLAYWRIGHT_JSON_OUTPUT_FILE"], path.join(result.runDir, "report.json"));
   assert.equal(result.runDir, path.join(root, "artifacts/e2e", runId, "admin"));

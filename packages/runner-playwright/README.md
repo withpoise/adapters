@@ -21,13 +21,13 @@ Without `--config`, the runner looks for `stele-runner-playwright.json` from the
   "retainVariable": "STELE_E2E_RETAIN",
   "groups": [
     {
-      "id": "admin-authentication",
-      "files": ["apps/admin/features/authentication/**/journeys/**/*.spec.ts"],
-      "playwrightConfig": "apps/admin/playwright.config.ts",
+      "id": "shop-checkout",
+      "files": ["apps/shop/features/checkout/**/journeys/**/*.spec.ts"],
+      "playwrightConfig": "apps/shop/playwright.config.ts",
       "env": { "E2E_GROUP_ID": "{group}", "E2E_ARTIFACT_DIR": "{runDir}" },
       "environment": {
-        "wrap": ["pnpm", "--dir", "..", "bootstrap:test", "--run-id", "{runId}", "--profile", "base",
-                 "--scenario", "seeds/admin", "--retention", "{retention}", "--caller-timeout", "1800", "--"]
+        "wrap": ["pnpm", "--dir", "..", "stack:test", "--run-id", "{runId}", "--seed", "seeds/shop",
+                 "--retention", "{retention}", "--"]
       },
       "timeoutSeconds": 1800
     }
@@ -36,8 +36,8 @@ Without `--config`, the runner looks for `stele-runner-playwright.json` from the
 ```
 
 - `groups[].files` are globs relative to the configuration's folder. A file pattern that matches no group's file, or files of several groups, is refused: each batch runs in exactly one environment.
-- `environment.wrap` is a command the Playwright command is appended to: it starts the environment, runs its caller, and removes the environment, like the Coloc platform's `bootstrap:test … --`. Or give `setup` and `teardown` commands instead: `setup` may write `{runDir}/environment.json`, a JSON object of variables such as discovered URLs, which Playwright receives.
-- Placeholders in commands and `env`: `{runId}` (such as `stele-admin-authentication-20260929t120000-ab12cd34`), `{group}`, `{retention}` (`cleanup` or `retain-on-failure`), `{runDir}` (the run's evidence folder), `{configDir}`.
+- `environment.wrap` is a command the Playwright command is appended to: it starts the environment, runs its caller, and removes the environment, like a project's `stack:test … --`. Or give `setup` and `teardown` commands instead: `setup` may write `{runDir}/environment.json`, a JSON object of variables such as discovered URLs, which Playwright receives.
+- Placeholders in commands and `env`: `{runId}` (such as `stele-shop-checkout-20260929t120000-ab12cd34`), `{group}`, `{retention}` (`cleanup` or `retain-on-failure`), `{runDir}` (the run's evidence folder), `{configDir}`.
 - The evidence of a run is `<artifacts>/<run id>/<group>/`: Playwright's `report.json`, its `test-results/` with videos, traces, and screenshots as Playwright's configuration records them, `environment.json` when setup wrote one, and `run.json` with the steps and exit codes.
 
 ## Retention
@@ -48,4 +48,4 @@ Stele runs one batch after another, and a kept environment would hold ports the 
 
 The runner implements Stele's test runner contract (`fixtures/test-runner/v1` in the Stele package): it accepts exactly the arguments Stele appends, refuses any other, writes Playwright's report to `PLAYWRIGHT_JSON_OUTPUT_FILE`, and exits with Playwright's exit code, the environment's when it failed to start, or `130` when interrupted. Its conformance test runs Stele's own `stele test` on the contract's fixture project.
 
-Seeded from the Coloc Housing platform's `e2e/tooling/stele-playwright.mts`, `stele-selection.ts`, `stele-run.ts`, and `run-group.ts`; the platform keeps only its configuration.
+Seeded from a pilot project's own Playwright wrapper scripts; the project keeps only its configuration.

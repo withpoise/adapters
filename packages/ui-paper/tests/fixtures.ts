@@ -123,11 +123,11 @@ export function fakeRenderer(calls: unknown[]): ImplementationRenderer {
   return {
     story: (...args: unknown[]) => {
       calls.push({ story: args });
-      return Promise.resolve(solid(20, 10, [254, 206, 31]));
+      return Promise.resolve(solid(20, 10, [250, 196, 46]));
     },
     screen: (options: unknown) => {
       calls.push({ screen: options });
-      return Promise.resolve(solid(40, 30, [245, 246, 247]));
+      return Promise.resolve(solid(40, 30, [242, 244, 246]));
     },
     journey: (walk: unknown) => {
       calls.push({ journey: walk });
@@ -212,21 +212,21 @@ export const componentMapping = {
 };
 
 export const componentNodes = (): Record<string, FakeNode> => ({
-  "1-0": artboard(20, 10, "#fece1f", shot(20, 10, [254, 206, 31])),
-  "2-0": artboard(46, 36, "#1b998b", shot(46, 36, [27, 153, 139])),
+  "1-0": artboard(20, 10, "#fac42e", shot(20, 10, [250, 196, 46])),
+  "2-0": artboard(46, 36, "#208ca0", shot(46, 36, [32, 140, 160])),
 });
 
 export const screenMapping = {
   kind: "screens",
   members: [
-    { key: "rents", title: "Rents", route: "/rents", user: "resident@example.com", paper: { desktop: "3-0" } },
+    { key: "orders", title: "Orders", route: "/orders", user: "shopper@example.com", paper: { desktop: "3-0" } },
     { key: "login", title: "Login", route: "/login", paper: { desktop: "4-0", mobile: "5-0" } },
   ],
 };
 
 export const screenNodes = (): Record<string, FakeNode> => ({
-  "3-0": artboard(40, 30, "#f5f6f7", shot(40, 30, [245, 246, 247])),
-  "4-0": artboard(40, 30, "#f5f6f7", shot(40, 30, [245, 246, 247])),
+  "3-0": artboard(40, 30, "#f2f4f6", shot(40, 30, [242, 244, 246])),
+  "4-0": artboard(40, 30, "#f2f4f6", shot(40, 30, [242, 244, 246])),
   "5-0": artboard(40, 30, "#000000", shot(40, 30, [0, 0, 0])),
 });
 
@@ -235,12 +235,12 @@ export const mobile = { key: "mobile", environment: { viewport: { width: 375, he
 
 /** An artboard placed on a page. */
 export function placed(name: string, page: string, worldX: number, worldY: number, extra: Partial<FakeNode> = {}): FakeNode {
-  return { ...artboard(40, 30, "#f5f6f7", shot(40, 30, [245, 246, 247]), name), name, page, worldX, worldY, ...extra };
+  return { ...artboard(40, 30, "#f2f4f6", shot(40, 30, [242, 244, 246]), name), name, page, worldX, worldY, ...extra };
 }
 
 export const flowMapping = {
   kind: "flow",
-  user: "resident@example.com",
+  user: "shopper@example.com",
   sources: { desktop: { page: "p-1" }, mobile: { page: "p-2" } },
   record: ["desktop"],
   checkpoints: [

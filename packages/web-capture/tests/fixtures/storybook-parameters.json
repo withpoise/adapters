@@ -1,10 +1,10 @@
 {
   "v": 3,
   "stories": {
-    "atoms-badge--default": { "id": "atoms-badge--default", "title": "Atoms/Badge", "name": "Default", "parameters": { "design": { "type": "figma", "url": "https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/Design-system?node-id=10-1" } } },
+    "atoms-badge--default": { "id": "atoms-badge--default", "title": "Atoms/Badge", "name": "Default", "parameters": { "design": { "type": "figma", "url": "https://www.figma.com/design/SteleExampleDesignKey1/Example-kit?node-id=10-1" } } },
     "atoms-button--primary": { "id": "atoms-button--primary", "title": "Atoms/Button", "name": "Primary", "parameters": { "design": [
-      { "name": "light", "type": "figma", "url": "https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/Design-system?node-id=10-2" },
-      { "name": "dark", "type": "figma", "url": "https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/Design-system?node-id=10-3" }
+      { "name": "light", "type": "figma", "url": "https://www.figma.com/design/SteleExampleDesignKey1/Example-kit?node-id=10-2" },
+      { "name": "dark", "type": "figma", "url": "https://www.figma.com/design/SteleExampleDesignKey1/Example-kit?node-id=10-3" }
     ] } },
     "molecules-card--default": { "id": "molecules-card--default", "title": "Molecules/Card", "name": "Default", "parameters": { "layout": "centered" } }
   }

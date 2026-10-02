@@ -66,7 +66,7 @@ test("records a journey through a served app as a WebM video with its duration, 
   const server = createServer((request, response) => {
     visited.push(request.url ?? "");
     const ready = request.url === "/pay" ? '<p id="paid">Paid</p>' : "";
-    response.writeHead(200, { "content-type": "text/html" }).end(`<!doctype html><title>${request.url ?? ""}</title><main style="background:#1b998b;height:200px">${request.url ?? ""}${ready}</main>`);
+    response.writeHead(200, { "content-type": "text/html" }).end(`<!doctype html><title>${request.url ?? ""}</title><main style="background:#208ca0;height:200px">${request.url ?? ""}${ready}</main>`);
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const renderer = new Renderer({ hide: [], busy: "[aria-busy=true]" });

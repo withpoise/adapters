@@ -7,7 +7,7 @@ Install it from GitHub Packages with the `.npmrc` that the [repository README](.
 ```json
 // stele.config.json
 { "ui": {
-    "providers": { "paper": { "allowedPrefixes": ["https://app.paper.design/file/01M2YXNPRQAJ12W3J9GBFSCJSQ"] } },
+    "providers": { "paper": { "allowedPrefixes": ["https://app.paper.design/file/01EXAMPLEPAPERFILE00000000"] } },
     "adapter": { "command": ["npx", "stele-ui-paper"] } } }
 ```
 
@@ -42,7 +42,7 @@ The shape is `@jensvansteen/stele-ui-figma`'s, with `paper` naming Paper node ID
 
 ```json
 { "kind": "screens", "members": [
-  { "key": "rents", "title": "Rents", "route": "/rents", "user": "resident@example.com",
+  { "key": "orders", "title": "Orders", "route": "/orders", "user": "shopper@example.com",
     "paper": { "desktop": "2-0", "mobile": "3-0" }, "ready": "main" } ] }
 ```
 
@@ -54,7 +54,7 @@ Flows, storybook mappings, per-variant designs, and thumbnails work as in [`@jen
 - **Flows**: a source is a page, `{ "page": "<page id>" }`. Its checkpoints are the page's visible artboards (the children of `root_node_<page id>`, read with `get_node_info`) in reading order. Paper has no prototype links, so a `prototype` source is refused.
 
   ```json
-  { "kind": "flow", "user": "resident@example.com",
+  { "kind": "flow", "user": "shopper@example.com",
     "sources": { "desktop": { "page": "p-1-0" }, "mobile": { "page": "p-2-0" } }, "record": ["desktop"],
     "checkpoints": [ { "key": "cart", "frame": "Cart", "route": "/cart" } ] }
   ```

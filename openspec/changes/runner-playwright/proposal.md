@@ -1,6 +1,6 @@
 ## Why
 
-The Coloc pilot's browser journeys only mean something inside a disposable stack with seeded data, so the project wrapped Stele's `playwright` runner in a script that mapped the selected file to a journey group, ran it inside `bootstrap:test`, kept the evidence, and handed Stele Playwright's report (jensvansteen/stele#60). Every such project would write the same wrapper; the Coloc-specific parts are configuration.
+A pilot project's browser journeys only mean something inside a disposable stack with seeded data, so the project wrapped Stele's `playwright` runner in a script that mapped the selected file to a journey group, ran it inside the project's stack command, kept the evidence, and handed Stele Playwright's report (jensvansteen/stele#60). Every such project would write the same wrapper; the project-specific parts are configuration.
 
 ## What Changes
 

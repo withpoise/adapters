@@ -1,5 +1,5 @@
 /**
- * The judgement of a capture, ported from the Coloc pilot, on synthetic images: what matches, what is mismatched and
+ * The judgement of a capture, ported from a pilot project, on synthetic images: what matches, what is mismatched and
  * why, and the helpers that crop and measure renders.
  */
 
@@ -38,10 +38,10 @@ for (const box of boxes) {
 return PNG.sync.write(png);
 }
 
-const yellow: Rgb = [254, 206, 31];
+const yellow: Rgb = [250, 196, 46];
 const button = image(129, 48, [
 { x: 0, y: 0, w: 129, h: 48, rgb: yellow },
-{ x: 40, y: 18, w: 49, h: 12, rgb: [18, 18, 18] },
+{ x: 40, y: 18, w: 49, h: 12, rgb: [20, 20, 24] },
 ]);
 
 // @verifies scn.adapterkit.4b462baa61cc.unit
@@ -55,8 +55,8 @@ test('matches an identical render with no differing pixels', () => {
 // @verifies scn.adapterkit.4b462baa61cc.unit
 test('reports a render in other colours as mismatched and marks the pixels in the diff', () => {
   const grey = image(129, 48, [
-    { x: 0, y: 0, w: 129, h: 48, rgb: [237, 239, 242] },
-    { x: 40, y: 18, w: 49, h: 12, rgb: [18, 18, 18] },
+    { x: 0, y: 0, w: 129, h: 48, rgb: [236, 238, 240] },
+    { x: 40, y: 18, w: 49, h: 12, rgb: [20, 20, 24] },
   ]);
   const comparison = comparePngs(button, grey);
   assert.ok(comparison.ratio > COMPONENT_TOLERANCE, `ratio ${comparison.ratio}`);
@@ -83,7 +83,7 @@ test('reports a component off in size as mismatched even when its pixels mostly 
 });
 // @verifies scn.adapterkit.4b462baa61cc.unit
 test('reports a screen whose layout moved as mismatched although its colours are the page colour', () => {
-  const page: Rgb = [245, 246, 247];
+  const page: Rgb = [242, 244, 246];
   const design = image(400, 300, [
     { x: 0, y: 0, w: 400, h: 300, rgb: page },
     { x: 20, y: 20, w: 360, h: 40, rgb: [255, 255, 255] },

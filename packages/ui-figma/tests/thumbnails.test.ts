@@ -13,7 +13,7 @@ const documents = [
   { ...frameNode("2:2", "Login desktop", 0, 0), absoluteBoundingBox: { x: 0, y: 0, width: 1440, height: 1000 } },
   { ...frameNode("2:3", "Login mobile", 0, 0), absoluteBoundingBox: { x: 0, y: 0, width: 375, height: 812 } },
 ];
-const renders = { "2:2": solid(130, 90, [245, 246, 247]), "2:3": solid(34, 70, [0, 0, 0]) };
+const renders = { "2:2": solid(130, 90, [242, 244, 246]), "2:3": solid(34, 70, [0, 0, 0]) };
 
 function withoutThumbnails(inventory: { members: { designs?: Record<string, { thumbnail?: unknown }> }[] }) {
   return {

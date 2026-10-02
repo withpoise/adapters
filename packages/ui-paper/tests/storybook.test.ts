@@ -9,7 +9,7 @@ import { artboard, FILE_ID, fixture, scope, shot } from "./fixtures.ts";
 
 // @verifies scn.storybookinventory.bad67674fd97.unit
 test("links a story to the Paper artboard its parameters name, digested from Paper's read tools", async () => {
-  const nodes = { "7-0": artboard(20, 10, "#fece1f", shot(20, 10, [254, 206, 31])) };
+  const nodes = { "7-0": artboard(20, 10, "#fac42e", shot(20, 10, [250, 196, 46])) };
   const { root, options, paper } = fixture({ kind: "storybook", index: { dir: "storybook-static" }, parameters: { file: "stories.json" } }, nodes);
   mkdirSync(path.join(root, "storybook-static"));
   writeFileSync(

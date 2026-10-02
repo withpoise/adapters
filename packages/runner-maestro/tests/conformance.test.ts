@@ -11,7 +11,7 @@ const cli = path.resolve(import.meta.dirname, "..", "src", "cli.ts");
 
 // Stand-ins for the tools a Mac provides, so the whole runner runs anywhere.
 const tools: Record<string, string> = {
-  "tools/build.mjs": `import { mkdirSync } from "node:fs"; mkdirSync("build/Door.app", { recursive: true });`,
+  "tools/build.mjs": `import { mkdirSync } from "node:fs"; mkdirSync("build/Cart.app", { recursive: true });`,
   "tools/codesign.mjs": `import { writeFileSync } from "node:fs";
 const args = process.argv.slice(2);
 if (args[0] === "-d") writeFileSync(args[2], "<plist/>");`,
@@ -35,29 +35,29 @@ test(
     root = project({
       ...tools,
       "app/app.config.ts": "export default {};\n",
-      "e2e/journeys/door.spec.ts": `import { test } from ${JSON.stringify(journeyModule)};
-// @verifies scn.door.000000000001.e2e
-test("opens the door", { flow: "door" });
-// @verifies scn.door.000000000002.e2e
+      "e2e/journeys/cart.spec.ts": `import { test } from ${JSON.stringify(journeyModule)};
+// @verifies scn.cart.000000000001.e2e
+test("opens the cart", { flow: "cart" });
+// @verifies scn.cart.000000000002.e2e
 test("fails on purpose", { flow: "broken" });
 `,
-      "e2e/flows/door.yaml": "appId: com.example.door\n",
-      "e2e/flows/broken.yaml": "appId: com.example.door\n",
-      "openspec/changes/door/specs/door/spec.md": `## ADDED Requirements
+      "e2e/flows/cart.yaml": "appId: com.example.cart\n",
+      "e2e/flows/broken.yaml": "appId: com.example.cart\n",
+      "openspec/changes/cart/specs/cart/spec.md": `## ADDED Requirements
 
-### Requirement: Open the door
-Verification-ID: req.door.000000000000
+### Requirement: Open the cart
+Verification-ID: req.cart.000000000000
 
-The app SHALL open the door.
+The app SHALL open the cart.
 
-#### Scenario: Open the door
-Verification-ID: scn.door.000000000001
+#### Scenario: Open the cart
+Verification-ID: scn.cart.000000000001
 
-- **WHEN** a resident opens the door
+- **WHEN** a shopper opens the cart
 - **THEN** it opens
 
 #### Scenario: Fail on purpose
-Verification-ID: scn.door.000000000002
+Verification-ID: scn.cart.000000000002
 
 - **WHEN** a flow is broken
 - **THEN** it fails
@@ -70,15 +70,15 @@ Verification-ID: scn.door.000000000002
         simctl: node("simctl"),
         codesign: node("codesign"),
         app: {
-          id: "com.example.door",
+          id: "com.example.cart",
           root: "app",
           build: [["node", "../tools/build.mjs"]],
-          product: "build/Door.app",
+          product: "build/Cart.app",
           nativeInputs: ["app.config.ts"],
           versionCommands: [["node", "-e", "console.log('Xcode 26')"]],
           bundle: { command: ["node", "../tools/bundle.mjs", "{app}"], values: { EXPO_PUBLIC_API_URL: "{env:APP_API_URL}" } },
         },
-        groups: [{ id: "door", files: ["e2e/journeys/*.spec.ts"], flows: "e2e/flows", env: { APP_API_URL: "http://api.test" } }],
+        groups: [{ id: "cart", files: ["e2e/journeys/*.spec.ts"], flows: "e2e/flows", env: { APP_API_URL: "http://api.test" } }],
       }),
     );
     writeFileSync(
@@ -86,7 +86,7 @@ Verification-ID: scn.door.000000000002
       JSON.stringify({
         schemaVersion: 1,
         adapter: "openspec",
-        change: "door",
+        change: "cart",
         runners: [{ runner: "playwright", match: ["e2e/journeys/**/*.spec.ts"], cwd: "root", command: ["node", cli, "--config", path.join(root, "stele-runner-maestro.json")] }],
       }),
     );
@@ -96,9 +96,9 @@ Verification-ID: scn.door.000000000002
       executions: { selector: string; outcome: string; reason: string | null; attachments?: { name: string; path: string }[] }[];
     };
     const stored = Object.fromEntries(evidence.executions.map((execution) => [execution.selector, execution]));
-    assert.equal(stored["opens the door"]?.outcome, "passed");
+    assert.equal(stored["opens the cart"]?.outcome, "passed");
     assert.equal(stored["fails on purpose"]?.outcome, "failed");
-    const video = stored["opens the door"]?.attachments?.find((attachment) => attachment.name === "video");
-    assert.match(video?.path ?? "", /^artifacts\/e2e\/stele-door-.*\/door\/maestro\/door\/recording\.mp4$/);
+    const video = stored["opens the cart"]?.attachments?.find((attachment) => attachment.name === "video");
+    assert.match(video?.path ?? "", /^artifacts\/e2e\/stele-cart-.*\/cart\/maestro\/cart\/recording\.mp4$/);
   },
 );

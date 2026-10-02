@@ -11,8 +11,8 @@ function node(left: number, top: number, label: string, width = 100): NodeConten
     id: "1-0",
     width,
     height: 50,
-    styles: { position: "absolute", left: `${String(left)}px`, top: `${String(top)}px`, width: `${String(width)}px`, backgroundColor: "rgb(27, 153, 139)" },
-    jsx: `<div style={{ position: "absolute", left: ${String(left)}, top: ${String(top)}, width: ${String(width)}, backgroundColor: "rgb(27, 153, 139)" }}>\r\n  <span style={{ position: "absolute", left: 8, fontFamily: "Inter, sans-serif" }}>${label}</span>\r\n</div>\n`,
+    styles: { position: "absolute", left: `${String(left)}px`, top: `${String(top)}px`, width: `${String(width)}px`, backgroundColor: "rgb(32, 140, 160)" },
+    jsx: `<div style={{ position: "absolute", left: ${String(left)}, top: ${String(top)}, width: ${String(width)}, backgroundColor: "rgb(32, 140, 160)" }}>\r\n  <span style={{ position: "absolute", left: 8, fontFamily: "Inter, sans-serif" }}>${label}</span>\r\n</div>\n`,
   };
 }
 
@@ -31,7 +31,7 @@ test("removes placement from the root element only and normalizes line endings",
   assert.doesNotMatch(jsx, /left: 12|top: 34/);
   assert.equal((jsx.match(/position/g) ?? []).length, 1);
   assert.match(jsx, /left: 8/);
-  assert.match(jsx, /backgroundColor: "rgb\(27, 153, 139\)"/);
+  assert.match(jsx, /backgroundColor: "rgb\(32, 140, 160\)"/);
   assert.doesNotMatch(jsx, /\r/);
   assert.equal(normalizeJsx("<svg/>"), "<svg/>");
 });

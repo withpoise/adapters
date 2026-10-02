@@ -1,6 +1,6 @@
 ## Context
 
-The Coloc pilot's three wrappers share one skeleton: read what Stele passes, run something in a disposable environment, and hand back a Playwright-shaped report or a UI result. This change lays the workspace and extracts that skeleton into `@stele/adapter-kit`; the runners and the Figma adapter are their own changes. Stele core publishes the contracts as fixtures (jensvansteen/stele#70); this repository pins that Stele and never imports core.
+A pilot project's three wrappers share one skeleton: read what Stele passes, run something in a disposable environment, and hand back a Playwright-shaped report or a UI result. This change lays the workspace and extracts that skeleton into `@stele/adapter-kit`; the runners and the Figma adapter are their own changes. Stele core publishes the contracts as fixtures (jensvansteen/stele#70); this repository pins that Stele and never imports core.
 
 ## Goals / Non-Goals
 
@@ -24,7 +24,7 @@ The kit's conformance tests read `fixtures/test-runner/v1` and `fixtures/ui-adap
 
 ### 4. What moved from the pilot, and what did not
 
-Taken nearly verbatim: the process runner, argument parsing, run IDs and retention (the variable is now a parameter), the Playwright report reading, the simulator lock (now any resource), and the image judgement with its thresholds and tests. Written new: the Playwright-shaped report writer (generalized from the pilot's Maestro report), the UI contract types and media references. Nothing Coloc-specific (journey groups, bootstrap profiles, demo residents) is in the kit.
+Taken nearly verbatim: the process runner, argument parsing, run IDs and retention (the variable is now a parameter), the Playwright report reading, the simulator lock (now any resource), and the image judgement with its thresholds and tests. Written new: the Playwright-shaped report writer (generalized from the pilot's Maestro report), the UI contract types and media references. Nothing project-specific (journey groups, stack profiles, demo users) is in the kit.
 
 ## Risks / Trade-offs
 

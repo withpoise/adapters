@@ -8,7 +8,7 @@ import { UNAVAILABLE } from "@jensvansteen/stele-adapter-kit";
 import { discover, runRequest } from "../src/adapter.ts";
 import { designFixture, frameNode, scope, storybookIndex } from "./fixtures.ts";
 
-const FILE = "https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/Design-system";
+const FILE = "https://www.figma.com/design/SteleExampleDesignKey1/Example-kit";
 
 function project(designs: Record<string, unknown>) {
   const mapping = { kind: "storybook", index: { dir: "storybook-static" }, parameters: { file: "stories.json" } };
@@ -29,7 +29,7 @@ test("links stories to the Figma nodes their parameters name, per variant", asyn
     "atoms-badge--default": { type: "figma", url: `${FILE}?node-id=10-1` },
     "atoms-button--default": [
       { name: "light", type: "figma", url: `${FILE}?node-id=10-2` },
-      { name: "dark", type: "figspec", url: `https://www.figma.com/file/k5vPlsiL0SB46JiL4mNBPz/Old-name?node-id=10:3` },
+      { name: "dark", type: "figspec", url: `https://www.figma.com/file/SteleExampleDesignKey1/Old-name?node-id=10:3` },
     ],
   });
   await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("component-set", [light, dark])] }, options);
@@ -54,7 +54,7 @@ test("refuses a story linking another Figma file", async () => {
   const { options } = project({ "atoms-badge--default": { type: "figma", url: "https://www.figma.com/design/OtherFileKey0000000000000/Other?node-id=1-1" } });
   await assert.rejects(
     discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("component-set", [light])] }, options),
-    /story atoms-badge--default links Figma file OtherFileKey0000000000000, not the scope's file k5vPlsiL0SB46JiL4mNBPz/,
+    /story atoms-badge--default links Figma file OtherFileKey0000000000000, not the scope's file SteleExampleDesignKey1/,
   );
 });
 

@@ -11,7 +11,7 @@ import { artboard, desktop, fixture, mobile, scope, shot } from "./fixtures.ts";
 
 const mapping = { kind: "screens", members: [{ key: "login", title: "Login", route: "/login", paper: { desktop: "4-0", mobile: "5-0" } }] };
 const nodes = () => ({
-  "4-0": artboard(130, 90, "#f5f6f7", shot(130, 90, [245, 246, 247], 1)),
+  "4-0": artboard(130, 90, "#f2f4f6", shot(130, 90, [242, 244, 246], 1)),
   "5-0": artboard(34, 70, "#000000", shot(34, 70, [0, 0, 0], 1)),
 });
 

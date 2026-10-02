@@ -1,7 +1,7 @@
 ## 1. Adapter
 
 - [x] 1.1 Port the Figma client with a replaceable API address and the Stele token file.
-- [x] 1.2 Port mappings with an optional user instead of a demo resident.
+- [x] 1.2 Port mappings with an optional user instead of a demo user.
 - [x] 1.3 Port the renderer with configurable sign-in, hidden overlays, and loading placeholders, loading Playwright on the first capture.
 - [x] 1.4 Port discovery, capture, exit codes, and the audit onto the kit's contract and judgement.
 

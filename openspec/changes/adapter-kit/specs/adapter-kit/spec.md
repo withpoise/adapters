@@ -66,7 +66,7 @@ Verification-ID: scn.adapterkit.1b93617ca5ae
 ### Requirement: Judge a capture
 Verification-ID: req.adapterkit.2f9ae6994c24
 
-The kit SHALL compare two PNG images flattened on white and laid top-left on a common canvas with a per-pixel threshold of 0.05, measure the mismatch over the content area, report a size off by more than 10 % and 4 px, and measure unmatched edges with a slack of 3 px, and SHALL judge a capture matched only within the given tolerances, as the Coloc pilot settled.
+The kit SHALL compare two PNG images flattened on white and laid top-left on a common canvas with a per-pixel threshold of 0.05, measure the mismatch over the content area, report a size off by more than 10 % and 4 px, and measure unmatched edges with a slack of 3 px, and SHALL judge a capture matched only within the given tolerances, as the pilot project settled.
 
 #### Scenario: Judge identical, recoloured, resized, and moved renders
 Verification-ID: scn.adapterkit.4b462baa61cc

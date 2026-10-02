@@ -66,7 +66,7 @@ Figma:
 
 ```json
 { "kind": "flow",
-  "user": "resident@example.com",
+  "user": "shopper@example.com",
   "sources": {
     "desktop": { "section": "12:34" },
     "mobile":  { "prototype": { "page": "0:1", "start": "Checkout (mobile)", "via": { "40:2": "40:9" } } } },
@@ -175,7 +175,7 @@ Mapping:
   "index": { "url": true },
   "include": ["Atoms/**"], "exclude": ["**/Playground"],
   "parameters": "preview",
-  "members": { "atoms-button--primary": { "figma": { "node": "5337:1506" }, "tolerance": 0.06 },
+  "members": { "atoms-button--primary": { "figma": { "node": "12:4" }, "tolerance": 0.06 },
                "atoms-button--legacy": { "skip": true } } }
 ```
 

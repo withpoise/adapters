@@ -20,7 +20,7 @@ export function solid(width: number, height: number, rgb: [number, number, numbe
   return PNG.sync.write(png);
 }
 
-export const LOCATOR = "https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/Design-system?version-id=42";
+export const LOCATOR = "https://www.figma.com/design/SteleExampleDesignKey1/Example-kit?version-id=42";
 
 /** A project with one mapping, and fakes that render fixed images and record their calls. */
 export function fixture(mapping: object, designs: Record<string, Buffer>) {
@@ -47,11 +47,11 @@ export function fixture(mapping: object, designs: Record<string, Buffer>) {
     renderer: {
       story: (...args: unknown[]) => {
         calls.push({ story: args });
-        return Promise.resolve(solid(20, 10, [254, 206, 31]));
+        return Promise.resolve(solid(20, 10, [250, 196, 46]));
       },
       screen: (options: unknown) => {
         calls.push({ screen: options });
-        return Promise.resolve(solid(40, 30, [245, 246, 247]));
+        return Promise.resolve(solid(40, 30, [242, 244, 246]));
       },
       close: () => Promise.resolve(),
     },
@@ -94,7 +94,7 @@ export const componentMapping = {
     {
       key: "button-primary-md",
       title: "Button — primary, md",
-      figma: { node: "1:1", set: "1:0", setName: "Button (Main)", variant: "Type=Primary" },
+      figma: { node: "1:1", set: "1:0", setName: "Buttons", variant: "Type=Primary" },
       story: { id: "atoms-button--playground", args: { variant: "primary" } },
     },
     {
@@ -109,7 +109,7 @@ export const componentMapping = {
 export const screenMapping = {
   kind: "screens",
   members: [
-    { key: "rents", title: "Rents", route: "/rents", user: "resident@example.com", figma: { desktop: "2:1" } },
+    { key: "orders", title: "Orders", route: "/orders", user: "shopper@example.com", figma: { desktop: "2:1" } },
     { key: "login", title: "Login", route: "/login", figma: { desktop: "2:2", mobile: "2:3" } },
   ],
 };
@@ -235,7 +235,7 @@ export function steleProject(root: string, cli: string, options: { kind: "flow" 
       schemaVersion: 1,
       adapter: "openspec",
       change: "design",
-      ui: { providers: { figma: { allowedPrefixes: ["https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/"] } }, adapter: { command: ["node", cli] } },
+      ui: { providers: { figma: { allowedPrefixes: ["https://www.figma.com/design/SteleExampleDesignKey1/"] } }, adapter: { command: ["node", cli] } },
     }),
     "openspec/changes/design/specs/design/spec.md":
       "## ADDED Requirements\n\n### Requirement: Show the design\nVerification-ID: req.design.000000000000\n\nThe app SHALL look as designed.\n\n" +

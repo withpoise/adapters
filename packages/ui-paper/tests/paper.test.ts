@@ -28,8 +28,8 @@ test("starts the configured relay with mcp, initializes the session, and reads t
     const nodes = await client.nodes(FILE_ID, ["1-0", "2-0"]);
     assert.deepEqual([...nodes.keys()], ["1-0", "2-0"]);
     assert.equal(nodes.get("2-0")?.width, 46);
-    assert.match(nodes.get("1-0")?.jsx ?? "", /backgroundColor: "#fece1f"/);
-    assert.equal(nodes.get("1-0")?.styles["backgroundColor"], "#fece1f");
+    assert.match(nodes.get("1-0")?.jsx ?? "", /backgroundColor: "#fac42e"/);
+    assert.equal(nodes.get("1-0")?.styles["backgroundColor"], "#fac42e");
     const shot = await client.screenshot(FILE_ID, "1-0");
     assert.equal(shot.mimeType, "image/jpeg");
     await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("component-set", [], fake.digest(["1-0", "2-0"]))] }, { ...options, paper: client });
@@ -125,13 +125,13 @@ test("reports mapping problems Stele or Paper would refuse", () => {
   const screens: Mapping = {
     kind: "screens",
     members: [
-      { key: "Rents", title: "Rents", route: "/rents", paper: { desktop: "1-0" } },
+      { key: "Orders", title: "Orders", route: "/orders", paper: { desktop: "1-0" } },
       { key: "login", title: "Login", route: "login", paper: {} },
       { key: "login", title: " ", route: "/login", paper: { mobile: "bad id" } },
     ],
   };
   assert.deepEqual(mappingProblems(screens), [
-    "Rents: key must be lowercase letters, digits and hyphens",
+    "Orders: key must be lowercase letters, digits and hyphens",
     "login: route must start with /",
     "login: no Paper artboard",
     "login: duplicate key",

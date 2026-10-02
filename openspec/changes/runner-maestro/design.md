@@ -1,6 +1,6 @@
 ## Context
 
-The Coloc pilot's Maestro path is the same Stele batch as its Playwright path (`stele-run.ts` with runner `maestro`), with a preparation outside the stack (`prepareMaestro`: the simulator lock and `ensureNativeBuild`) and a caller inside it (`run-maestro.mts` → `executeMaestro`). Its Coloc-specific parts are the app's identity and build, the `EXPO_PUBLIC_*` values, the API readiness probe, and the flow values.
+A pilot project's Maestro path is the same Stele batch as its Playwright path, with a preparation outside the stack (the simulator lock and the native build) and a caller inside it that runs Maestro. Its project-specific parts are the app's identity and build, the `EXPO_PUBLIC_*` values, the API readiness probe, and the flow values.
 
 ## Goals / Non-Goals
 
@@ -16,7 +16,7 @@ The environment lifecycle moves from `@stele/runner-playwright` into `@stele/ada
 
 ### 2. The package is also its own caller
 
-Inside the environment the batch runs `stele-runner-maestro run …` with the selected file, titles, run folder, and report path; the native build reaches it as `STELE_MAESTRO_NATIVE_BUILD`. That keeps the wrapping command generic, as the pilot's `bootstrap:test … -- run-maestro.mts` did.
+Inside the environment the batch runs `stele-runner-maestro run …` with the selected file, titles, run folder, and report path; the native build reaches it as `STELE_MAESTRO_NATIVE_BUILD`. That keeps the wrapping command generic, as the pilot's own stack command did when it wrapped its Maestro caller.
 
 ### 3. The build key is what a build depends on
 

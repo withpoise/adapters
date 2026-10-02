@@ -1,6 +1,6 @@
 /**
  * Image comparison for UI adapters. Stele never compares pixels; an adapter decides `matched` or
- * `mismatched` for one capture, here by the judgement the Coloc pilot settled on.
+ * `mismatched` for one capture, here by the judgement a pilot project settled on.
  *
  * Both images are flattened onto white and placed top-left on a canvas as large as the larger of
  * the two, so a size difference counts as mismatched pixels rather than stretching either image.
@@ -190,7 +190,7 @@ export function trimUniformBorder(png: Buffer, tolerance = 2): Buffer {
   return PNG.sync.write(cropped);
 }
 
-/** Edge map of a flattened image: luminance gradient (Sobel) above `strength`, low enough that a white card on the #f5f6f7 page is an edge. */
+/** Edge map of a flattened image: luminance gradient (Sobel) above `strength`, low enough that a white card on the #f2f4f6 page is an edge. */
 function edges(image: PNG, strength = 24): Uint8Array {
   const { width, height, data } = image;
   const luminance = new Float32Array(width * height);

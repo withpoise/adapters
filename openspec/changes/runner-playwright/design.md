@@ -1,22 +1,22 @@
 ## Context
 
-The Coloc pilot's `stele-playwright.mts` → `stele-run.ts` → `run-group.ts` chain maps Stele's selection to a journey group, runs the group through `bootstrap:test` with its seeds, and copies the group's native Playwright report to the file Stele reads. Everything Coloc-specific in it (journey-group discovery, seed roots, bootstrap profiles, legacy checkouts, the evidence manifest) is either configuration or out of scope for a generic runner.
+A pilot project's chain of wrapper scripts maps Stele's selection to a journey group, runs the group through the project's stack command with its seeds, and copies the group's native Playwright report to the file Stele reads. Everything project-specific in it (journey-group discovery, seed roots, stack profiles, legacy checkouts, the evidence manifest) is either configuration or out of scope for a generic runner.
 
 ## Goals / Non-Goals
 
 **Goals:** the pilot's lifecycle as a package: exact selection, one group per batch, a disposable environment, retention on failure, evidence per run, and Stele's report.
 
-**Non-Goals:** journey catalogs and group discovery from TypeScript files (the configuration names the groups); running several groups in parallel (Stele runs one batch at a time); a Coloc-specific evidence manifest (`run.json` records what the runner knows).
+**Non-Goals:** journey catalogs and group discovery from TypeScript files (the configuration names the groups); running several groups in parallel (Stele runs one batch at a time); a project-specific evidence manifest (`run.json` records what the runner knows).
 
 ## Decisions
 
 ### 1. Groups by globs in a JSON configuration
 
-The pilot discovered groups from `journey-group.ts` modules; a generic runner cannot know a project's module layout, so groups are globs in `stele-runner-playwright.json`. The file is JSON so every project, TypeScript or not, can write it, and it is read strictly like Stele's own configuration.
+The pilot discovered groups from TypeScript modules; a generic runner cannot know a project's module layout, so groups are globs in `stele-runner-playwright.json`. The file is JSON so every project, TypeScript or not, can write it, and it is read strictly like Stele's own configuration.
 
 ### 2. Two environment shapes
 
-`wrap` keeps the pilot's model, where one command owns the environment's whole lifetime and runs the caller (`bootstrap:test … -- <playwright command>`); retention is passed to it as `{retention}`. `setup` and `teardown` fit a plain `docker compose up`/`down`, and `setup` can hand discovered values (URLs, ports) to Playwright through `environment.json`, which the pilot did through its bootstrap state file.
+`wrap` keeps the pilot's model, where one command owns the environment's whole lifetime and runs the caller (`<stack command> … -- <playwright command>`); retention is passed to it as `{retention}`. `setup` and `teardown` fit a plain `docker compose up`/`down`, and `setup` can hand discovered values (URLs, ports) to Playwright through `environment.json`, which the pilot did through its stack's state file.
 
 ### 3. Evidence in the run folder, report handed to Stele
 

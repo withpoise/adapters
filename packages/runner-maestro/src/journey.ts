@@ -4,7 +4,7 @@
 //
 //   import { test } from "@jensvansteen/stele-runner-maestro/journey";
 //
-//   test("Door key — the locks, the access code and its reset", { flow: "12-door-lock" });
+//   test("Favorites — save a product, see it listed, and remove it", { flow: "04-favorites" });
 //
 // with the scenario's verifies anchor in the comment directly above the call.
 // `test` only declares: importing the file runs nothing. The runner imports it

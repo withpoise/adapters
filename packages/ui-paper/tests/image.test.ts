@@ -11,11 +11,11 @@ test("averages each block into one pixel, rounding half up, and drops a partial 
 });
 
 test("turns Paper's JPEG at scale 2 into a PNG of the node's size and colour", () => {
-  const png = expectedPng(shot(31, 17, [27, 153, 139]), { id: "1-0", width: 31, height: 17 });
+  const png = expectedPng(shot(31, 17, [32, 140, 160]), { id: "1-0", width: 31, height: 17 });
   assert.deepEqual(pngSize(png), { width: 31, height: 17 });
   const decoded = PNG.sync.read(png);
-  for (const [channel, value] of [27, 153, 139].entries()) {
+  for (const [channel, value] of [32, 140, 160].entries()) {
     assert.ok(Math.abs((decoded.data[channel] ?? 0) - value) <= 2, `channel ${String(channel)}`);
   }
-  assert.deepEqual(expectedPng(shot(31, 17, [27, 153, 139]), { id: "1-0", width: 31, height: 17 }), png, "deterministic");
+  assert.deepEqual(expectedPng(shot(31, 17, [32, 140, 160]), { id: "1-0", width: 31, height: 17 }), png, "deterministic");
 });

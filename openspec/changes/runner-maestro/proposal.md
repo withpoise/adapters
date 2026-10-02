@@ -1,6 +1,6 @@
 ## Why
 
-The Coloc pilot runs React Native journeys with Maestro on the iOS simulator and reports them to Stele as Playwright batches: a simulator lock, a native build cached on its inputs, a bundle exported per stack, a fresh install, a recording per flow, and a Playwright-shaped report (jensvansteen/stele#60). Every React Native project using Stele would rebuild this; the app-specific parts are configuration.
+A pilot project runs React Native journeys with Maestro on the iOS simulator and reports them to Stele as Playwright batches: a simulator lock, a native build cached on its inputs, a bundle exported per stack, a fresh install, a recording per flow, and a Playwright-shaped report (jensvansteen/stele#60). Every React Native project using Stele would rebuild this; the app-specific parts are configuration.
 
 ## What Changes
 

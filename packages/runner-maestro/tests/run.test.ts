@@ -7,18 +7,18 @@ import { grepSubject, journeyScreenshots, junitFailure, parseMaestroConfig, runJ
 import { app, fakeRunner, journeyModule, project } from "./helpers.ts";
 
 const spec = `import { test } from ${JSON.stringify(journeyModule)};
-test("opens the door", { flow: "door" });
+test("opens the cart", { flow: "cart" });
 test("fails on purpose", { flow: "broken" });
 `;
 
 function setup(bundle?: object) {
   const root = project({
-    "e2e/door.spec.ts": spec,
-    "e2e/flows/door.yaml": "appId: x\n",
+    "e2e/cart.spec.ts": spec,
+    "e2e/flows/cart.yaml": "appId: x\n",
     "e2e/flows/broken.yaml": "appId: x\n",
   });
   const config = parseMaestroConfig(
-    { app: { ...app, ...(bundle === undefined ? {} : { bundle }) }, flowEnv: { APP_ID: "{appId}", API: "{env:API_URL}" }, groups: [{ id: "door", files: ["e2e/*.spec.ts"], flows: "e2e/flows" }] },
+    { app: { ...app, ...(bundle === undefined ? {} : { bundle }) }, flowEnv: { APP_ID: "{appId}", API: "{env:API_URL}" }, groups: [{ id: "cart", files: ["e2e/*.spec.ts"], flows: "e2e/flows" }] },
     root,
   );
   const build = { key: "k", directory: path.join(root, "build"), app: path.join(root, "build", "Example.app"), entitlements: path.join(root, "build", "e.plist") };
@@ -39,12 +39,12 @@ function setup(bundle?: object) {
 }
 
 test("selects journeys with Stele's title pattern as Playwright's grep does", () => {
-  assert.equal(grepSubject("e2e/door.spec.ts", "opens the door"), " ios-simulator e2e/door.spec.ts opens the door");
-  assert.match(grepSubject("e2e/door.spec.ts", "opens the door"), /(?:^| )(?:opens the door)(?: |$)/);
+  assert.equal(grepSubject("e2e/cart.spec.ts", "opens the cart"), " ios-simulator e2e/cart.spec.ts opens the cart");
+  assert.match(grepSubject("e2e/cart.spec.ts", "opens the cart"), /(?:^| )(?:opens the cart)(?: |$)/);
 });
 
 test("attaches the flow's own screenshots, and the debug steps only of a failure", () => {
-  const files = ["/r/maestro/door/takeScreenshot/home.png", "/r/maestro/door/debug/screenshots/step-1.png"].map((file) => file.split("/").join(path.sep));
+  const files = ["/r/maestro/cart/takeScreenshot/home.png", "/r/maestro/cart/debug/screenshots/step-1.png"].map((file) => file.split("/").join(path.sep));
   assert.equal(journeyScreenshots(files, true).length, 1);
   assert.equal(journeyScreenshots(files, false).length, 2);
 });
@@ -69,7 +69,7 @@ test("runs each selected journey recorded, installs afresh, and writes a Playwri
   const exitCode = await runJourneys({
     config,
     group: config.groups[0] ?? assert.fail(),
-    file: path.join(root, "e2e", "door.spec.ts"),
+    file: path.join(root, "e2e", "cart.spec.ts"),
     runDir: path.join(root, "runs"),
     report,
     build,
@@ -87,8 +87,8 @@ test("runs each selected journey recorded, installs afresh, and writes a Playwri
   const written = JSON.parse(readFileSync(report, "utf8"));
   const tests = reportTests(written);
   assert.deepEqual(tests.map((entry) => [entry.titlePath.join(" › "), entry.status, entry.attachments[0]?.name]), [
-    ["e2e/door.spec.ts › opens the door", "passed", "video"],
-    ["e2e/door.spec.ts › fails on purpose", "failed", "video"],
+    ["e2e/cart.spec.ts › opens the cart", "passed", "video"],
+    ["e2e/cart.spec.ts › fails on purpose", "failed", "video"],
   ]);
   assert.match(written.suites[0].specs[1].tests[0].results[0].errors[0].message, /Element not found/);
   assert.equal(written.suites[0].specs[0].line, 2);
@@ -101,8 +101,8 @@ test("runs only the journeys Stele selected", async () => {
   const exitCode = await runJourneys({
     config,
     group: config.groups[0] ?? assert.fail(),
-    file: path.join(root, "e2e", "door.spec.ts"),
-    grep: "(?:^| )(?:opens the door)(?: |$)",
+    file: path.join(root, "e2e", "cart.spec.ts"),
+    grep: "(?:^| )(?:opens the cart)(?: |$)",
     runDir: path.join(root, "runs"),
     report: path.join(root, "runs", "report.json"),
     build,
@@ -131,8 +131,8 @@ test("exports the bundle for the environment into a copy, signs it again, and ch
     const exitCode = await runJourneys({
       config,
       group: config.groups[0] ?? assert.fail(),
-      file: path.join(root, "e2e", "door.spec.ts"),
-      grep: "opens the door",
+      file: path.join(root, "e2e", "cart.spec.ts"),
+      grep: "opens the cart",
       runDir: path.join(root, "runs"),
       report: path.join(root, "runs", "report.json"),
       build,

@@ -33,8 +33,8 @@ test("reads the selectors Stele sends", () => {
 
 test("makes run IDs that name the tool and the group within the limit", () => {
   assert.equal(
-    steleRunId("community-watchlist", new Date("2026-09-27T18:05:09.123Z"), "AB12cd34", 80),
-    "stele-community-watchlist-20260927t180509-ab12cd34",
+    steleRunId("shop-wishlist", new Date("2026-09-27T18:05:09.123Z"), "AB12cd34", 80),
+    "stele-shop-wishlist-20260927t180509-ab12cd34",
   );
   const long = steleRunId("x".repeat(90), new Date(0), "abcdef12");
   assert.ok(long.length <= 63);

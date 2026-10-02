@@ -9,13 +9,13 @@ test("reports keys Stele would refuse, duplicates, and screens without a frame",
   const mapping: Mapping = {
     kind: "screens",
     members: [
-      { key: "Rents", title: "Rents", route: "/rents", figma: { desktop: "1:2" } },
+      { key: "Orders", title: "Orders", route: "/orders", figma: { desktop: "1:2" } },
       { key: "login", title: "Login", route: "login", figma: {} },
       { key: "login", title: " ", route: "/login", figma: { mobile: "x" } },
     ],
   };
   assert.deepEqual(mappingProblems(mapping), [
-    "Rents: key must be lowercase letters, digits and hyphens",
+    "Orders: key must be lowercase letters, digits and hyphens",
     "login: route must start with /",
     "login: no Figma frame",
     "login: duplicate key",

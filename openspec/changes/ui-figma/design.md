@@ -1,6 +1,6 @@
 ## Context
 
-The Coloc pilot's `e2e/tooling/stele-ui/` is a complete Stele UI adapter: `figma.ts` (a cached REST client), `mapping.ts` (component and screen mappings), `render.ts` (Storybook and running-app capture with Playwright), `compare.ts` (the judgement), `adapter.ts` (discover, capture, exit codes), and `audit.mts`. The judgement moved into `@stele/adapter-kit` with the bootstrap; this change takes the rest.
+A pilot project's own UI adapter is a complete Stele UI adapter: a cached Figma REST client, component and screen mappings, Storybook and running-app capture with Playwright, the judgement, discovery and capture with exit codes, and an audit. The judgement moved into `@stele/adapter-kit` with the bootstrap; this change takes the rest.
 
 ## Goals / Non-Goals
 
@@ -12,7 +12,7 @@ The Coloc pilot's `e2e/tooling/stele-ui/` is a complete Stele UI adapter: `figma
 
 ### 1. What stays project-owned
 
-Mappings (which Figma node matches which story or route), service addresses, the sign-in, overlays to hide, and loading placeholders are the project's: mappings are files the scope's entrypoint names, the rest is `stele-ui-figma.json`. The pilot's demo resident and Better Auth sign-in become an optional `user` and a configurable `signIn` POST with the password from a variable, so no credential is ever in a file.
+Mappings (which Figma node matches which story or route), service addresses, the sign-in, overlays to hide, and loading placeholders are the project's: mappings are files the scope's entrypoint names, the rest is `stele-ui-figma.json`. The pilot's demo user and sign-in become an optional `user` and a configurable `signIn` POST with the password from a variable, so no credential is ever in a file.
 
 ### 2. The digest pins the design
 

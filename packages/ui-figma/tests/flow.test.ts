@@ -9,7 +9,7 @@ import { captureOf, containerNode, desktop, designFixture, flowScope, frameNode,
 
 const flowMapping = {
   kind: "flow",
-  user: "resident@example.com",
+  user: "shopper@example.com",
   sources: { desktop: { section: "10:0" }, mobile: { section: "20:0" } },
   record: ["desktop"],
   checkpoints: [
@@ -102,7 +102,7 @@ test("reads a section's visible frames row by row, and ignores a move that keeps
 test("discovers a frame no mapping entry implements, and reports its captures as errors naming the missing route", async () => {
   const documents = [containerNode("40:0", "SECTION", [frameNode("40:1", "Cart", 0, 0), frameNode("40:2", "Gift Card", 125, 0), frameNode("40:3", "Payment", 250, 0)])];
   const mapping = { ...flowMapping, sources: { desktop: { section: "40:0" } }, record: [] };
-  const { root, options } = designFixture(mapping, documents, { "40:2": solid(40, 30, [245, 246, 247]) });
+  const { root, options } = designFixture(mapping, documents, { "40:2": solid(40, 30, [242, 244, 246]) });
   await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [flowScope([desktop])] }, options);
   const inventory = inventoryOf(root);
   assert.deepEqual(
@@ -124,8 +124,8 @@ test("discovers a frame no mapping entry implements, and reports its captures as
 // @verifies scn.designflows.17e0873cfff0.unit
 test("judges each checkpoint against its frame, opened as the flow's user at its variant's viewport", async () => {
   const { options, calls } = designFixture(flowMapping, boards(), {
-    "10:1": solid(40, 30, [245, 246, 247]),
-    "20:2": solid(40, 30, [245, 246, 247]),
+    "10:1": solid(40, 30, [242, 244, 246]),
+    "20:2": solid(40, 30, [242, 244, 246]),
     "10:2": solid(40, 30, [0, 0, 0]),
   });
   const entries = await capture(
@@ -152,9 +152,9 @@ test("judges each checkpoint against its frame, opened as the flow's user at its
   assert.deepEqual(
     screens.map(({ route, viewport, user, click }) => ({ route, viewport, user, click })),
     [
-      { route: "/cart", viewport: desktop.environment.viewport, user: "resident@example.com", click: undefined },
-      { route: "/pay", viewport: mobile.environment.viewport, user: "resident@example.com", click: "Continue" },
-      { route: "/pay", viewport: desktop.environment.viewport, user: "resident@example.com", click: "Continue" },
+      { route: "/cart", viewport: desktop.environment.viewport, user: "shopper@example.com", click: undefined },
+      { route: "/pay", viewport: mobile.environment.viewport, user: "shopper@example.com", click: "Continue" },
+      { route: "/pay", viewport: desktop.environment.viewport, user: "shopper@example.com", click: "Continue" },
     ],
   );
 });
@@ -193,6 +193,6 @@ test("records the journey on the last checkpoint of each recorded variant, visit
     journeys[0]?.steps.map((step) => step.route),
     ["/cart", "/pay", "/receipt"],
   );
-  assert.equal(journeys[0]?.user, "resident@example.com");
+  assert.equal(journeys[0]?.user, "shopper@example.com");
   assert.deepEqual(journeys[0]?.viewport, desktop.environment.viewport);
 });

@@ -47,20 +47,20 @@ test('keep a frame moved on its page and change when its content changes', () =>
 
 test('reads the file key and the pinned version of a design URL', () => {
   assert.deepEqual(
-    parseFigmaLocator('https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/Name?version-id=24'),
+    parseFigmaLocator('https://www.figma.com/design/SteleExampleDesignKey1/Name?version-id=24'),
     {
-      fileKey: 'k5vPlsiL0SB46JiL4mNBPz',
+      fileKey: 'SteleExampleDesignKey1',
       version: '24',
     },
   );
   assert.deepEqual(
-    parseFigmaLocator('https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/Name'),
+    parseFigmaLocator('https://www.figma.com/design/SteleExampleDesignKey1/Name'),
     {
-      fileKey: 'k5vPlsiL0SB46JiL4mNBPz',
+      fileKey: 'SteleExampleDesignKey1',
     },
   );
   assert.throws(
-    () => parseFigmaLocator('https://example.com/design/k5vPlsiL0SB46JiL4mNBPz/'),
+    () => parseFigmaLocator('https://example.com/design/SteleExampleDesignKey1/'),
     /not a Figma design URL/,
   );
   assert.equal(normalizeNodeId('12-34'), '12:34');
@@ -90,15 +90,15 @@ test('fetches nodes and renders of a pinned version once, and reports a refused 
     return new Response(new Uint8Array([137, 80, 78, 71]));
   }) as typeof fetch;
   const client = new FigmaClient('token', directory, fakeFetch, 'https://api.test/v1');
-  const locator = { fileKey: 'k5vPlsiL0SB46JiL4mNBPz', version: '24' };
+  const locator = { fileKey: 'SteleExampleDesignKey1', version: '24' };
   assert.equal((await client.nodes(locator, ['1-2'])).get('1:2')?.name, 'Button');
   assert.equal((await client.nodes(locator, ['1:2'])).get('1:2')?.name, 'Button');
   const renders = await client.renders(locator, ['1:2', '1:3']);
   assert.equal(renders.has('1:3'), false);
   assert.ok(renders.get('1:2')?.endsWith('1-2@1x.png'));
   assert.equal(requests.filter((request) => request.includes('/nodes?')).length, 1);
-  assert.ok(requests[0]?.startsWith('https://api.test/v1/files/k5vPlsiL0SB46JiL4mNBPz/nodes?'));
+  assert.ok(requests[0]?.startsWith('https://api.test/v1/files/SteleExampleDesignKey1/nodes?'));
   const refused = new FigmaClient('bad', directory, (async () => new Response('', { status: 403 })) as typeof fetch, 'https://api.test/v1');
-  await assert.rejects(refused.nodes({ fileKey: 'k5vPlsiL0SB46JiL4mNBPz', version: '25' }, ['9:9']), FigmaUnavailableError);
+  await assert.rejects(refused.nodes({ fileKey: 'SteleExampleDesignKey1', version: '25' }, ['9:9']), FigmaUnavailableError);
   assert.equal(figmaApiUrl({ FIGMA_API_URL: 'http://127.0.0.1:9/v1/' }), 'http://127.0.0.1:9/v1');
 });

@@ -7,7 +7,7 @@ Install it from GitHub Packages with the `.npmrc` that the [repository README](.
 ```json
 // stele.config.json
 { "ui": {
-    "providers": { "figma": { "allowedPrefixes": ["https://www.figma.com/design/k5vPlsiL0SB46JiL4mNBPz/"] } },
+    "providers": { "figma": { "allowedPrefixes": ["https://www.figma.com/design/SteleExampleDesignKey1/"] } },
     "adapter": { "command": ["npx", "stele-ui-figma"] } } }
 ```
 
@@ -22,18 +22,18 @@ Install it from GitHub Packages with the `.npmrc` that the [repository README](.
 ```json
 { "kind": "components", "members": [
   { "key": "button-primary-md", "title": "Button — primary, md",
-    "figma": { "node": "5337:1506", "set": "5337:1493", "setName": "Button (Main)", "variant": "Type=Primary, Size=md" },
-    "code": { "component": "Button", "file": "packages/ui/src/atoms/button/index.tsx" },
+    "figma": { "node": "12:4", "set": "12:0", "setName": "Buttons", "variant": "Type=Primary, Size=md" },
+    "code": { "component": "Button", "file": "src/components/button.tsx" },
     "story": { "id": "atoms-button--playground", "args": { "variant": "primary", "size": "md", "children": "Label" } } } ] }
 ```
 
 ```json
 { "kind": "screens", "members": [
-  { "key": "rents", "title": "Rents", "route": "/rents", "routeFile": "apps/web/src/routes/rents.tsx",
-    "user": "resident@example.com", "figma": { "desktop": "2:1", "mobile": "2:2" }, "ready": "main", "click": "Open" } ] }
+  { "key": "orders", "title": "Orders", "route": "/orders", "routeFile": "apps/web/src/routes/orders.tsx",
+    "user": "shopper@example.com", "figma": { "desktop": "2:1", "mobile": "2:2" }, "ready": "main", "click": "Open" } ] }
 ```
 
-A member's `tolerance` overrides the default for it. A component's `figma.variants` names another node for a planned variant, such as `{ "dark": "5337:1600" }`.
+A member's `tolerance` overrides the default for it. A component's `figma.variants` names another node for a planned variant, such as `{ "dark": "12:9" }`.
 
 ## Designs per variant
 
@@ -50,7 +50,7 @@ Adapters before 1.1.0 listed only the variants a member had a frame for, so upgr
 A flow mapping lets the design order a flow scope's checkpoints and says where each is in the running app:
 
 ```json
-{ "kind": "flow", "user": "resident@example.com",
+{ "kind": "flow", "user": "shopper@example.com",
   "sources": { "desktop": { "section": "10:0" },
                "mobile": { "prototype": { "page": "0:1", "start": "Checkout (mobile)", "via": { "40:2": "40:9" } } } },
   "record": ["desktop"],
@@ -73,7 +73,7 @@ A storybook mapping takes a component set's members from Storybook itself:
 { "kind": "storybook", "index": { "url": true },
   "include": ["Atoms/**"], "exclude": ["**/Playground"],
   "parameters": "preview",
-  "members": { "atoms-button--primary": { "figma": { "node": "5337:1506" }, "tolerance": 0.06 },
+  "members": { "atoms-button--primary": { "figma": { "node": "12:4" }, "tolerance": 0.06 },
                "atoms-button--legacy": { "skip": true } } }
 ```
 
@@ -130,4 +130,4 @@ npx stele-ui-figma audit mappings/screens.json 'https://www.figma.com/design/<ke
 
 runs the same captures for a whole mapping outside Stele, before a mapping is approved.
 
-Seeded from the Coloc Housing platform's `e2e/tooling/stele-ui/`; the platform keeps only its mappings and configuration.
+Seeded from a pilot project's own UI adapter; the project keeps only its mappings and configuration.

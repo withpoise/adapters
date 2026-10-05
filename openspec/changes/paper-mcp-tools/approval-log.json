@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:8ee551ea60a59a4bc3cffbe9206cce7f4ebbd33294c5c053484ec353d1816f70",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-05",
+      "via": "agent-confirmed",
+      "revision": "802e90b16bf72109348ea51525438173f9a9a36a",
+      "scope": {
+        "kind": "change",
+        "id": "paper-mcp-tools"
+      },
+      "reviewDigest": "sha256:b6ce5b336dd180a942eee23889c15ad33bf497a7b55210af5da671571b0fbf81",
+      "entries": [
+        {
+          "id": "scn.papermcptools.58711e2681ca.unit",
+          "outcome": "approved",
+          "digest": "sha256:c6a10933af3cb72fc5758ef9a8d7f3cae267ee467f255818cfc84292ec4a5f7b",
+          "scenario": "scn.papermcptools.58711e2681ca",
+          "level": "unit",
+          "rationale": "The risk is reading resources wrongly, such as taking a folder for a file or opening an open file; a fake relay over real stdio logs each call without Paper."
+        },
+        {
+          "id": "scn.papermcptools.724394651b6a.unit",
+          "outcome": "approved",
+          "digest": "sha256:0e8db4aeb1bd6ae93e4a497db5e73816e9bcf01ff1ad64987769ae3882892862",
+          "scenario": "scn.papermcptools.724394651b6a",
+          "level": "unit",
+          "rationale": "The risk is a rename or a new write tool going unseen; the recorded real tool list is the evidence and needs no live Paper."
+        },
+        {
+          "id": "scn.papermcptools.78770257007a.unit",
+          "outcome": "approved",
+          "digest": "sha256:2104737ed789d689714418e215a96ef2fc3ffe2b58a5604905242b6a757d837e",
+          "scenario": "scn.papermcptools.78770257007a",
+          "level": "unit",
+          "rationale": "The risk is a misleading exit code or message; it is pure over a fake relay answer."
+        },
+        {
+          "id": "scn.papermcptools.d455ea4c26d9.integration",
+          "outcome": "approved",
+          "digest": "sha256:e5a835a28e08966efdbbc156b436aa3cc6dd6a88ed3463973e577dbdabcb0916",
+          "scenario": "scn.papermcptools.d455ea4c26d9",
+          "level": "integration",
+          "rationale": "Only the real pinned Stele shows that it accepts the inventory in both modes; a unit test cannot, and the live Paper stays out of evidence because of its weekly MCP quota."
+        },
+        {
+          "id": "scn.papermcptools.d7d223b26f30.unit",
+          "outcome": "approved",
+          "digest": "sha256:6f03d6360ce18cfc712db7be95c875645077fdb4a677f5b1de9efee6de101ca0",
+          "scenario": "scn.papermcptools.d7d223b26f30",
+          "level": "unit",
+          "rationale": "The risk is the fallback trigger and its call count; the fake relay answers the real unknown-tool text, so no real Paper is needed."
+        }
+      ],
+      "scenarios": {
+        "scn.papermcptools.58711e2681ca": "Open a file only when the listing shows it closed - **WHEN** Paper lists the scope's file as open, closed, or only as a folder of that ID, and discovery runs - **THEN** `open_file` is sent once for the closed file and not at all for the open one, and the folder is not taken for the file",
+        "scn.papermcptools.724394651b6a": "Check the allowlist against Paper's recorded tool list - **WHEN** the allowlist is compared with a recorded `tools/list` answer of Paper Desktop - **THEN** each allowlisted tool except the retired `list_files` is in that list and annotated read-only, and `export` and `export_combined_pdf` are not allowlisted",
+        "scn.papermcptools.78770257007a": "Name both listing tools when Paper knows neither - **WHEN** the relay answers that both `list_resources` and `list_files` are unknown tools - **THEN** the run fails with a message naming both tools, and it is not reported as an unavailable Paper",
+        "scn.papermcptools.d455ea4c26d9": "Discover through Stele on the current and the older Paper - **WHEN** the pinned Stele runs `stele ui discover` on a project with a Paper component set and this adapter, once with a fake relay that serves `list_resources` and once with one that serves only `list_files` - **THEN** both discoveries are current",
+        "scn.papermcptools.d7d223b26f30": "Serve a Paper that only has list_files - **WHEN** the relay answers that `list_resources` is an unknown tool and lists files with `list_files` - **THEN** discovery and capture succeed, and the relay was asked `list_resources` once and `list_files` once"
+      }
+    }
+  ]
+}

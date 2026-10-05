@@ -5,10 +5,15 @@ import { type PaperEndpoint, PaperUnavailableError, saysPaperIsUnavailable } fro
 
 /**
  * The tools the adapter may call. Every other tool, and every tool that
- * writes to a design, is refused before it is sent. `open_file`, which Paper
- * marks read-only, opens a file that is not open and never switches pages.
+ * writes to a design or to the user's disk (Paper marks `export` read-only
+ * although it saves files), is refused before it is sent. `open_file`, which
+ * Paper marks read-only, opens a file that is not open and never switches
+ * pages.
+ *
+ * @implements req.papermcptools.e0243c71e506
  */
 export const READ_TOOLS: ReadonlySet<string> = new Set([
+  "list_resources",
   "list_files",
   "open_file",
   "get_basic_info",
@@ -20,6 +25,13 @@ export const READ_TOOLS: ReadonlySet<string> = new Set([
   "get_computed_styles",
   "get_tokens",
 ]);
+
+/**
+ * Tools that only older Paper versions offer: `list_resources` replaced
+ * `list_files`. The adapter asks for one only when the relay does not know
+ * its successor.
+ */
+export const RETIRED_TOOLS: ReadonlySet<string> = new Set(["list_files"]);
 
 export interface PaperLocator {
   fileId: string;
@@ -81,6 +93,23 @@ export interface PaperDesign {
   close: () => Promise<void>;
 }
 
+/** A file Paper lists, and whether it is open as a desktop tab. */
+interface ListedFile {
+  id: string;
+  open?: boolean;
+}
+
+/** An entry of `list_resources`: a file or a folder, a folder having no `open` flag. */
+interface ListedResource extends ListedFile {
+  type?: string;
+}
+
+/** Whether an error is Paper's answer that it has no such tool ("Unknown tool: list_files"). */
+function saysToolIsUnknown(error: unknown, tool: string): boolean {
+  const message = error instanceof Error ? error.message : "";
+  return message.includes(tool) && /unknown tool|tool .*not found|not found.*tool/i.test(message);
+}
+
 /** What `get_node_info` answers about a node. */
 interface NodeInfo {
   name?: string;
@@ -129,7 +158,7 @@ export class PaperClient implements PaperDesign {
   private readonly endpoint: PaperEndpoint;
   private readonly opened = new Set<string>();
   private readonly infos = new Map<string, NodeInfo>();
-  private listed: { id: string; open?: boolean }[] | undefined;
+  private listed: ListedFile[] | undefined;
 
   constructor(endpoint: PaperEndpoint) {
     this.endpoint = endpoint;
@@ -165,14 +194,37 @@ export class PaperClient implements PaperDesign {
 
   /**
    * The files Paper lists, which also shows whether Paper answers; the
-   * listing is kept, so an adapter run asks for it once.
+   * listing is kept, so an adapter run asks for it once. Paper lists them with
+   * `list_resources`, files and folders under `resources`; a Paper that does
+   * not know it is asked `list_files`. Folders are never files.
+   *
+   * @implements req.papermcptools.ffb0eab92941
    */
-  async files(): Promise<{ id: string; open?: boolean }[]> {
+  async files(): Promise<ListedFile[]> {
     if (this.listed === undefined) {
-      const answer = parseJson(textOf((await this.call("list_files", { limit: 200 })).items), "list_files") as { files?: { id: string; open?: boolean }[] };
-      this.listed = answer.files ?? [];
+      this.listed = await this.listFiles();
     }
     return this.listed;
+  }
+
+  private async listFiles(): Promise<ListedFile[]> {
+    try {
+      const answer = parseJson(textOf((await this.call("list_resources", { limit: 200 })).items), "list_resources") as { resources?: ListedResource[] };
+      return (answer.resources ?? []).filter((resource) => resource.type === undefined || resource.type === "file").map(({ id, open }) => (open === undefined ? { id } : { id, open }));
+    } catch (error) {
+      if (!saysToolIsUnknown(error, "list_resources")) {
+        throw error;
+      }
+    }
+    try {
+      const answer = parseJson(textOf((await this.call("list_files", { limit: 200 })).items), "list_files") as { files?: ListedFile[] };
+      return answer.files ?? [];
+    } catch (error) {
+      if (saysToolIsUnknown(error, "list_files")) {
+        throw new Error("Paper knows neither list_resources nor list_files, so the adapter cannot tell which files Paper has open; update stele-ui-paper for this Paper version");
+      }
+      throw error;
+    }
   }
 
   /** Opens the file in Paper Desktop when it is not open; reads go to open files. */

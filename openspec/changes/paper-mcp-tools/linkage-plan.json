@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "changeId": "paper-mcp-tools",
+  "scenarios": {
+    "scn.papermcptools.58711e2681ca": {
+      "evidence": [
+        {
+          "id": "scn.papermcptools.58711e2681ca.unit",
+          "level": "unit",
+          "rationale": "The risk is reading resources wrongly, such as taking a folder for a file or opening an open file; a fake relay over real stdio logs each call without Paper.",
+          "placement": "packages/ui-paper/tests/paper.test.ts, beside the read-tool test"
+        }
+      ]
+    },
+    "scn.papermcptools.d7d223b26f30": {
+      "evidence": [
+        {
+          "id": "scn.papermcptools.d7d223b26f30.unit",
+          "level": "unit",
+          "rationale": "The risk is the fallback trigger and its call count; the fake relay answers the real unknown-tool text, so no real Paper is needed.",
+          "placement": "packages/ui-paper/tests/paper.test.ts"
+        }
+      ]
+    },
+    "scn.papermcptools.78770257007a": {
+      "evidence": [
+        {
+          "id": "scn.papermcptools.78770257007a.unit",
+          "level": "unit",
+          "rationale": "The risk is a misleading exit code or message; it is pure over a fake relay answer.",
+          "placement": "packages/ui-paper/tests/paper.test.ts"
+        }
+      ]
+    },
+    "scn.papermcptools.724394651b6a": {
+      "evidence": [
+        {
+          "id": "scn.papermcptools.724394651b6a.unit",
+          "level": "unit",
+          "rationale": "The risk is a rename or a new write tool going unseen; the recorded real tool list is the evidence and needs no live Paper.",
+          "placement": "packages/ui-paper/tests/paper.test.ts, reading tests/fixtures/paper-0.5.15-tools.json"
+        }
+      ]
+    },
+    "scn.papermcptools.d455ea4c26d9": {
+      "evidence": [
+        {
+          "id": "scn.papermcptools.d455ea4c26d9.integration",
+          "level": "integration",
+          "rationale": "Only the real pinned Stele shows that it accepts the inventory in both modes; a unit test cannot, and the live Paper stays out of evidence because of its weekly MCP quota.",
+          "placement": "packages/ui-paper/tests/conformance.test.ts, beside the existing discovery scenario"
+        }
+      ]
+    }
+  }
+}

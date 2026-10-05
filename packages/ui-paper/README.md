@@ -71,7 +71,9 @@ The adapter starts Paper's CLI as `<relay> mcp` and speaks MCP over stdio. It us
 3. the app bundle's `/Applications/Paper.app/Contents/Resources/app.asar.unpacked/dist/cli-bin/darwin-arm64/paper` on macOS;
 4. the `~/.paper/bin/paper` that Paper Desktop installs.
 
-The relay needs Paper Desktop running and signed in, with edit access to every file a mapping names: Paper refuses MCP for a file its user can only view ("Edit access is required to use MCP for this file"), even for the read tools the adapter uses. The adapter never starts Desktop and never handles Paper credentials. It calls only `list_files`, `open_file`, `get_basic_info`, `get_node_info`, `get_children`, `get_tree_summary`, `get_screenshot`, `get_jsx`, `get_computed_styles`, and `get_tokens`, and refuses any other tool before sending it. It calls `open_file` only when the scope's file is not open, because Paper reads go to open files.
+The relay needs Paper Desktop running and signed in, with edit access to every file a mapping names: Paper refuses MCP for a file its user can only view ("Edit access is required to use MCP for this file"), even for the read tools the adapter uses. The adapter never starts Desktop and never handles Paper credentials. It calls only `list_resources`, `open_file`, `get_basic_info`, `get_node_info`, `get_children`, `get_tree_summary`, `get_screenshot`, `get_jsx`, `get_computed_styles`, and `get_tokens`, and refuses any other tool before sending it, `export` included, which Paper marks read-only although it saves files into the Downloads folder. `list_resources` lists Paper's files and folders, and only its `file` entries count. A Paper that predates it (Paper replaced `list_files` with it) is asked `list_files` after `list_resources` answers that it is an unknown tool. It calls `open_file` only when the scope's file is not open, because Paper reads go to open files.
+
+The adapter speaks the stdio relay that Paper's documentation now installs for agents. The `http://127.0.0.1:29979/mcp` endpoint that older Paper setups used is legacy, and the adapter does not use it.
 
 The adapter exits with 3, which Stele reads as unavailable, in these cases:
 

@@ -3,12 +3,18 @@
 // newline-delimited JSON-RPC over stdio like the real relay and answers
 // Paper's read tools, in the shapes Paper answers them, from a design file.
 //
-//   FAKE_PAPER_DESIGN  a JSON design: { files: [{ id, name, open }], notRunning?, limitReached?,
+//   FAKE_PAPER_DESIGN  a JSON design: { files: [{ id, name, open, listedAs? }], listing?, notRunning?, limitReached?,
 //                      nodes: { <id>: { width, height, worldX?, worldY?, name?, page?, hidden?, styles, jsx,
 //                      image?: { mimeType, base64 } } } }
+//                      `listing` is the Paper version played: "current" (default) lists files with
+//                      `list_resources`, "legacy" only with `list_files`, "none" with neither; a file
+//                      `listedAs` "folder" is listed as a folder of its ID, "none" is not listed.
 //   FAKE_PAPER_LOG     a file each request is appended to, one JSON line each
 import { appendFileSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
+
+// Paper Desktop 0.5.15's tool list, as recorded (fixtures/paper-0.5.15-tools.json).
+const recordedTools = (JSON.parse(readFileSync(new URL("fixtures/paper-0.5.15-tools.json", import.meta.url), "utf8")) as { tools: object[] }).tools;
 
 interface FakeNode {
   width: number | null;
@@ -24,7 +30,8 @@ interface FakeNode {
 }
 
 interface FakeDesign {
-  files: { id: string; name: string; open?: boolean }[];
+  files: { id: string; name: string; open?: boolean; listedAs?: "file" | "folder" | "none" }[];
+  listing?: "current" | "legacy" | "none";
   notRunning?: boolean;
   limitReached?: boolean;
   nodes: Record<string, FakeNode>;
@@ -53,8 +60,23 @@ function call(name: string, args: Record<string, unknown>): object {
   if (design.limitReached === true) {
     return failure("Weekly MCP limit reached. It resets in 3 days. Upgrade to Paper Pro to continue.");
   }
-  if (name === "list_files") {
-    return { content: [json({ teamId: "team_fake", teamName: "Fake team", files: design.files, count: design.files.length })] };
+  const listing = design.listing ?? "current";
+  if (name === "list_resources" || name === "list_files") {
+    // As Paper answers a tool it does not have.
+    if ((name === "list_resources" && listing !== "current") || (name === "list_files" && listing !== "legacy")) {
+      return failure(`Unknown tool: ${name}`);
+    }
+    if (name === "list_files") {
+      return { content: [json({ teamId: "team_fake", teamName: "Fake team", files: design.files.map(({ id, name: title, open }) => ({ id, name: title, open })), count: design.files.length })] };
+    }
+    const resources = design.files
+      .filter((file) => file.listedAs !== "none")
+      .map((file) =>
+        file.listedAs === "folder"
+          ? { id: file.id, name: file.name, type: "folder", updatedAt: 1790000000000, createdAt: 1790000000000 }
+          : { id: file.id, name: file.name, type: "file", parentId: "folder_fake", updatedAt: 1790000000000, createdAt: 1790000000000, ...(file.open === true ? { open: true } : {}) },
+      );
+    return { content: [json({ teamId: "team_fake", teamName: "Fake team", resources, count: resources.length })] };
   }
   const file = design.files.find((candidate) => candidate.id === args["fileId"]);
   if (file === undefined) {
@@ -119,7 +141,7 @@ for await (const line of createInterface({ input: process.stdin })) {
   if (message.method === "initialize") {
     send({ jsonrpc: "2.0", id: message.id, result: { protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "paper-desktop", version: "0.0.1" } } });
   } else if (message.method === "tools/list") {
-    send({ jsonrpc: "2.0", id: message.id, result: { tools: [] } });
+    send({ jsonrpc: "2.0", id: message.id, result: { tools: recordedTools } });
   } else if (message.method === "tools/call") {
     send({ jsonrpc: "2.0", id: message.id, result: call(message.params?.name ?? "", message.params?.arguments ?? {}) });
   } else {

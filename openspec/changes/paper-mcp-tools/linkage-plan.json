@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 2,
+  "changeId": "paper-mcp-tools",
+  "scenarios": {
+    "scn.papermcptools.58711e2681ca": {
+      "evidence": [
+        {
+          "id": "scn.papermcptools.58711e2681ca.unit",
+          "level": "unit",
+          "rationale": "The risk is reading resources wrongly, such as taking a folder for a file or opening an open file; a fake relay over real stdio logs each call without Paper.",
+          "placement": "packages/ui-paper/tests/paper.test.ts, beside the read-tool test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:c6a10933af3cb72fc5758ef9a8d7f3cae267ee467f255818cfc84292ec4a5f7b",
+            "via": "agent-confirmed",
+            "revision": "802e90b16bf72109348ea51525438173f9a9a36a",
+            "decision": "sha256:8ee551ea60a59a4bc3cffbe9206cce7f4ebbd33294c5c053484ec353d1816f70"
+          }
+        }
+      ]
+    },
+    "scn.papermcptools.724394651b6a": {
+      "evidence": [
+        {
+          "id": "scn.papermcptools.724394651b6a.unit",
+          "level": "unit",
+          "rationale": "The risk is a rename or a new write tool going unseen; the recorded real tool list is the evidence and needs no live Paper.",
+          "placement": "packages/ui-paper/tests/paper.test.ts, reading tests/fixtures/paper-0.5.15-tools.json",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:0e8db4aeb1bd6ae93e4a497db5e73816e9bcf01ff1ad64987769ae3882892862",
+            "via": "agent-confirmed",
+            "revision": "802e90b16bf72109348ea51525438173f9a9a36a",
+            "decision": "sha256:8ee551ea60a59a4bc3cffbe9206cce7f4ebbd33294c5c053484ec353d1816f70"
+          }
+        }
+      ]
+    },
+    "scn.papermcptools.78770257007a": {
+      "evidence": [
+        {
+          "id": "scn.papermcptools.78770257007a.unit",
+          "level": "unit",
+          "rationale": "The risk is a misleading exit code or message; it is pure over a fake relay answer.",
+          "placement": "packages/ui-paper/tests/paper.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:2104737ed789d689714418e215a96ef2fc3ffe2b58a5604905242b6a757d837e",
+            "via": "agent-confirmed",
+            "revision": "802e90b16bf72109348ea51525438173f9a9a36a",
+            "decision": "sha256:8ee551ea60a59a4bc3cffbe9206cce7f4ebbd33294c5c053484ec353d1816f70"
+          }
+        }
+      ]
+    },
+    "scn.papermcptools.d455ea4c26d9": {
+      "evidence": [
+        {
+          "id": "scn.papermcptools.d455ea4c26d9.integration",
+          "level": "integration",
+          "rationale": "Only the real pinned Stele shows that it accepts the inventory in both modes; a unit test cannot, and the live Paper stays out of evidence because of its weekly MCP quota.",
+          "placement": "packages/ui-paper/tests/conformance.test.ts, beside the existing discovery scenario",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:e5a835a28e08966efdbbc156b436aa3cc6dd6a88ed3463973e577dbdabcb0916",
+            "via": "agent-confirmed",
+            "revision": "802e90b16bf72109348ea51525438173f9a9a36a",
+            "decision": "sha256:8ee551ea60a59a4bc3cffbe9206cce7f4ebbd33294c5c053484ec353d1816f70"
+          }
+        }
+      ]
+    },
+    "scn.papermcptools.d7d223b26f30": {
+      "evidence": [
+        {
+          "id": "scn.papermcptools.d7d223b26f30.unit",
+          "level": "unit",
+          "rationale": "The risk is the fallback trigger and its call count; the fake relay answers the real unknown-tool text, so no real Paper is needed.",
+          "placement": "packages/ui-paper/tests/paper.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:6f03d6360ce18cfc712db7be95c875645077fdb4a677f5b1de9efee6de101ca0",
+            "via": "agent-confirmed",
+            "revision": "802e90b16bf72109348ea51525438173f9a9a36a",
+            "decision": "sha256:8ee551ea60a59a4bc3cffbe9206cce7f4ebbd33294c5c053484ec353d1816f70"
+          }
+        }
+      ]
+    }
+  }
+}

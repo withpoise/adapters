@@ -1,0 +1,10 @@
+{
+  "teamId": "team_01EXAMPLETEAM000000000000",
+  "teamName": "Example team",
+  "resources": [
+    { "id": "01EXAMPLEOPENFILE0000000A", "name": "Open file", "type": "file", "parentId": "01EXAMPLEFOLDER00000000A", "updatedAt": 1790000000000, "createdAt": 1789000000000, "open": true, "active": true },
+    { "id": "01EXAMPLEDRAFTFILE000000B", "name": "Draft file", "type": "file", "updatedAt": 1789900000000, "createdAt": 1789000000000, "draft": true },
+    { "id": "01EXAMPLEFOLDER00000000A", "name": "Example folder", "type": "folder", "updatedAt": 1788000000000, "createdAt": 1788000000000 }
+  ],
+  "count": 3
+}

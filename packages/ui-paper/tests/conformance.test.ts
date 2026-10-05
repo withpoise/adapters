@@ -75,6 +75,32 @@ test("discovers a Paper scope through Stele's own ui discover", { skip }, async 
   assert.match(tools, /"name":"get_jsx"/);
 });
 
+// @verifies scn.papermcptools.d455ea4c26d9.integration
+test("discovers a Paper scope through Stele's ui discover on the current Paper and on one that only has list_files", { skip }, async () => {
+  for (const listing of ["current", "legacy"] as const) {
+    const { paper } = fixture(componentMapping, componentNodes());
+    const root = mkdtempSync(path.join(tmpdir(), "ui-paper-stele-"));
+    const scopeId = steleProject(root, {
+      kind: "component-set",
+      locator: LOCATOR,
+      digest: paper.digest(["1-0", "2-0"]),
+      mapping: componentMapping,
+      variants: [{ key: "storybook" }],
+      allowedPrefix: `https://app.paper.design/file/${FILE_ID}`,
+    });
+    const result = await run(stele, ["ui", "discover", "--root", root, "--json"], relayEnvironment(root, paper.nodesById, { listing }));
+    assert.equal(result.code, 0, result.stdout + result.stderr);
+    const outcomes = (JSON.parse(result.stdout) as { outcomes: { id: string; state: string }[] }).outcomes;
+    assert.deepEqual(outcomes, [{ id: scopeId, state: "current" }], listing);
+    const asked = readFileSync(path.join(root, "relay.log"), "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => (JSON.parse(line) as { name?: string }).name)
+      .filter((name) => name?.startsWith("list_") === true);
+    assert.deepEqual(asked, listing === "current" ? ["list_resources"] : ["list_resources", "list_files"], listing);
+  }
+});
+
 // @verifies scn.designflows.5d2598192344.unit.2
 test("writes Paper flow inventories and results, recordings included, that match Stele's schemas", { skip }, async () => {
   const { root, options, paper } = fixture(flowMapping, flowNodes());

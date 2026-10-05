@@ -1,0 +1,9 @@
+{
+  "teamId": "team_01EXAMPLETEAM000000000000",
+  "teamName": "Example team",
+  "files": [
+    { "id": "01EXAMPLEOPENFILE0000000A", "name": "Open file", "open": true },
+    { "id": "01EXAMPLEDRAFTFILE000000B", "name": "Draft file" }
+  ],
+  "count": 2
+}

@@ -3,13 +3,14 @@
 // mappings.
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
+import type { PaperEndpoint } from "../src/endpoint.ts";
 import path from "node:path";
 import { test } from "node:test";
 import { capture, discover } from "../src/adapter.ts";
 import { parsePaperAdapterConfig } from "../src/config.ts";
 import { APP_BUNDLE_RELAY, INSTALLED_RELAY, PaperUnavailableError, resolveRelay, StdioRelayEndpoint } from "../src/endpoint.ts";
 import { type Mapping, mappingProblems } from "../src/mapping.ts";
-import { PaperClient, parsePaperLocator, READ_TOOLS } from "../src/paper.ts";
+import { PaperClient, parsePaperLocator, READ_TOOLS, RETIRED_TOOLS } from "../src/paper.ts";
 import { captureOf, componentMapping, componentNodes, fakeRenderer, FILE_ID, fixture, LOCATOR, RELAY, relayEnvironment, scope } from "./fixtures.ts";
 
 function relayLog(root: string): { method: string; name?: string; arguments?: Record<string, unknown> }[] {
@@ -76,7 +77,7 @@ test("reports the relay's Desktop-not-running answer and a missing relay as unav
   const { root, paper: fake } = fixture(componentMapping, componentNodes());
   const client = new PaperClient(await StdioRelayEndpoint.start(RELAY, relayEnvironment(root, fake.nodesById, { notRunning: true })));
   try {
-    await assert.rejects(client.call("list_files", { limit: 1 }), PaperUnavailableError);
+    await assert.rejects(client.call("list_resources", { limit: 1 }), PaperUnavailableError);
   } finally {
     await client.close();
   }
@@ -140,4 +141,115 @@ test("reports mapping problems Stele or Paper would refuse", () => {
   ]);
   const components: Mapping = { kind: "components", members: [{ key: "button", title: "Button", paper: { node: "" }, story: { id: "button" } }] };
   assert.deepEqual(mappingProblems(components), ["button: paper.node is not a Paper node ID", "button: story.id is not a Storybook story ID"]);
+});
+
+function recorded<T>(name: string): T {
+  return JSON.parse(readFileSync(path.join(import.meta.dirname, "fixtures", name), "utf8")) as T;
+}
+
+/** A relay that records each tool it is asked for and answers the listing as given. */
+function listingEndpoint(answers: Record<string, unknown>): { endpoint: PaperEndpoint; asked: string[] } {
+  const asked: string[] = [];
+  const endpoint: PaperEndpoint = {
+    request: (_method, params) => {
+      const name = String((params as { name?: unknown }).name);
+      asked.push(name);
+      const answer = answers[name];
+      return Promise.resolve(
+        answer === undefined
+          ? { content: [{ type: "text", text: `Unknown tool: ${name}` }], isError: true }
+          : { content: [{ type: "text", text: JSON.stringify(answer) }] },
+      );
+    },
+    close: () => Promise.resolve(),
+  };
+  return { endpoint, asked };
+}
+
+// @verifies scn.papermcptools.58711e2681ca.unit
+test("opens a file only when the listing shows it closed, and takes a folder for no file", async () => {
+  const opened: Record<string, number> = {};
+  for (const [state, expected] of [["open", 0], ["closed", 1], ["folder", 1]] as const) {
+    const { root, paper: fake } = fixture(componentMapping, componentNodes());
+    const env = relayEnvironment(root, fake.nodesById, state === "open" ? {} : state === "closed" ? { open: false } : { open: true, listedAs: "folder" });
+    const client = new PaperClient(await StdioRelayEndpoint.start(RELAY, env));
+    try {
+      await client.nodes(FILE_ID, ["1-0"]);
+      assert.deepEqual((await client.files()).map((file) => file.id), state === "folder" ? [] : [FILE_ID], state);
+    } finally {
+      await client.close();
+    }
+    opened[state] = relayLog(root).filter((entry) => entry.name === "open_file").length;
+    assert.equal(opened[state], expected, state);
+  }
+});
+
+// @verifies scn.papermcptools.58711e2681ca.unit
+test("reads the shape Paper's list_resources answers, files and folders under resources", async () => {
+  const { endpoint, asked } = listingEndpoint({ list_resources: recorded("list-resources.json") });
+  const files = await new PaperClient(endpoint).files();
+  assert.deepEqual(files, [{ id: "01EXAMPLEOPENFILE0000000A", open: true }, { id: "01EXAMPLEDRAFTFILE000000B" }]);
+  assert.deepEqual(asked, ["list_resources"]);
+});
+
+// @verifies scn.papermcptools.d7d223b26f30.unit
+test("serves a Paper that only has list_files, asking list_resources once first", async () => {
+  const { root, paper: fake, options } = fixture(componentMapping, componentNodes());
+  const env = relayEnvironment(root, fake.nodesById, { listing: "legacy", open: false });
+  const digest = fake.digest(["1-0", "2-0"]);
+  const client = new PaperClient(await StdioRelayEndpoint.start(RELAY, env));
+  try {
+    const used = { ...options, paper: client, renderer: fakeRenderer([]) };
+    const planned = scope("component-set", [{ key: "storybook", environment: {} }], digest);
+    await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [planned] }, used);
+    const entries = await capture({ schemaVersion: 1, operation: "capture", revision: "r", outputDir: "out", scopes: [planned], captures: [captureOf("button-primary", "storybook", digest)] }, used);
+    assert.equal(entries[0]?.status, "matched");
+  } finally {
+    await client.close();
+  }
+  const tools = relayLog(root).filter((entry) => entry.method === "tools/call").map((entry) => entry.name);
+  assert.equal(tools.filter((tool) => tool === "list_resources").length, 1);
+  assert.equal(tools.filter((tool) => tool === "list_files").length, 1);
+  assert.equal(tools.filter((tool) => tool === "open_file").length, 1);
+  const legacy = listingEndpoint({ list_files: recorded("list-files-legacy.json") });
+  assert.deepEqual(await new PaperClient(legacy.endpoint).files(), [
+    { id: "01EXAMPLEOPENFILE0000000A", name: "Open file", open: true },
+    { id: "01EXAMPLEDRAFTFILE000000B", name: "Draft file" },
+  ]);
+  assert.deepEqual(legacy.asked, ["list_resources", "list_files"]);
+});
+
+// @verifies scn.papermcptools.78770257007a.unit
+test("names both listing tools when Paper knows neither, as a failure and not an unavailable Paper", async () => {
+  const { root, paper: fake } = fixture(componentMapping, componentNodes());
+  const client = new PaperClient(await StdioRelayEndpoint.start(RELAY, relayEnvironment(root, fake.nodesById, { listing: "none" })));
+  try {
+    await assert.rejects(client.files(), (error: Error) => !(error instanceof PaperUnavailableError) && /list_resources/.test(error.message) && /list_files/.test(error.message));
+  } finally {
+    await client.close();
+  }
+  // Only an unknown tool moves the adapter on: other failures stop it as before.
+  const stopped = listingEndpoint({});
+  stopped.endpoint.request = () => Promise.resolve({ content: [{ type: "text", text: "Edit access is required to use MCP for this file" }], isError: true });
+  await assert.rejects(new PaperClient(stopped.endpoint).files(), /Edit access is required/);
+});
+
+// @verifies scn.papermcptools.724394651b6a.unit
+test("allows only tools that Paper's recorded tool list marks read-only, and not the ones that write", () => {
+  const { tools } = recorded<{ tools: { name: string; annotations: { readOnlyHint?: boolean; destructiveHint?: boolean } }[] }>("paper-0.5.15-tools.json");
+  const byName = new Map(tools.map((tool) => [tool.name, tool]));
+  for (const name of READ_TOOLS) {
+    if (RETIRED_TOOLS.has(name)) {
+      assert.ok(!byName.has(name), `${name} is retired but Paper lists it`);
+      continue;
+    }
+    assert.equal(byName.get(name)?.annotations.readOnlyHint, true, `${name} is not a read-only tool of Paper's`);
+  }
+  for (const tool of tools.filter((candidate) => candidate.annotations.destructiveHint === true)) {
+    assert.ok(!READ_TOOLS.has(tool.name), `${tool.name} writes and must not be allowlisted`);
+  }
+  // Paper marks these read-only, but `export` saves files into the user's Downloads folder.
+  for (const name of ["export", "export_combined_pdf", "finish_working_on_nodes"]) {
+    assert.ok(byName.has(name) && !READ_TOOLS.has(name), name);
+  }
 });

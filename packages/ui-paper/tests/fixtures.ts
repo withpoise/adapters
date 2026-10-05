@@ -154,9 +154,10 @@ export function fixture(mapping: object, nodes: Record<string, FakeNode>) {
 }
 
 /** Writes a design the fake relay serves, and returns the environment that points the adapter at it. */
-export function relayEnvironment(root: string, nodes: Record<string, FakeNode>, extra: { notRunning?: boolean; limitReached?: boolean; open?: boolean } = {}): NodeJS.ProcessEnv {
+export function relayEnvironment(root: string, nodes: Record<string, FakeNode>, extra: { notRunning?: boolean; limitReached?: boolean; open?: boolean; listing?: "current" | "legacy" | "none"; listedAs?: "file" | "folder" | "none" } = {}): NodeJS.ProcessEnv {
   const design = {
-    files: [{ id: FILE_ID, name: "Design system", open: extra.open ?? true }],
+    files: [{ id: FILE_ID, name: "Design system", open: extra.open ?? true, ...(extra.listedAs === undefined ? {} : { listedAs: extra.listedAs }) }],
+    ...(extra.listing === undefined ? {} : { listing: extra.listing }),
     ...(extra.notRunning === true ? { notRunning: true } : {}),
     ...(extra.limitReached === true ? { limitReached: true } : {}),
     nodes: Object.fromEntries(

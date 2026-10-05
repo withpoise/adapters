@@ -39,7 +39,7 @@ The seam for a remote endpoint is a future `paper.url` in the configuration: a S
 
 ### 2. Read tools only, enforced in the client
 
-The client has an allowlist and refuses any other tool name before sending it: `list_files`, `get_basic_info`, `get_node_info`, `get_children`, `get_tree_summary`, `get_screenshot`, `get_jsx`, `get_computed_styles`, `get_tokens`, and `open_file`. `open_file` is annotated read-only by Paper. It is called only when `list_files` shows the scope's file is not open, with the file ID alone, so it never switches the page a user is viewing. The client checks each answer's header against the requested file and refuses a mismatch.
+The client has an allowlist and refuses any other tool name before sending it: `list_resources`, `get_basic_info`, `get_node_info`, `get_children`, `get_tree_summary`, `get_screenshot`, `get_jsx`, `get_computed_styles`, `get_tokens`, and `open_file`, and `list_files` for Paper versions before `list_resources` (change `paper-mcp-tools`). `open_file` is annotated read-only by Paper. It is called only when the listing shows the scope's file is not open, with the file ID alone, so it never switches the page a user is viewing. The client checks each answer's header against the requested file and refuses a mismatch.
 
 ### 3. The locator names a Paper file
 
@@ -92,7 +92,7 @@ The adapter exits 3 and writes no result in these cases:
 - an answer's text says Paper Desktop is not running, or that the account's weekly MCP limit is reached ("Weekly MCP limit reached. It resets in 3 days. …", seen on Paper's free plan);
 - Storybook or the app is unreachable for a capture that needs it.
 
-Any other tool error is the capture's `error` or a failed discovery (exit 1). An example is a node that does not exist. `stele-ui-paper status` runs the handshake and `list_files` with `limit: 1`, and exits 0 or 3. It never launches Desktop, because Paper's own relay instructions say agents must not.
+Any other tool error is the capture's `error` or a failed discovery (exit 1). An example is a node that does not exist. `stele-ui-paper status` runs the handshake and lists Paper's files (`list_resources`, see change `paper-mcp-tools`), and exits 0 or 3. It never launches Desktop, because Paper's own relay instructions say agents must not.
 
 ### 7. Share the implementation side with ui-figma
 

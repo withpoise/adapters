@@ -2,13 +2,39 @@
   "schemaVersion": 2,
   "changeId": "paper-large-screens",
   "scenarios": {
+    "scn.uipaper.565f214cc13d": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.565f214cc13d.unit",
+          "level": "unit",
+          "rationale": "The scale choice and the retry are visible through the in-process fake Paper: which scales were asked for and the size of the expected image.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts, beside the capped-screenshot test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-19",
+            "digest": "sha256:3bcaec98ffc9c0fd639e52af14749e0a51a2127eb4e10e46f41b81b6a7a2206f",
+            "via": "agent-confirmed",
+            "revision": "1f906b933d8d117f4ddd71f0500e5c363bce7c40",
+            "decision": "sha256:3f73837ee53f6eaa1478c98d2c9c1c9ab777fdc35f2caecdf5c9a5c27e4ae6e0"
+          }
+        }
+      ]
+    },
     "scn.uipaper.5f43791146ad": {
       "evidence": [
         {
           "id": "scn.uipaper.5f43791146ad.unit",
           "level": "unit",
           "rationale": "Fakes return fixed PNGs; the judgement is the kit's.",
-          "placement": "packages/ui-paper/tests/adapter.test.ts"
+          "placement": "packages/ui-paper/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-19",
+            "digest": "sha256:7b226d3bb89a0111582b3e125b2ded10142ecb1378008ecb4cae0d137f55ed70",
+            "via": "agent-confirmed",
+            "revision": "1f906b933d8d117f4ddd71f0500e5c363bce7c40",
+            "decision": "sha256:3f73837ee53f6eaa1478c98d2c9c1c9ab777fdc35f2caecdf5c9a5c27e4ae6e0"
+          }
         }
       ]
     },
@@ -18,7 +44,15 @@
           "id": "scn.uipaper.7f79a718537b.unit",
           "level": "unit",
           "rationale": "The fake design source answers a PNG and a JPEG at scale 1, which is capped below twice the node.",
-          "placement": "packages/ui-paper/tests/adapter.test.ts"
+          "placement": "packages/ui-paper/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-19",
+            "digest": "sha256:d6750c6ab089417af27b81f4aa1783de794b6d50ae815a7c7a42197f4f33d31c",
+            "via": "agent-confirmed",
+            "revision": "1f906b933d8d117f4ddd71f0500e5c363bce7c40",
+            "decision": "sha256:3f73837ee53f6eaa1478c98d2c9c1c9ab777fdc35f2caecdf5c9a5c27e4ae6e0"
+          }
         }
       ]
     },
@@ -28,17 +62,15 @@
           "id": "scn.uipaper.818c10df2d83.unit",
           "level": "unit",
           "rationale": "Schema validation in process against the pinned Stele's schemas.",
-          "placement": "packages/ui-paper/tests/conformance.test.ts"
-        }
-      ]
-    },
-    "scn.uipaper.565f214cc13d": {
-      "evidence": [
-        {
-          "id": "scn.uipaper.565f214cc13d.unit",
-          "level": "unit",
-          "rationale": "The scale choice and the retry are visible through the in-process fake Paper: which scales were asked for and the size of the expected image.",
-          "placement": "packages/ui-paper/tests/adapter.test.ts, beside the capped-screenshot test"
+          "placement": "packages/ui-paper/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-19",
+            "digest": "sha256:f2a719f81cf624b155808c03bead0dbf1b88ba00cccd88efca153b7da79f9ca5",
+            "via": "agent-confirmed",
+            "revision": "1f906b933d8d117f4ddd71f0500e5c363bce7c40",
+            "decision": "sha256:3f73837ee53f6eaa1478c98d2c9c1c9ab777fdc35f2caecdf5c9a5c27e4ae6e0"
+          }
         }
       ]
     }

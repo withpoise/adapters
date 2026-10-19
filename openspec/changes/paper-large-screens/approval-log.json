@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 3,
+  "decisions": [
+    {
+      "id": "sha256:3f73837ee53f6eaa1478c98d2c9c1c9ab777fdc35f2caecdf5c9a5c27e4ae6e0",
+      "reviewer": "jensvansteen",
+      "email": "jensvansteen@gmail.com",
+      "date": "2026-10-19",
+      "via": "agent-confirmed",
+      "revision": "1f906b933d8d117f4ddd71f0500e5c363bce7c40",
+      "scope": {
+        "kind": "change",
+        "id": "paper-large-screens"
+      },
+      "reviewDigest": "sha256:e3093871ff304390ed6dc00f9b81770846bc12acc5b756cf951c8f4fa16e1eca",
+      "entries": [
+        {
+          "id": "scn.uipaper.565f214cc13d.unit",
+          "outcome": "approved",
+          "digest": "sha256:3bcaec98ffc9c0fd639e52af14749e0a51a2127eb4e10e46f41b81b6a7a2206f",
+          "scenario": "scn.uipaper.565f214cc13d",
+          "level": "unit",
+          "rationale": "The scale choice and the retry are visible through the in-process fake Paper: which scales were asked for and the size of the expected image."
+        },
+        {
+          "id": "scn.uipaper.5f43791146ad.unit",
+          "outcome": "approved",
+          "digest": "sha256:7b226d3bb89a0111582b3e125b2ded10142ecb1378008ecb4cae0d137f55ed70",
+          "scenario": "scn.uipaper.5f43791146ad",
+          "level": "unit",
+          "rationale": "Fakes return fixed PNGs; the judgement is the kit's."
+        },
+        {
+          "id": "scn.uipaper.7f79a718537b.unit",
+          "outcome": "approved",
+          "digest": "sha256:d6750c6ab089417af27b81f4aa1783de794b6d50ae815a7c7a42197f4f33d31c",
+          "scenario": "scn.uipaper.7f79a718537b",
+          "level": "unit",
+          "rationale": "The fake design source answers a PNG and a JPEG at scale 1, which is capped below twice the node."
+        },
+        {
+          "id": "scn.uipaper.818c10df2d83.unit",
+          "outcome": "approved",
+          "digest": "sha256:f2a719f81cf624b155808c03bead0dbf1b88ba00cccd88efca153b7da79f9ca5",
+          "scenario": "scn.uipaper.818c10df2d83",
+          "level": "unit",
+          "rationale": "Schema validation in process against the pinned Stele's schemas."
+        }
+      ],
+      "scenarios": {
+        "scn.uipaper.565f214cc13d": "Capture a screen wider than Paper's scale-2 screenshot - **WHEN** a member's Paper node is a 1920 by 1080 TV screen, and another node's scale-2 screenshot comes back capped - **THEN** the TV screen's expected image is Paper's scale-1 screenshot at 1920 by 1080 from one call, and the other node's is taken again at scale 1 and judged",
+        "scn.uipaper.5f43791146ad": "Judge stories and screens - **WHEN** one story and one screen render like their Paper nodes and another of each does not - **THEN** the first two are matched, the other two mismatched with their diffs, and each screen was opened as its user at its viewport",
+        "scn.uipaper.7f79a718537b": "Report a render it cannot judge - **WHEN** Paper answers a screenshot in another format than JPEG, or smaller than the node even at scale 1 because it capped the image - **THEN** the capture is an error naming the image type or both sizes, with no judgement",
+        "scn.uipaper.818c10df2d83": "Write results that match Stele's schemas - **WHEN** the adapter discovers and captures a component set - **THEN** its inventory and result validate against Stele's schemas"
+      }
+    }
+  ]
+}

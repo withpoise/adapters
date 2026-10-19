@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "20261019T141440.476Z-ac85e69379b2",
+  "at": "2026-10-19T14:14:40.476Z",
+  "kind": "plan.approved",
+  "change": "paper-large-screens",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:e3093871ff304390ed6dc00f9b81770846bc12acc5b756cf951c8f4fa16e1eca",
+  "revision": "1f906b933d8d117f4ddd71f0500e5c363bce7c40",
+  "data": {
+    "decision": "sha256:3f73837ee53f6eaa1478c98d2c9c1c9ab777fdc35f2caecdf5c9a5c27e4ae6e0",
+    "approved": [
+      "scn.uipaper.565f214cc13d.unit",
+      "scn.uipaper.5f43791146ad.unit",
+      "scn.uipaper.7f79a718537b.unit",
+      "scn.uipaper.818c10df2d83.unit"
+    ],
+    "startImplementation": false
+  }
+}

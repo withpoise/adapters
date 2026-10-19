@@ -28,6 +28,8 @@ export function solid(width: number, height: number, rgb: [number, number, numbe
 
 /** A Paper node as the fake relay and the in-process fake serve it. */
 export interface FakeNode {
+  /** Paper's answer at a given scale, when it differs from `image`. */
+  imagesByScale?: Record<number, Screenshot>;
   width: number;
   height: number;
   worldX?: number;
@@ -95,7 +97,8 @@ export class FakePaper implements PaperDesign {
 
   screenshot(fileId: string, nodeId: string, scale?: number): Promise<Screenshot> {
     this.calls.push(`screenshot ${fileId} ${nodeId}${scale === undefined ? "" : ` @${String(scale)}`}`);
-    const image = this.nodesById[nodeId]?.image;
+    const node = this.nodesById[nodeId];
+    const image = node?.imagesByScale?.[scale ?? 2] ?? node?.image;
     return image === undefined ? Promise.reject(new Error(`no image for ${nodeId}`)) : Promise.resolve(image);
   }
 

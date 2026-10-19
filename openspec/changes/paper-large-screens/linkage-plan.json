@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "changeId": "paper-large-screens",
+  "scenarios": {
+    "scn.uipaper.5f43791146ad": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.5f43791146ad.unit",
+          "level": "unit",
+          "rationale": "Fakes return fixed PNGs; the judgement is the kit's.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.7f79a718537b": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.7f79a718537b.unit",
+          "level": "unit",
+          "rationale": "The fake design source answers a PNG and a JPEG at scale 1, which is capped below twice the node.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.818c10df2d83": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.818c10df2d83.unit",
+          "level": "unit",
+          "rationale": "Schema validation in process against the pinned Stele's schemas.",
+          "placement": "packages/ui-paper/tests/conformance.test.ts"
+        }
+      ]
+    },
+    "scn.uipaper.565f214cc13d": {
+      "evidence": [
+        {
+          "id": "scn.uipaper.565f214cc13d.unit",
+          "level": "unit",
+          "rationale": "The scale choice and the retry are visible through the in-process fake Paper: which scales were asked for and the size of the expected image.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts, beside the capped-screenshot test"
+        }
+      ]
+    }
+  }
+}

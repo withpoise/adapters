@@ -49,7 +49,7 @@ import { decode } from "jpeg-js";
 import { configFileName, loadPaperAdapterConfig, type PaperAdapterConfig } from "./config.ts";
 import { designDigest, memberSourceDigest, nodeDigest } from "./digest.ts";
 import { PaperUnavailableError, resolveRelay, StdioRelayEndpoint } from "./endpoint.ts";
-import { expectedPng } from "./image.ts";
+import { CappedScreenshotError, expectedPng, screenshotScale } from "./image.ts";
 import { checkMappingFits, type Mapping, memberPaperNodes, NODE, readMapping } from "./mapping.ts";
 import { type NodeContent, PaperClient, type PaperDesign, type PaperLocator, parsePaperLocator } from "./paper.ts";
 
@@ -434,8 +434,10 @@ async function captureOne(options: AdapterOptions, outputDir: string, wanted: Ui
 
 /**
  * Paper's screenshot of a node, which Paper answers only as a JPEG, at scale
- * 2, downscaled with a box filter to the node's size as a PNG. Another image
- * type, or an image Paper capped below twice the node, cannot be judged.
+ * 2 downscaled with a box filter to the node's size as a PNG, or at scale 1
+ * for a node too wide for Paper to return at scale 2. A scale-2 screenshot
+ * Paper capped anyway is taken again at scale 1. Another image type, or an
+ * image Paper capped even at scale 1, cannot be judged.
  *
  * @implements req.uipaper.6e04be1ba8e7 Report a render it cannot judge
  */
@@ -444,7 +446,15 @@ export async function expectedImage(paper: PaperDesign, design: DesignState, nod
   if (content === undefined) {
     throw new Error(`Paper node ${node} was not read`);
   }
-  return expectedPng(await paper.screenshot(design.locator.fileId, node), content);
+  const scale = screenshotScale(content);
+  try {
+    return expectedPng(await paper.screenshot(design.locator.fileId, node, scale), content, scale);
+  } catch (error) {
+    if (scale === 1 || !(error instanceof CappedScreenshotError)) {
+      throw error;
+    }
+    return expectedPng(await paper.screenshot(design.locator.fileId, node, 1), content, 1);
+  }
 }
 
 /**

@@ -1,6 +1,6 @@
 {
   "name": "@jensvansteen/stele-runner-maestro",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A Stele runner for React Native journeys with Maestro on the iOS simulator",
   "license": "MIT",
   "author": "Jens Van Steen <jensvansteen@icloud.com>",

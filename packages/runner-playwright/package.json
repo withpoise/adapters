@@ -1,6 +1,6 @@
 {
   "name": "@jensvansteen/stele-runner-playwright",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A Stele runner for Playwright journeys in a disposable environment",
   "license": "MIT",
   "author": "Jens Van Steen <jensvansteen@icloud.com>",

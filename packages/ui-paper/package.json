@@ -1,6 +1,6 @@
 {
   "name": "@jensvansteen/stele-ui-paper",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A Stele UI adapter with Paper as the design provider, read through Paper Desktop's MCP relay, capturing Storybook stories and screens of the running app",
   "license": "MIT",
   "author": "Jens Van Steen <jensvansteen@icloud.com>",

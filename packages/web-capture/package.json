@@ -1,6 +1,6 @@
 {
   "name": "@jensvansteen/stele-web-capture",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "The implementation side of Stele's web UI adapters: Storybook stories and running-app screens rendered with Playwright, their configuration, and the judgement against a design image",
   "license": "MIT",
   "author": "Jens Van Steen <jensvansteen@icloud.com>",

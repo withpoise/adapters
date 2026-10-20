@@ -1,6 +1,6 @@
 {
   "name": "@jensvansteen/stele-adapter-kit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Shared pieces of Stele's runner and UI adapters: Stele's runner arguments, Playwright-shaped reports, the UI adapter contract, media, image comparison, processes, and locks",
   "license": "MIT",
   "author": "Jens Van Steen <jensvansteen@icloud.com>",

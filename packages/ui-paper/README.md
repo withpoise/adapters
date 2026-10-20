@@ -83,7 +83,7 @@ The adapter exits with 3, which Stele reads as unavailable, in these cases:
 
 `npx stele-ui-paper status` exits 0 when Paper answers and 3 when it does not.
 
-Paper answers `get_screenshot` only as a JPEG. The adapter therefore asks for scale 2, decodes the JPEG, and averages each 2×2 block into one pixel. The result is a PNG at the node's size, which is judged and written as the expected image. A capture is an error rather than a judgement when Paper answers another image type, or an image smaller than twice the node because Paper capped it. The adapter never calls Paper's `export`, which writes PNGs into the user's Downloads folder.
+Paper answers `get_screenshot` only as a JPEG. The adapter therefore asks for scale 2, decodes the JPEG, and averages each 2×2 block into one pixel. The result is a PNG at the node's size, which is judged and written as the expected image. Paper returns screenshots at most 2000 pixels wide, so a node wider than 1000 pixels, such as a 1920-wide TV screen, is taken at scale 1 and used as it is, and a scale-2 screenshot that Paper caps anyway is taken again at scale 1. A capture is an error rather than a judgement when Paper answers another image type, or an image smaller than the node even at scale 1. The adapter never calls Paper's `export`, which writes PNGs into the user's Downloads folder.
 
 ## Configuration
 

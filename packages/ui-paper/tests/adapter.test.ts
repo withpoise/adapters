@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { UNAVAILABLE } from "@jensvansteen/stele-adapter-kit";
-import { capture, currentDesignDigest, discover, runRequest, status } from "../src/adapter.ts";
+import { pngSize, UNAVAILABLE } from "@jensvansteen/stele-adapter-kit";
+import { capture, currentDesignDigest, type DesignState, discover, expectedImage, runRequest, status } from "../src/adapter.ts";
 import { readMapping } from "../src/mapping.ts";
 import { nodeDigest } from "../src/digest.ts";
 import {
@@ -14,7 +14,9 @@ import {
   captureOf,
   componentMapping,
   componentNodes,
+  FakePaper,
   fakeRenderer,
+  FILE_ID,
   fixture,
   LOCATOR,
   png,
@@ -132,7 +134,7 @@ test("renders each mapped story, judges it against its Paper node, and writes th
   assert.ok(readFileSync(path.join(root, mismatched.diff.ref)).length > 0);
   const stories = calls.filter((call) => "story" in (call as object)) as { story: unknown[] }[];
   assert.deepEqual(stories[0]?.story.slice(0, 3), ["http://sb", "atoms-button--playground", { variant: "primary" }]);
-  assert.ok(paper.calls.includes("screenshot 01FAKEPAPERFILE00000000000 1-0"));
+  assert.ok(paper.calls.includes("screenshot 01FAKEPAPERFILE00000000000 1-0 @2"));
 });
 
 // @verifies scn.uipaper.5f43791146ad.unit
@@ -168,10 +170,10 @@ test("opens each mapped screen as its user at the variant viewport and judges it
 });
 
 // @verifies scn.uipaper.7f79a718537b.unit
-test("refuses to judge a screenshot Paper answered in another format than JPEG or capped below twice the node's size", async () => {
+test("refuses to judge a screenshot Paper answered in another format than JPEG or capped even at scale 1", async () => {
   const nodes = componentNodes();
   nodes["1-0"] = artboard(20, 10, "#fac42e", png(solid(40, 20, [250, 196, 46])));
-  nodes["2-0"] = artboard(460, 360, "#208ca0", shot(460, 360, [32, 140, 160], 1));
+  nodes["2-0"] = artboard(460, 360, "#208ca0", shot(230, 180, [32, 140, 160], 1));
   const { options, calls, paper } = fixture(componentMapping, nodes);
   const digest = paper.digest(["1-0", "2-0"]);
   const entries = await capture(
@@ -190,7 +192,7 @@ test("refuses to judge a screenshot Paper answered in another format than JPEG o
     ["error", "error"],
   );
   assert.match(entries[0]?.reason ?? "", /as image\/png, not the JPEG it answers/);
-  assert.match(entries[1]?.reason ?? "", /at scale 2 is 460×360, not 920×720; Paper capped it/);
+  assert.match(entries[1]?.reason ?? "", /at scale 1 is 230×180, not 460×360; Paper capped it/);
   assert.equal(entries[1]?.diff, undefined);
   assert.equal(calls.length, 0);
 });
@@ -277,6 +279,24 @@ test("declares a present, a not-applicable, and a missing Paper design, and judg
   );
   assert.deepEqual(
     paper.calls.filter((call) => call.startsWith("screenshot")),
-    ["screenshot 01FAKEPAPERFILE00000000000 4-0"],
+    ["screenshot 01FAKEPAPERFILE00000000000 4-0 @2"],
   );
+});
+
+// A 1920-wide TV screen is wider than Paper returns at scale 2, so it is taken
+// at scale 1; a screenshot Paper capped at scale 2 anyway is taken again at 1.
+// @verifies scn.uipaper.565f214cc13d.unit
+test("takes the expected image of a wide screen at scale 1, and retries a capped scale-2 screenshot at 1", async () => {
+  const tv = new FakePaper({ "9-0": artboard(1920, 1080, "#208ca0", shot(1920, 1080, [32, 140, 160], 1)) });
+  const contents = new Map([["9-0", { id: "9-0", width: 1920, height: 1080, styles: {}, jsx: "" }]]);
+  const design = { locator: { fileId: FILE_ID }, contents } as unknown as DesignState;
+  assert.deepEqual(pngSize(await expectedImage(tv, design, "9-0")), { width: 1920, height: 1080 });
+  assert.deepEqual(tv.calls, [`screenshot ${FILE_ID} 9-0 @1`]);
+
+  const capped = new FakePaper({ "8-0": { ...artboard(900, 500, "#208ca0"), imagesByScale: {
+    2: shot(450, 250, [32, 140, 160], 2), 1: shot(900, 500, [32, 140, 160], 1),
+  } } });
+  design.contents.set("8-0", { id: "8-0", width: 900, height: 500, styles: {}, jsx: "" } as never);
+  assert.deepEqual(pngSize(await expectedImage(capped, design, "8-0")), { width: 900, height: 500 });
+  assert.deepEqual(capped.calls, [`screenshot ${FILE_ID} 8-0 @2`, `screenshot ${FILE_ID} 8-0 @1`]);
 });

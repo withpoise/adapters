@@ -134,7 +134,6 @@ test("reports mapping problems Stele or Paper would refuse", () => {
   assert.deepEqual(mappingProblems(screens), [
     "Orders: key must be lowercase letters, digits and hyphens",
     "login: route must start with /",
-    "login: no Paper artboard",
     "login: duplicate key",
     "login: title is empty",
     "login: paper.mobile is not a Paper node ID",
@@ -252,4 +251,8 @@ test("allows only tools that Paper's recorded tool list marks read-only, and not
   for (const name of ["export", "export_combined_pdf", "finish_working_on_nodes"]) {
     assert.ok(byName.has(name) && !READ_TOOLS.has(name), name);
   }
+});
+
+test("accepts a planned screen with an empty design reference", () => {
+  assert.deepEqual(mappingProblems({ kind: "screens", members: [{ key: "planned", title: "Still to design", route: "/planned", paper: {}, ready: "main" }] }), []);
 });

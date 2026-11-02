@@ -129,3 +129,7 @@ pnpm --filter @jensvansteen/stele-ui-paper test:live
 ```
 
 In CI, `gh workflow run paper-live.yml` does the same on the self-hosted Mac runner, reading the file from the repository variable `STELE_UI_PAPER_LIVE_FILE`. When Paper cannot answer, or its MCP limit is reached, the run leaves a notice instead of a result.
+
+## Planned screens
+
+A screen mapping may declare `paper: {}` with its `key`, `title` and `route` before any design exists. Discovery retains it in every planned variant without a design declaration. Stele shows each gap as `missing-required` or `missing-optional` according to scope policy and emits `UI_DESIGN_MISSING` for required gaps. Add real variant references as designs become available; do not use `notApplicable` for unfinished work. The scope still needs a valid design locator and digest.

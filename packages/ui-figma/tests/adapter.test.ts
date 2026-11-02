@@ -229,3 +229,17 @@ test("preserves planned platforms in native and web results and retains the lega
     }
   }
 });
+
+// @verifies scn.plannedscreens.3b0a79544564.unit
+test("discovers planned screens without any Figma frame", async () => {
+ const mapping = { kind: "screens" as const, members: [{ key: "planned", title: "Still to design", route: "/planned", figma: {}, ready: "main" }] };
+ const { root, options } = fixture(mapping, {});
+ const variants = [{ key: "desktop", environment: {} }, { key: "mobile", environment: {} }];
+ await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("surface-set", variants)] }, options);
+ const inventory = JSON.parse(readFileSync(path.join(root, "artifacts/ui/inventories/scope.json"), "utf8"));
+ assert.equal(inventory.members.length, 1);
+ assert.equal(inventory.members[0].key, "planned");
+ assert.deepEqual(inventory.members[0].variants, { desktop: ["render"], mobile: ["render"] });
+ assert.equal(inventory.members[0].designs, undefined);
+ assert.match(inventory.members[0].sourceDigest, /^sha256:[0-9a-f]{64}$/);
+});

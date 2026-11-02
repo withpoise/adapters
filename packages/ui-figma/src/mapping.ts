@@ -129,6 +129,7 @@ export function flowSourceProblems(variant: string, source: unknown): string[] {
 }
 
 /** Problems of a mapping file's structure; empty when it is sound. */
+// @implements req.plannedscreens.4716162b9487
 export function mappingProblems(mapping: Mapping): string[] {
   if (mapping.kind === 'flow') {
     return flowMappingProblems(mapping, flowSourceProblems);
@@ -165,8 +166,8 @@ export function mappingProblems(mapping: Mapping): string[] {
     } else {
       const screen = member as ScreenMember;
       if (!screen.route.startsWith('/')) problems.push(`${member.key}: route must start with /`);
-      const frames = Object.entries(screen.figma);
-      if (frames.length === 0 && screen.notApplicable === undefined) problems.push(`${member.key}: no Figma frame`);
+      if (!isRecord(screen.figma)) problems.push(`${member.key}: figma must be an object (use {} for a planned screen)`);
+      const frames = Object.entries(screen.figma ?? {});
       for (const [variant, node] of frames) {
         if (!NODE.test(node)) problems.push(`${member.key}: figma.${variant} is not a node ID`);
       }

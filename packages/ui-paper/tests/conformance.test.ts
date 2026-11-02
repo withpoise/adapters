@@ -199,3 +199,13 @@ test("shows Stele's coverage matrix of a present, a not-applicable, and a missin
   );
   assert.equal(row?.cells[0]?.design?.locator, LOCATOR);
 });
+
+// @verifies scn.plannedscreens.3b0a79544564.integration
+test("shows wholly undesigned planned screens through pinned Stele discovery", { skip }, async () => {
+ const mapping = { kind: "screens", members: [{ key: "planned", title: "Still to design", route: "/planned", paper: {}, ready: "main" }] };
+ const { paper } = fixture(mapping, {});
+ const root = mkdtempSync(path.join(tmpdir(), "ui-paper-stele-"));
+ const scopeId = steleProject(root, { kind: "surface-set", locator: LOCATOR, digest: paper.digest([]), mapping, variants: viewports, allowedPrefix: `https://app.paper.design/file/${FILE_ID}` });
+ const shown = await discoverAndShow(root, relayEnvironment(root, paper.nodesById), scopeId);
+ assert.deepEqual(shown.designCoverage.rows.map((row) => [row.key, row.cells.map((cell) => cell.state)]), [["planned", ["missing-optional", "missing-optional"]]]);
+});

@@ -17,7 +17,6 @@ test("reports keys Stele would refuse, duplicates, and screens without a frame",
   assert.deepEqual(mappingProblems(mapping), [
     "Orders: key must be lowercase letters, digits and hyphens",
     "login: route must start with /",
-    "login: no Figma frame",
     "login: duplicate key",
     "login: title is empty",
     "login: figma.mobile is not a node ID",
@@ -38,4 +37,8 @@ test("reads a mapping and names the Figma nodes of each member", () => {
   assert.deepEqual(memberFigmaNodes(mapping, mapping.members[0] ?? assert.fail()), { desktop: "2:2", mobile: "2:3" });
   writeFileSync(path.join(root, "broken.json"), JSON.stringify({ kind: "screens", members: [{ key: "x", title: "X", route: "x", figma: {} }] }));
   assert.throws(() => readMapping(root, "broken.json"), /mapping broken.json is invalid/);
+});
+
+test("accepts a planned screen with an empty design reference", () => {
+  assert.deepEqual(mappingProblems({ kind: "screens", members: [{ key: "planned", title: "Still to design", route: "/planned", figma: {}, ready: "main" }] }), []);
 });

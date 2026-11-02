@@ -131,3 +131,7 @@ npx stele-ui-figma audit mappings/screens.json 'https://www.figma.com/design/<ke
 runs the same captures for a whole mapping outside Stele, before a mapping is approved.
 
 Seeded from a pilot project's own UI adapter; the project keeps only its mappings and configuration.
+
+## Planned screens
+
+A screen mapping may declare `figma: {}` with its `key`, `title` and `route` before any design exists. Discovery retains it in every planned variant without a design declaration. Stele shows each gap as `missing-required` or `missing-optional` according to scope policy and emits `UI_DESIGN_MISSING` for required gaps. Add real variant references as designs become available; do not use `notApplicable` for unfinished work. The scope still needs a valid design locator and digest.

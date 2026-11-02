@@ -356,3 +356,17 @@ test("the request entrypoint captures a selected native variant from a mixed sco
   assert.equal(result.captures[0].environment.platform, "ios");
   assert.equal(calls.length, 0, "the native request must not invoke the browser renderer");
 });
+
+// @verifies scn.plannedscreens.3b0a79544564.unit
+test("discovers planned screens without any Paper artboard", async () => {
+ const mapping = { kind: "screens" as const, members: [{ key: "planned", title: "Still to design", route: "/planned", paper: {}, ready: "main" }] };
+ const { root, options, paper } = fixture(mapping, {});
+ const digest = paper.digest([]);
+ await discover({ schemaVersion: 1, operation: "discover", revision: "r", scopes: [scope("surface-set", [desktop, mobile], digest)] }, options);
+ const inventory = JSON.parse(readFileSync(path.join(root, "artifacts/ui/inventories/scope.json"), "utf8"));
+ assert.equal(inventory.members.length, 1);
+ assert.equal(inventory.members[0].key, "planned");
+ assert.deepEqual(inventory.members[0].variants, { desktop: ["render"], mobile: ["render"] });
+ assert.equal(inventory.members[0].designs, undefined);
+ assert.match(inventory.members[0].sourceDigest, /^sha256:[0-9a-f]{64}$/);
+});

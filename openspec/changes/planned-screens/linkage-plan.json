@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "changeId": "planned-screens",
+  "scenarios": {
+    "scn.plannedscreens.3b0a79544564": {
+      "evidence": [
+        {
+          "id": "scn.plannedscreens.3b0a79544564.unit",
+          "level": "unit",
+          "rationale": "Direct composition or validation with local fixtures proves the state and message without an external service.",
+          "placement": "packages/ui-paper/tests/adapter.test.ts and packages/ui-figma/tests/adapter.test.ts"
+        },
+        {
+          "id": "scn.plannedscreens.3b0a79544564.integration",
+          "level": "integration",
+          "rationale": "The pinned Stele executable must preserve planned members written by the adapter.",
+          "placement": "packages/ui-paper/tests/conformance.test.ts"
+        }
+      ]
+    }
+  }
+}

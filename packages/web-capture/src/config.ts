@@ -19,7 +19,14 @@ export interface Tolerances {
   screenStructure: number;
 }
 
+export interface NativeCaptureCommand {
+  command: string[];
+  cwd: string;
+  timeoutMs: number;
+}
+
 export interface WebCaptureConfig {
+  nativeCapture?: Partial<Record<"ios" | "android", NativeCaptureCommand>>;
   storybookUrl?: string;
   appUrl?: string;
   signIn?: SignIn;
@@ -33,7 +40,7 @@ export interface WebCaptureConfig {
 }
 
 /** The fields `parseWebCaptureConfig` reads; an adapter allows these next to its own. */
-export const webCaptureFields = ["storybookUrl", "appUrl", "signIn", "hide", "busy", "tolerances", "thumbnails"] as const;
+export const webCaptureFields = ["storybookUrl", "appUrl", "signIn", "hide", "busy", "tolerances", "thumbnails", "nativeCapture"] as const;
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -81,6 +88,25 @@ export function parseWebCaptureConfig(
         throw new Error(`${name} must be an http or https URL`);
       }
       config[name] = url.replace(/\/$/, "");
+    }
+  }
+  const native = value["nativeCapture"];
+  if (native !== undefined) {
+    if (!isRecord(native)) throw new Error("nativeCapture must be an object");
+    onlyConfigFields(native, "nativeCapture", ["ios", "android"], file);
+    config.nativeCapture = {};
+    for (const platform of ["ios", "android"] as const) {
+      const hook = native[platform];
+      if (hook === undefined) continue;
+      if (!isRecord(hook)) throw new Error(`nativeCapture.${platform} must be an object`);
+      onlyConfigFields(hook, `nativeCapture.${platform}`, ["command", "cwd", "timeoutMs"], file);
+      const command = hook["command"];
+      const cwd = hook["cwd"] ?? ".";
+      const timeoutMs = hook["timeoutMs"] ?? 300000;
+      if (!Array.isArray(command) || command.length === 0 || !command.every((arg) => typeof arg === "string" && arg.length > 0)) throw new Error("nativeCapture command must be non-empty argv");
+      if (typeof cwd !== "string" || cwd.length === 0) throw new Error("nativeCapture cwd must be a directory");
+      if (typeof timeoutMs !== "number" || !Number.isSafeInteger(timeoutMs) || timeoutMs <= 0) throw new Error("nativeCapture timeoutMs must be a positive integer");
+      config.nativeCapture[platform] = { command: command as string[], cwd, timeoutMs };
     }
   }
   const signIn = value["signIn"];

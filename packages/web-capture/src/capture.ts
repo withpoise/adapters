@@ -3,6 +3,7 @@
 // write the expected, actual, and diff images. The design provider supplies
 // the expected image; everything after it is the same for every provider.
 import path from "node:path";
+import { nativeScreenshot } from "./native.ts";
 import { comparePngs, judge, pngSize, sizeMismatch, structureMismatch, type UiEnvironment, type UiResultEntry, writeMedia } from "@jensvansteen/stele-adapter-kit";
 import type { WebCaptureConfig } from "./config.ts";
 
@@ -117,6 +118,11 @@ export async function renderImplementation(
     return { actual, tolerance: component.tolerance ?? config.tolerances.component };
   }
   const screen = member.implementation;
+  if (environment.platform === "ios" || environment.platform === "android") {
+    const hook = config.nativeCapture?.[environment.platform];
+    if (hook === undefined) throw new Error(`nativeCapture.${environment.platform} is not configured`);
+    return { actual: await nativeScreenshot(hook, screen.route, variant, environment), tolerance: screen.tolerance ?? config.tolerances.screen };
+  }
   const viewport = environment.viewport;
   if (viewport === undefined) {
     throw new Error(`variant ${variant} plans no viewport`);

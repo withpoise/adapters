@@ -1,12 +1,15 @@
-# Verification and remaining gates
+# Verification — 4 November 2026
 
-- PASS: Paper package's complete Node suite, 44/44, including planned-screen discovery through the real pinned Stele executable and fake Paper relay. The returned matrix retains the screen with missing-optional cells in both variants.
-- PASS: Paper and Figma package `tsc --noEmit -p .`.
-- Figma complete suite: 30/34 passed; four existing conformance tests fail because local HTTP servers cannot bind 127.0.0.1 (EPERM). Planned-screen mapping and discovery tests pass.
-- OpenSpec proposal verification reports only pending human evidence approvals. `stele check --change planned-screens` reports pending approvals; no approvals were recorded.
-- NOT RUN: workspace pnpm verify (pnpm absent from PATH; no installation or authentication attempted). Package commands were run directly offline.
-- Before release: rerun the four Figma conformance tests and workspace gate in an environment allowing loopback listeners, and review the OpenSpec plan.
+- PASS: all six installed adapter package suites, 148/148 tests. Paper passes 44/44 including wholly undesigned discovery through pinned Stele; Figma passes 34/34 including the four formerly sandbox-blocked conformance tests. Tests use local provider fakes, not live Paper or Figma.
+- PASS: package TypeScript checks (`tsc --noEmit -p .` for each installed package).
+- PASS: `node tooling/install-stele.ts --check`: the installed artifact matches stele-spec 0.1.0-rc.15 / 7e3a5008f1f6.
+- PASS: OpenSpec strict validation, verification identities and linkage; `stele check --change planned-screens` runs 3/3 anchored tests successfully. Its only remaining errors are the two human evidence approvals. No approvals were recorded.
+- The pnpm workspace wrapper is unavailable; its installed-artifact check, package typechecks and package suites were run directly offline. Human plan approval remains with the maintainer.
 
 ## Compatibility
 
-No contract shape changes or core code imports. The existing pinned inventory schema already supports absent designs. The Paper conformance regression proves this against the installed pinned artifact; pins remain unchanged. Real Paper Desktop was not contacted. Scope-level locators and digests remain required even if no member has a frame.
+No contract shape changes or core code imports. The existing pinned inventory schema already supports absent designs. The Paper conformance regression proves this against the installed pinned artifact; pins remain unchanged. Scope-level locators and digests remain required even if no member has a frame.
+
+## Initial attempt
+
+On 2 November, the sandbox blocked four Figma conformance listeners. The 4 November rerun permits localhost test servers and resolves those failures without code changes.

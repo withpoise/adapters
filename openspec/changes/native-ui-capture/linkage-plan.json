@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 2,
+  "changeId": "native-ui-capture",
+  "scenarios": {
+    "scn.nativecapture.3d38a6d16e83": {
+      "evidence": [
+        {
+          "id": "scn.nativecapture.3d38a6d16e83.unit",
+          "level": "unit",
+          "rationale": "Exercise isolated native command execution, selection, cleanup and screenshot failures with controlled process results; a real subprocess additionally verifies PNG comparison.",
+          "placement": "packages/web-capture/tests/native.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-11-04",
+            "digest": "sha256:fde910bac0b77fe1661cc60bcfba4f9199bc89aeff90c9b093dd82480d34ea8c",
+            "via": "cli",
+            "revision": "a274037f8e2170e1603f1788459e708220e718cd",
+            "decision": "sha256:91bd627579bd1ef95f7cf25f9c6f6df3bbcf03f788e53dd9f7bb466cfbb28eb0"
+          }
+        }
+      ]
+    },
+    "scn.nativecapture.88eaa10e535c": {
+      "evidence": [
+        {
+          "id": "scn.nativecapture.88eaa10e535c.unit",
+          "level": "unit",
+          "rationale": "Exercise isolated native command execution, selection, cleanup and screenshot failures with controlled process results; a real subprocess additionally verifies PNG comparison.",
+          "placement": "packages/web-capture/tests/native.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-11-04",
+            "digest": "sha256:35029583287d96762db11e15015c94f3ff0294d8463ff2a6aeff4119568fb400",
+            "via": "cli",
+            "revision": "a274037f8e2170e1603f1788459e708220e718cd",
+            "decision": "sha256:91bd627579bd1ef95f7cf25f9c6f6df3bbcf03f788e53dd9f7bb466cfbb28eb0"
+          }
+        }
+      ]
+    }
+  }
+}

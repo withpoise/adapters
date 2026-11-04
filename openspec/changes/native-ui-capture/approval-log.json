@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:91bd627579bd1ef95f7cf25f9c6f6df3bbcf03f788e53dd9f7bb466cfbb28eb0",
+      "reviewer": "jensvansteen",
+      "date": "2026-11-04",
+      "via": "cli",
+      "revision": "a274037f8e2170e1603f1788459e708220e718cd",
+      "scope": {
+        "kind": "change",
+        "id": "native-ui-capture"
+      },
+      "reviewDigest": "sha256:17133a04ff6ee4912e8a90b9051423b84e10c426a144e9c2e681becdb1c0bda5",
+      "entries": [
+        {
+          "id": "scn.nativecapture.3d38a6d16e83.unit",
+          "outcome": "approved",
+          "digest": "sha256:fde910bac0b77fe1661cc60bcfba4f9199bc89aeff90c9b093dd82480d34ea8c",
+          "scenario": "scn.nativecapture.3d38a6d16e83",
+          "level": "unit",
+          "rationale": "Exercise isolated native command execution, selection, cleanup and screenshot failures with controlled process results; a real subprocess additionally verifies PNG comparison."
+        },
+        {
+          "id": "scn.nativecapture.88eaa10e535c.unit",
+          "outcome": "approved",
+          "digest": "sha256:35029583287d96762db11e15015c94f3ff0294d8463ff2a6aeff4119568fb400",
+          "scenario": "scn.nativecapture.88eaa10e535c",
+          "level": "unit",
+          "rationale": "Exercise isolated native command execution, selection, cleanup and screenshot failures with controlled process results; a real subprocess additionally verifies PNG comparison."
+        }
+      ],
+      "scenarios": {
+        "scn.nativecapture.3d38a6d16e83": "Capture native screen - **WHEN** a native platform command writes actual.png successfully - **THEN** that image is compared with the provider reference without requiring an HTTP app or browser viewport",
+        "scn.nativecapture.88eaa10e535c": "Reject failed producer - **WHEN** a command fails or does not write a PNG - **THEN** the capture fails without reusing old screenshots"
+      }
+    }
+  ]
+}

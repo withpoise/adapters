@@ -1,0 +1,8 @@
+# Tasks
+
+- [x] Add strict platform command configuration and isolated screenshot execution.
+- [x] Integrate native captures into existing Paper/Figma render and comparison.
+- [x] Document native test hooks, Maestro alternative and anchor setup.
+- [x] Test success, failures, isolation and platform selection; run typecheck, tests and available lint.
+
+Validation: focused capture/config/native tests pass (10/10); changed-package typechecks pass. Full web-capture: 15/16, with the localhost server denied by sandbox. Provider integration tests also hit localhost EPERM. Repository hook cannot acquire the pinned pnpm in the restricted offline environment. No separate lint script is configured; git diff --check passes and OpenSpec strict validation passes. No maintainer approvals are recorded.

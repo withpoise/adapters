@@ -27,3 +27,7 @@ consumer setup and have not been recorded by the agent.
 ## Core plan platform follow-up
 
 Stele change `ui-capture-platform` adds optional flat platform fields to defaults and variants in rc.33. The adapter already dispatches on the resolved capture environment; only its consumer documentation needs correction. Variant platform overrides defaults. The adapter runtime contract and this change's behavioral requirements and approved evidence levels remain unchanged.
+
+## Result environment follow-up
+
+Paper and Figma capture result entries must retain an explicitly requested platform (ios/android/web), including error results, instead of overwriting it with chromium. Omitted platform retains the legacy chromium fallback. Core rc.33 validates explicitly planned platforms. This repairs the existing native screenshot requirement's result provenance; its scenarios and approved evidence entries are unchanged. Provider-level regression tests use real native subprocesses to verify dispatch, request environment and reported platform together.

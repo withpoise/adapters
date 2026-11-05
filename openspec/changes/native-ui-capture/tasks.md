@@ -10,3 +10,7 @@ Validation: focused capture/config/native tests pass (10/10); changed-package ty
 - [x] Correct consumer plan examples for Stele rc.33 flat platform fields; verification: inspect README examples and retain existing adapter dispatch tests.
 
 2026-11-05 rc.33 documentation follow-up: full `pnpm verify` passes, including typechecks, package tests, conformance tests, and `stele check --all` (all 10 scopes).
+
+- [x] Preserve requested platform in Paper/Figma capture result environments; verify ios/android native hook results, explicit web, legacy fallback and error results with provider-level tests and pnpm verify.
+
+Result environment follow-up validation: `pnpm verify` passes all 10 scopes; native-ui-capture selects and passes four tests across the native helper and both providers. No evidence levels, rationale, approvals or specification wording changed.

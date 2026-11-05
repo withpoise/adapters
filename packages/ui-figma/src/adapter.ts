@@ -333,7 +333,7 @@ export async function capture(request: UiAdapterRequest, options: AdapterOptions
       designDigest: wanted.designDigest,
       inputDigest: wanted.inputDigest,
       revision: request.revision,
-      environment: { ...wanted.environment, platform: "chromium" },
+      environment: { ...wanted.environment, platform: wanted.environment.platform ?? "chromium" },
     };
     try {
       const scope = scopes.get(wanted.scope);

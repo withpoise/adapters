@@ -300,3 +300,37 @@ test("takes the expected image of a wide screen at scale 1, and retries a capped
   assert.deepEqual(pngSize(await expectedImage(capped, design, "8-0")), { width: 900, height: 500 });
   assert.deepEqual(capped.calls, [`screenshot ${FILE_ID} 8-0 @2`, `screenshot ${FILE_ID} 8-0 @1`]);
 });
+
+// @verifies scn.nativecapture.3d38a6d16e83.unit
+test("preserves planned platforms in native and web results and retains the legacy chromium fallback", async () => {
+  for (const platform of ["ios", "android", "web", undefined] as const) {
+    const { root, options, calls, paper } = fixture(screenMapping, screenNodes());
+    const digest = paper.digest(["3-0", "4-0", "5-0"]);
+    const native = platform === "ios" || platform === "android";
+    const environment = { ...(platform === undefined ? {} : { platform }), ...(native ? {} : { viewport: { width: 1440, height: 1000 } }) };
+    if (native) {
+      const image = path.join(root, "native.png");
+      writeFileSync(image, solid(40, 30, [242, 244, 246]));
+      options.config.nativeCapture = { [platform]: {
+        command: [process.execPath, "-e", "if (JSON.parse(process.env.STELE_CAPTURE_ENVIRONMENT).platform !== process.argv[2]) process.exit(11); require('node:fs').copyFileSync(process.argv[1], require('node:path').join(process.env.STELE_CAPTURE_OUTPUT, 'actual.png'))", image, platform],
+        cwd: root, timeoutMs: 30000,
+      } };
+    }
+    const [entry] = await capture({
+      schemaVersion: 1, operation: "capture", revision: "r", outputDir: "artifacts/ui/captures/run",
+      scopes: [scope("surface-set", [{ key: "desktop", environment }], digest)], captures: [captureOf("orders", "desktop", digest, environment)],
+    }, options);
+    assert.equal(entry?.status, "matched", entry?.reason);
+    assert.equal(entry.environment.platform, platform ?? "chromium");
+    assert.equal(calls.filter((call) => "screen" in (call as object)).length, native ? 0 : 1);
+    if (native) {
+      delete options.config.nativeCapture;
+      const [failed] = await capture({
+        schemaVersion: 1, operation: "capture", revision: "r", outputDir: "artifacts/ui/captures/failure",
+        scopes: [scope("surface-set", [{ key: "desktop", environment }], digest)], captures: [captureOf("orders", "desktop", digest, environment)],
+      }, options);
+      assert.equal(failed?.status, "error");
+      assert.equal(failed.environment.platform, platform);
+    }
+  }
+});

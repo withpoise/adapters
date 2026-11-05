@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { PNG } from "pngjs";
 import { nativeScreenshot } from "../src/native.ts";
 import { parseWebCaptureConfig } from "../src/config.ts";
-import { renderImplementation, judgeCapture } from "../src/capture.ts";
+import { browserScopeKinds, unreachableService, renderImplementation, judgeCapture } from "../src/capture.ts";
 
 const image = PNG.sync.write(new PNG({ width: 8, height: 8 }));
 const hook = { command: ["native-test", "literal;argument"], cwd: ".", timeoutMs: 1000 };
@@ -70,4 +70,35 @@ test("native rendering runs a real hook without browser URL or viewport and comp
       assert.ok(result.diff);
     }
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+// @verifies scn.nativecapture.3d38a6d16e83.unit
+test("native-only selections bypass HTTP even when their scope also plans web variants", async () => {
+  const scope = {
+    id: "ui.screens.0123456789ab", kind: "surface-set" as const, links: {}, behavior: [],
+    design: { provider: "file", locator: "design.png", digest: "sha256:" + "a".repeat(64) },
+    entrypoint: { kind: "app", ref: "mapping.json" }, inputDigest: "sha256:" + "b".repeat(64),
+    variants: [
+      { key: "ios", environment: { platform: "ios" } },
+      { key: "android", environment: { platform: "android" } },
+      { key: "web", environment: { platform: "web" } },
+    ],
+  };
+  const capture = (platform: string) => ({
+    id: `${scope.id}.screen.${platform}.render`, scope: scope.id, member: "screen", variant: platform,
+    kind: "render" as const, environment: { platform }, designDigest: scope.design.digest,
+    inventoryDigest: "sha256:" + "c".repeat(64), inputDigest: scope.inputDigest,
+  });
+  for (const captures of [[capture("ios")], [capture("android")], [capture("ios"), capture("android")]]) {
+    const kinds = browserScopeKinds({ scopes: [scope, { ...scope, id: "ui.other.0123456789ab" }], captures });
+    assert.deepEqual(kinds, []);
+    assert.equal(await unreachableService(kinds, {}), undefined);
+  }
+  assert.deepEqual(browserScopeKinds({ scopes: [scope], captures: [capture("ios"), capture("web")] }), ["surface-set"]);
+  assert.deepEqual(browserScopeKinds({ scopes: [scope], captures: [capture("chromium")] }), ["surface-set"]);
+  assert.deepEqual(browserScopeKinds({ scopes: [{ ...scope, kind: "component-set" }], captures: [capture("ios")] }), ["component-set"]);
+  assert.deepEqual(browserScopeKinds({ scopes: [scope] }), ["surface-set"]);
+  assert.deepEqual(browserScopeKinds({ scopes: [scope], captures: [] }), ["surface-set"]);
+  assert.deepEqual(browserScopeKinds({ scopes: [{ ...scope, variants: [] }] }), ["surface-set"]);
+  assert.deepEqual(browserScopeKinds({ scopes: [{ ...scope, variants: scope.variants.slice(0, 2) }] }), []);
 });

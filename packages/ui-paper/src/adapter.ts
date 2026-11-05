@@ -22,6 +22,7 @@ import {
   writeThumbnail,
 } from "@jensvansteen/stele-adapter-kit";
 import {
+  browserScopeKinds,
   buildFlow,
   type DesignFrame,
   type DesignMember,
@@ -520,7 +521,7 @@ export async function runRequest(
     paper = await connect(root, config, env);
     if (request.operation === "capture") {
       const unreachable = await unreachableService(
-        request.scopes.filter((scope) => scope.kind === "component-set" || scope.variants.length === 0 || scope.variants.some((variant) => variant.environment.platform !== "ios" && variant.environment.platform !== "android")).map((scope) => scope.kind),
+        browserScopeKinds(request),
         config,
       );
       if (unreachable !== undefined) {

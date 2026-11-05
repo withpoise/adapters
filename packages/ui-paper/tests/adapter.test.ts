@@ -334,3 +334,25 @@ test("preserves planned platforms in native and web results and retains the lega
     }
   }
 });
+
+test("the request entrypoint captures a selected native variant from a mixed scope without a reachable app", async () => {
+  const { root, paper, calls } = fixture(screenMapping, screenNodes());
+  const digest = paper.digest(["3-0", "4-0", "5-0"]);
+  const image = path.join(root, "native.png");
+  writeFileSync(image, solid(40, 30, [242, 244, 246]));
+  writeFileSync(path.join(root, "stele-ui-paper.json"), JSON.stringify({
+    nativeCapture: { ios: { command: [process.execPath, "-e", "require('node:fs').copyFileSync(process.argv[1], require('node:path').join(process.env.STELE_CAPTURE_OUTPUT, 'actual.png'))", image] } },
+  }));
+  writeFileSync(path.join(root, "request.json"), JSON.stringify({
+    schemaVersion: 1, operation: "capture", revision: "r", outputDir: "artifacts/ui/captures/native", result: "artifacts/ui/results.json",
+    scopes: [scope("surface-set", [{ key: "desktop", environment: { platform: "ios" } }, mobile], digest)],
+    captures: [captureOf("orders", "desktop", digest, { platform: "ios" })],
+  }));
+  const lines: string[] = [];
+  const env = { ...relayEnvironment(root, paper.nodesById), STELE_UI_APP_URL: "http://127.0.0.1:9" };
+  assert.equal(await runRequest("request.json", root, (line) => lines.push(line), env, fakeRenderer(calls)), 0, lines.join("\n"));
+  const result = JSON.parse(readFileSync(path.join(root, "artifacts/ui/results.json"), "utf8"));
+  assert.equal(result.captures[0].status, "matched");
+  assert.equal(result.captures[0].environment.platform, "ios");
+  assert.equal(calls.length, 0, "the native request must not invoke the browser renderer");
+});

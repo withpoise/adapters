@@ -31,3 +31,7 @@ Stele change `ui-capture-platform` adds optional flat platform fields to default
 ## Result environment follow-up
 
 Paper and Figma capture result entries must retain an explicitly requested platform (ios/android/web), including error results, instead of overwriting it with chromium. Omitted platform retains the legacy chromium fallback. Core rc.33 validates explicitly planned platforms. This repairs the existing native screenshot requirement's result provenance; its scenarios and approved evidence entries are unchanged. Provider-level regression tests use real native subprocesses to verify dispatch, request environment and reported platform together.
+
+## Selected-capture preflight
+
+Paper and Figma must derive browser service requirements from selected captures' resolved environments, not unselected variants of their scopes. A mixed web/native scope can therefore capture only its native variants without a running HTTP app. Component selections still require Storybook; a selected web capture still requires the app. Requests with omitted or empty capture lists retain the prior scope-variant fallback. This repairs the existing native screenshot scenario's no-HTTP requirement; its specification and approved evidence levels remain unchanged.

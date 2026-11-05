@@ -4,7 +4,7 @@
 // the expected image; everything after it is the same for every provider.
 import path from "node:path";
 import { nativeScreenshot } from "./native.ts";
-import { comparePngs, judge, pngSize, sizeMismatch, structureMismatch, type UiEnvironment, type UiResultEntry, writeMedia } from "@jensvansteen/stele-adapter-kit";
+import { comparePngs, judge, pngSize, sizeMismatch, structureMismatch, type UiAdapterRequest, type UiEnvironment, type UiResultEntry, writeMedia } from "@jensvansteen/stele-adapter-kit";
 import type { WebCaptureConfig } from "./config.ts";
 
 /** A component member's implementation: the Storybook story that renders it in the design's state. */
@@ -79,6 +79,20 @@ export async function reachable(url: string | undefined): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** Browser services needed by the selected captures, with scope variants as the legacy fallback.
+ * @implements req.nativecapture.50298ab983a1
+ */
+export function browserScopeKinds(request: Pick<UiAdapterRequest, "scopes" | "captures">): string[] {
+  const selected = request.captures !== undefined && request.captures.length > 0;
+  return request.scopes.filter((scope) => {
+    const captures = request.captures?.filter((capture) => capture.scope === scope.id) ?? [];
+    if (selected && captures.length === 0) return false;
+    if (scope.kind === "component-set") return true;
+    const environments = selected ? captures.map((capture) => capture.environment) : scope.variants.map((variant) => variant.environment);
+    return environments.length === 0 || environments.some((environment) => environment.platform !== "ios" && environment.platform !== "android");
+  }).map((scope) => scope.kind);
 }
 
 /**

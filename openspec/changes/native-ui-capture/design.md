@@ -17,9 +17,13 @@ placement templates. Colochousing must:
 5. Add screenshot code at each requested checkpoint in XCUITest/androidTest, with deterministic sign-in fixtures, theme, locale, device sizing and readiness waits. Cover all planned native members/variants, not just the example sign-in checkpoint. Never capture after app teardown or reuse a previous image.
 6. Configure `stele-swift`/`stele-kotlin` language adapters; add explicit runner `match` globs for nested XCUITest/XCTest and Android androidTest/unit-test directories; add those test folders and native implementation folders to the appropriate target `paths`. Preserve unrelated web/server entries. Runner folders come from `match`, not a `folders` property.
 7. Bind each real UI scope's `@presents` to the native surface declaration and `@captures` to the corresponding capture test method, within that scope's target paths. Retain separate planned `@verifies` anchors for behavioral evidence; these UI anchors do not resolve the 33 missing evidence links by themselves.
-8. Map native checkpoints with slash-prefixed routes (for example `/sign-in`) to the existing Paper artboards; set native variant `environment.platform` to `ios` or `android` and provide the intended device/theme/locale/fixture. Update/discover mappings and obtain required maintainer approvals before counted verification.
+8. Map native checkpoints with slash-prefixed routes (for example `/sign-in`) to the existing Paper artboards; use Stele rc.33 or later and set native variant `platform` to `ios` or `android` (or inherit it from scope `defaults`); core resolves this into adapter request `environment.platform` and provide the intended device/theme/locale/fixture. Update/discover mappings and obtain required maintainer approvals before counted verification.
 9. Use the core containing T2 (thread `01a1a66f-28ac-7e31-b4ef-255765cd095e`) for stele#177 Android instrumentation support and the documented iOS Simulator destination setup. T1 (`01a1a66f-28ac-7d60-8d67-a3c0d6bee61e`) owns discovery diagnostics and possible nested-module auto-discovery; explicit globs/paths avoid depending on automatic discovery.
 10. Run both project hooks on SDK-equipped hosts, then Stele UI discovery/capture and full verification. Review actual/reference/diff media for all planned captures; this adapter's subprocess tests do not establish that Colochousing's 74 captures pass.
 
 The two T3 evidence-plan approvals remain for jensvs. They are unrelated to
 consumer setup and have not been recorded by the agent.
+
+## Core plan platform follow-up
+
+Stele change `ui-capture-platform` adds optional flat platform fields to defaults and variants in rc.33. The adapter already dispatches on the resolved capture environment; only its consumer documentation needs correction. Variant platform overrides defaults. The adapter runtime contract and this change's behavioral requirements and approved evidence levels remain unchanged.

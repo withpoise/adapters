@@ -27,7 +27,25 @@ In `stele-ui-paper.json` (or `stele-ui-figma.json`), configure platform hooks:
 
 Keep the existing `kind: "screens"` mapping: `route` is the native checkpoint
 name (for example `/sign-in`), and `paper` still maps variant keys to artboards.
-Set each native variant's `environment.platform` to `ios` or `android`.
+With Stele **0.1.0-rc.33 or later**, set `platform` directly on each native
+variant in `ui-verification-plan.json`, or on its scope's `defaults`:
+
+```json
+{
+  "defaults": { "platform": "ios", "theme": "light" },
+  "variants": [
+    { "key": "ios-light" },
+    { "key": "android-light", "platform": "android" }
+  ]
+}
+```
+
+A variant's platform overrides the default. Stele resolves the value into the
+capture request's `environment.platform`, which this adapter reads. The plan
+variant itself uses flat fields; a nested `environment` object is invalid.
+Accepted planned platforms are `web`, `ios`, and `android`. Omitting platform
+preserves existing web dispatch and core digests. Adding or changing an effective
+platform requires renewed UI mapping approval and capture.
 Web variants retain their HTTP routes and browser capture. Native renders do
 not require an app URL or viewport. Component captures remain Storybook based;
 native recordings are not supported by these hooks.
@@ -188,7 +206,7 @@ A copyable `ui/auth-screens.json` skeleton is:
 
 Use real Paper node IDs. Point the existing UI plan's entrypoint `ref` at this
 mapping. For a scope targeted at `ios`, plan an `ios-light` variant with
-`environment: { "platform": "ios", "theme": "light" }`; for its Android
+`{ "key": "ios-light", "platform": "ios", "theme": "light" }`; for its Android
 scope use `android-light` with `platform: "android"`. Preserve the approved
 scope IDs and design digests; mapping changes go through normal discovery and
 maintainer review. Do not invent new IDs to silence missing-anchor errors.

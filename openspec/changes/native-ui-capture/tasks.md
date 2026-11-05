@@ -6,3 +6,7 @@
 - [x] Test success, failures, isolation and platform selection; run typecheck, tests and available lint.
 
 Validation: focused capture/config/native tests pass (10/10); changed-package typechecks pass. Full web-capture: 15/16, with the localhost server denied by sandbox. Provider integration tests also hit localhost EPERM. Repository hook cannot acquire the pinned pnpm in the restricted offline environment. No separate lint script is configured; git diff --check passes and OpenSpec strict validation passes. No maintainer approvals are recorded.
+
+- [x] Correct consumer plan examples for Stele rc.33 flat platform fields; verification: inspect README examples and retain existing adapter dispatch tests.
+
+2026-11-05 rc.33 documentation follow-up: full `pnpm verify` passes, including typechecks, package tests, conformance tests, and `stele check --all` (all 10 scopes).

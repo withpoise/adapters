@@ -14,3 +14,7 @@ Validation: focused capture/config/native tests pass (10/10); changed-package ty
 - [x] Preserve requested platform in Paper/Figma capture result environments; verify ios/android native hook results, explicit web, legacy fallback and error results with provider-level tests and pnpm verify.
 
 Result environment follow-up validation: `pnpm verify` passes all 10 scopes; native-ui-capture selects and passes four tests across the native helper and both providers. No evidence levels, rationale, approvals or specification wording changed.
+
+- [x] Check browser availability only for selected captures; verify native-only selections in mixed scopes, web/component requirements, omitted/empty capture fallback and pnpm verify.
+
+Selected-capture preflight validation: `pnpm verify` passes all 10 scopes. Unit cases cover mixed native/web scopes, unselected scopes, components, legacy and empty requests. A Paper runRequest test runs the native subprocess with an unreachable app URL, returns matched platform=ios, and invokes no browser renderer.

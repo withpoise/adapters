@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:416398470e6049d969fd72fdb82edf3cb1df940ae29c46d85c27e4a140140975",
+      "reviewer": "jensvs",
+      "date": "2026-11-13",
+      "via": "agent-confirmed",
+      "revision": "d40ef4c7ec6fcc7f5161f4c7b09b8e474df3ce41",
+      "scope": {
+        "kind": "change",
+        "id": "planned-screens"
+      },
+      "reviewDigest": "sha256:5e2e795f00e882c7abb99eb79fc2502c7239c9855f35fb1600c19e1d0536ad1e",
+      "entries": [
+        {
+          "id": "scn.plannedscreens.3b0a79544564.unit",
+          "outcome": "approved",
+          "digest": "sha256:c178a507c2ac9b4b082158ed6117e929f11bc5fd92d8a7626159ea56ead4f178",
+          "scenario": "scn.plannedscreens.3b0a79544564",
+          "level": "unit",
+          "rationale": "Direct composition or validation with local fixtures proves the state and message without an external service."
+        },
+        {
+          "id": "scn.plannedscreens.3b0a79544564.integration",
+          "outcome": "approved",
+          "digest": "sha256:8d9511333f2f522f853830a09ebcbb54eed375c2291125a17a8882623ef3489c",
+          "scenario": "scn.plannedscreens.3b0a79544564",
+          "level": "integration",
+          "rationale": "The pinned Stele executable must preserve planned members written by the adapter."
+        }
+      ],
+      "scenarios": {
+        "scn.plannedscreens.3b0a79544564": "Discover empty design references - **WHEN** a screen is planned with an empty design reference - **THEN** it remains visible as missing in each applicable variant according to scope policy"
+      }
+    }
+  ]
+}

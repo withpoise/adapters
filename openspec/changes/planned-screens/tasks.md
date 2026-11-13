@@ -4,4 +4,4 @@
 - [x] 1.2 Add regression tests.
 - [x] 1.3 Run offline verification and record limitations in verification.md.
 - [x] 1.4 Complete the previously sandbox-blocked package/browser verification and visual evidence where applicable.
-- [ ] 1.5 Maintainer reviews and approves planned evidence levels.
+- [x] 1.5 jensvs approved the planned evidence levels on 13 November 2026; record through Stele with the shown digest.

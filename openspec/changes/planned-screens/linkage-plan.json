@@ -8,13 +8,29 @@
           "id": "scn.plannedscreens.3b0a79544564.unit",
           "level": "unit",
           "rationale": "Direct composition or validation with local fixtures proves the state and message without an external service.",
-          "placement": "packages/ui-paper/tests/adapter.test.ts and packages/ui-figma/tests/adapter.test.ts"
+          "placement": "packages/ui-paper/tests/adapter.test.ts and packages/ui-figma/tests/adapter.test.ts",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-13",
+            "digest": "sha256:c178a507c2ac9b4b082158ed6117e929f11bc5fd92d8a7626159ea56ead4f178",
+            "via": "agent-confirmed",
+            "revision": "d40ef4c7ec6fcc7f5161f4c7b09b8e474df3ce41",
+            "decision": "sha256:416398470e6049d969fd72fdb82edf3cb1df940ae29c46d85c27e4a140140975"
+          }
         },
         {
           "id": "scn.plannedscreens.3b0a79544564.integration",
           "level": "integration",
           "rationale": "The pinned Stele executable must preserve planned members written by the adapter.",
-          "placement": "packages/ui-paper/tests/conformance.test.ts"
+          "placement": "packages/ui-paper/tests/conformance.test.ts",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-13",
+            "digest": "sha256:8d9511333f2f522f853830a09ebcbb54eed375c2291125a17a8882623ef3489c",
+            "via": "agent-confirmed",
+            "revision": "d40ef4c7ec6fcc7f5161f4c7b09b8e474df3ce41",
+            "decision": "sha256:416398470e6049d969fd72fdb82edf3cb1df940ae29c46d85c27e4a140140975"
+          }
         }
       ]
     }

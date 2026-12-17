@@ -6,19 +6,21 @@ name: Release
 # must be on main. A prerelease publishes under the dist-tag `next`, any other
 # version under `latest`. Nothing is published to npmjs.
 #
-# It runs on the maintainer's Mac (the self-hosted runner labelled stele-mac),
-# which costs no Actions minutes and already runs the full gate. Publishing
-# uses only this workflow's GITHUB_TOKEN with packages: write; the pinned
-# Stele is installed with STELE_RELEASE_TOKEN, as in CI. After publishing, it
-# fails unless every public package is private on GitHub Packages.
+# To retry an existing tag, dispatch this workflow from main. The runner
+# checks out the tag before installing dependencies or running package code.
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to publish
+        required: true
+        type: string
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
   group: ${{ github.workflow }}
@@ -27,6 +29,9 @@ concurrency:
 jobs:
   publish:
     name: Publish to GitHub Packages
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     runs-on: [self-hosted, stele-mac]
     steps:
       - name: Add Homebrew to the Mac runner's PATH for gh
@@ -37,7 +42,13 @@ jobs:
       - name: Require a tagged commit on main
         run: |
           git fetch --quiet origin main
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          [[ "$RELEASE_TAG" =~ ^v[0-9][0-9A-Za-z.+-]*$ ]]
+          commit=$(git rev-parse --verify "refs/tags/${RELEASE_TAG}^{commit}")
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$commit" == "$GITHUB_SHA" ]]
+          fi
+          git merge-base --is-ancestor "$commit" origin/main
+          git checkout --detach "$commit"
       - uses: pnpm/action-setup@v6
         with:
           # Its default, ~/setup-pnpm, is shared by every runner on the Mac,
@@ -78,21 +89,18 @@ jobs:
         # A separate assignment, so a refused tag fails the step instead of
         # leaving an empty dist-tag.
         run: |
-          dist_tag=$(node tooling/release.ts --tag "$GITHUB_REF_NAME")
+          dist_tag=$(node tooling/release.ts --tag "$RELEASE_TAG")
           echo "dist_tag=$dist_tag" >> "$GITHUB_OUTPUT"
       # Each package's prepack builds its dist/ first. pnpm skips private
       # packages and versions the registry already holds, so a re-run after a
       # partial failure publishes only what is missing.
       - name: Publish every public package
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
           DIST_TAG: ${{ steps.channel.outputs.dist_tag }}
         run: pnpm -r publish --no-git-checks --tag "$DIST_TAG" --registry https://npm.pkg.github.com
-      # The packages must stay private. A package linked to this private
-      # repository inherits its visibility; this fails the release, naming
-      # the package, if any is not private or its visibility cannot be read.
-      # packages: write includes the read this needs.
+      # The packages belong to @jensvansteen, outside the workflow repository's owner.
       - name: Require every published package to be private
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
         run: node tooling/release.ts --check-private

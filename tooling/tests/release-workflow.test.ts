@@ -35,27 +35,34 @@ function stepIndex(pattern: RegExp): number {
 }
 
 // @verifies scn.packagedistribution.ab98daa78f87.unit
-test("the release runs only for version tags and publishes only to GitHub Packages with its own token", () => {
-  // Only a pushed v* tag starts it.
-  assert.deepEqual(block("on").trim().split("\n").map((line) => line.trim()), ["push:", "tags:", '- "v*"']);
-  // Its token may write packages and read the repository, nothing else.
-  assert.deepEqual(block("permissions").trim().split("\n").map((line) => line.trim()).sort(), ["contents: read", "packages: write"]);
+test("the release verifies a pushed or existing tag and limits the package secret to publishing and privacy checks", () => {
+  assert.match(block("on"), /push:\n    tags:\n      - "v\*"/u);
+  assert.match(block("on"), /workflow_dispatch:\n    inputs:\n      tag:/u);
+  assert.match(code, /github.ref == 'refs\/heads\/main'/u);
+  assert.match(code, /RELEASE_TAG: \$\{\{ inputs.tag \|\| github.ref_name \}\}/u);
+  assert.equal(block("permissions").trim(), "contents: read");
+  assert.equal(code.match(/secrets\.STELE_PACKAGES_TOKEN/gu)?.length, 2);
+  assert.doesNotMatch(code, /secrets\.GITHUB_TOKEN/u);
+  assert.match(code, /GH_TOKEN: \$\{\{ secrets\.STELE_RELEASE_TOKEN \}\}/u);
   // On the maintainer's Mac, never a hosted macOS runner.
   assert.match(code, /runs-on: \[self-hosted, stele-mac\]/u);
   assert.doesNotMatch(code, /macos-/u);
 
-  const onMain = stepIndex(/git merge-base --is-ancestor "\$GITHUB_SHA" origin\/main/u);
+  const onMain = stepIndex(/git merge-base --is-ancestor "\$commit" origin\/main/u);
+  const guard = steps[onMain] ?? "";
+  assert.match(guard, /git rev-parse --verify "refs\/tags\/\$\{RELEASE_TAG\}\^\{commit\}"/u);
+  assert.match(guard, /git checkout --detach "\$commit"/u);
+  assert.match(guard, /"\$commit" == "\$GITHUB_SHA"/u);
   const verify = stepIndex(/run: pnpm verify$/mu);
-  const channel = stepIndex(/node tooling\/release\.ts --tag "\$GITHUB_REF_NAME"/u);
+  const channel = stepIndex(/node tooling\/release\.ts --tag "\$RELEASE_TAG"/u);
   const publish = stepIndex(/pnpm -r publish/u);
   const privacy = stepIndex(/run: node tooling\/release\.ts --check-private$/mu);
   assert.ok(onMain < verify && verify < channel && channel < publish && publish < privacy, "main guard, full checks, tag check, publish, then the privacy check");
   assert.equal(steps.filter((step) => /pnpm -r publish|npm publish/u.test(step)).length, 1, "one publishing step");
-  // The privacy check reads with the workflow's own token, whose packages: write includes reading.
-  assert.match(steps[privacy] ?? "", /GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/u);
+  assert.match(steps[privacy] ?? "", /GH_TOKEN: \$\{\{ secrets\.STELE_PACKAGES_TOKEN \}\}/u);
 
   const publishing = steps[publish] ?? "";
-  assert.match(publishing, /NODE_AUTH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/u);
+  assert.match(publishing, /NODE_AUTH_TOKEN: \$\{\{ secrets\.STELE_PACKAGES_TOKEN \}\}/u);
   assert.match(publishing, /--tag "\$DIST_TAG"/u);
   assert.match(publishing, /DIST_TAG: \$\{\{ steps\.channel\.outputs\.dist_tag \}\}/u);
   assert.match(publishing, /--registry https:\/\/npm\.pkg\.github\.com$/mu);

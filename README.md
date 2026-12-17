@@ -33,7 +33,11 @@ Every public package moves in lockstep. To release, set every package under `pac
 git tag v0.2.0-rc.1 && git push origin v0.2.0-rc.1
 ```
 
-`.github/workflows/release.yml` then runs on the Mac runner: it refuses a tagged commit that is not on `main`, runs `pnpm verify`, refuses the tag unless every public package carries its version (`node tooling/release.ts --tag <tag>`), and publishes every public package to GitHub Packages with the workflow's `GITHUB_TOKEN`. A prerelease goes to the dist-tag `next`, any other version to `latest`. Then it fails the release, naming the package, if any published package is not private on GitHub Packages; each package's `repository` links it to this private repository, whose visibility it inherits. Each package builds its `dist/` when packed. If GitHub refuses a package's first publish, link the package to this repository once in its settings and re-run the workflow; versions already published are skipped.
+The release workflow verifies that the tagged commit is on `main`, runs `pnpm verify`, and checks every public package version against the tag. It publishes to GitHub Packages under `next` for prereleases and `latest` for stable versions. It then verifies that every package is private.
+
+Set the Actions secret `STELE_PACKAGES_TOKEN` to a classic token with package read and write access for the `@jensvansteen` packages. Only the publish and privacy steps use it. The separate `STELE_RELEASE_TOKEN` downloads the pinned core release.
+
+To retry an existing tag with the current workflow, run `gh workflow run release.yml --repo stele-build/stele-adapters --ref main -f tag=v0.1.3` with the intended tag. This checks out the tagged commit and skips versions already published. Use the current release tag to avoid moving a dist-tag back to an older version.
 
 ## Contracts
 

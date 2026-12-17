@@ -61,3 +61,8 @@ Proposed, awaiting approval.
 | Publish only to GitHub Packages with the workflow's token | unit | `scn.packagedistribution.ab98daa78f87.unit` | `tooling/tests/release-workflow.test.ts` | Publishing for real is excluded; reading the workflow is the lowest level that shows its trigger, guard, order, permissions, token, and registry. |
 | The documented `.npmrc` resolves the scope to GitHub Packages | integration | `scn.packagedistribution.e238eca0ddd2.integration` | `tooling/tests/distribution.test.ts` | The risk is a snippet the package manager reads differently than intended; running `pnpm config get` against the README's snippet shows how it resolves. |
 | Pin core's renamed package | unit | `scn.packagedistribution.898b44331206.unit` | `tooling/tests/pin.test.ts`, beside the existing pin tests | Pin parsing and the installed-version message are pure functions already tested there. |
+
+
+## Release after the repository transfer
+
+The repository moved to stele-build while the private packages stayed under @jensvansteen. The original workflow token received HTTP 403. The release now uses STELE_PACKAGES_TOKEN for publishing and checking visibility, with read-only repository permissions for checkout. A manual retry on main resolves an existing version tag to its commit, verifies ancestry, and checks out that commit before running the same release checks. This supersedes the original credential and retry details in decision 5.

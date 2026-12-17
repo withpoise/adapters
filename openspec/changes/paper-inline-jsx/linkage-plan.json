@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "changeId": "paper-inline-jsx",
+  "scenarios": {
+    "scn.papermcptools.0b1f3c0de9bf": {
+      "evidence": [
+        {
+          "id": "scn.papermcptools.0b1f3c0de9bf.unit",
+          "level": "unit",
+          "rationale": "A strict stdio relay observes the exact arguments and replays unchanged JSX for comparison with the previous digest.",
+          "placement": "packages/ui-paper/tests/paper.test.ts beside the relay handshake test"
+        }
+      ]
+    }
+  }
+}

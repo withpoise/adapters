@@ -8,7 +8,7 @@ What Paper offers, checked against Paper Desktop on 2026-09-30:
 - There is no cloud or REST API, no file version, and no history.
 - Every file-scoped tool answers two content items. The first is a text header `{"file":{"id","name"},"contentHash":{"tokens":"<fnv hex>"}}`, and the payload follows it. A failure answers `isError: true` with a text reason, such as "Cannot screenshot a page root node. Screenshot an artboard instead; …".
 - `get_basic_info` answers `{fileName, pageName, pageId, url: "https://app.paper.design/file/<fileId>/<pageId>", rootNodeId: "root_node_<pageId>", nodeCount, artboardCount, artboards: […], pages: [{id, name, isActive}], fontFamilies, tokens: {items}}`.
-- `get_node_info` answers `{id, name, component, width, height, worldX, worldY, x, y, isVisible, isLocked, parentId, childIds, childCount, artboardId, textContent}`. Positions and sizes are `null` when layout decides them and the page is not measured.
+- `get_node_info` takes `nodeIds` and answers with a `nodes` array of `{id, name, component, width, height, worldX, worldY, x, y, isVisible, isLocked, parentId, childIds, childCount, artboardId, textContent}`. Positions and sizes are `null` when layout decides them and the page is not measured.
 - `get_jsx` answers the JSX as plain text, and `get_computed_styles` answers `{styles: {<nodeId>: {…css}}}`.
 - The only file available locally was empty. A screenshot and the JSX of a real artboard are therefore still unobserved. Paper's tool description says a screenshot is "base64-encoded" and "automatically capped to fit API size limits".
 - Paper's roadmap lists "MCP server" as done and names no remote MCP.
@@ -52,7 +52,7 @@ Paper has no version to pin, so `sha256(locator)` would never change when the de
 - **Node digest.** For each node the digest reads three answers:
   - the size from `get_node_info` (`width`, `height`);
   - the root's `get_computed_styles` without its placement properties (`position`, `left`, `top`, `right`, `bottom`, `inset`, `translate`, `transform` of the root only);
-  - the `get_jsx` text in `inline-styles` format, with line endings normalized and the same placement properties removed from the root element's `style`.
+  - the `get_jsx` text requested with `styles: "inline"`, with line endings normalized and the same placement properties removed from the root element's `style`.
 
   These are serialized as canonical JSON with sorted keys and no whitespace, and hashed with SHA-256. Descendants keep their positions, because layout inside a design is content. Names, lock state, and world coordinates are left out.
 - **Member source digest.** This is the SHA-256 of canonical JSON of `{variant: nodeDigest}`, with `*` as the key for a component.
@@ -69,7 +69,7 @@ Paper has no version to pin, so `sha256(locator)` would never change when the de
 
 ### 5. Expected images from Paper's JPEG screenshot
 
-The live check against Paper Desktop (fixture file `Stele-test`, artboard `1-0`, 318×338) showed that `get_screenshot` always answers `{type: "image", data, mimeType: "image/jpeg"}`. It takes only `fileId`, `nodeId`, and `scale`, so there is no way to ask for a PNG. The adapter therefore:
+The live check against Paper Desktop (fixture file `Stele-test`, artboard `1-0`, 318×338) showed that `get_screenshot` always answers `{type: "image", data, mimeType: "image/jpeg"}`. It takes `fileId`, `nodeId`, `scale`, and an optional `region`, so there is no way to ask for a PNG. The adapter therefore:
 
 - asks for `get_screenshot(fileId, nodeId, scale: 2)`;
 - decodes the JPEG with `jpeg-js` (0.4.4, pure JavaScript, pinned exactly);

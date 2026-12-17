@@ -3,6 +3,7 @@
 // mappings.
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
+import { nodeDigest } from "../src/digest.ts";
 import type { PaperEndpoint } from "../src/endpoint.ts";
 import path from "node:path";
 import { test } from "node:test";
@@ -19,6 +20,22 @@ function relayLog(root: string): { method: string; name?: string; arguments?: Re
     .split("\n")
     .map((line) => JSON.parse(line) as { method: string; name?: string });
 }
+
+// @verifies scn.papermcptools.0b1f3c0de9bf.unit
+test("preserves the 0.1.2 node digest with Paper's current inline JSX arguments", async () => {
+  const { root, paper } = fixture(componentMapping, componentNodes());
+  const client = new PaperClient(await StdioRelayEndpoint.start(RELAY, relayEnvironment(root, paper.nodesById)));
+  try {
+    const node = (await client.nodes(FILE_ID, ["1-0"])).get("1-0");
+    assert.ok(node);
+    assert.equal(node.jsx, paper.nodesById["1-0"]?.jsx);
+    assert.equal(nodeDigest(node), "sha256:f7696a614549bed9dab357de8577d6781386d7d974239d61e258ce1c0cb825b5");
+    assert.deepEqual(relayLog(root).find((entry) => entry.name === "get_jsx")?.arguments, { fileId: FILE_ID, nodeId: "1-0", styles: "inline" });
+    await assert.rejects(client.call("get_jsx", { fileId: FILE_ID, nodeId: "1-0", format: "inline-styles" }), /Unrecognized key.*format/);
+  } finally {
+    await client.close();
+  }
+});
 
 // @verifies scn.uipaper.065c5b0bdb25.unit
 test("starts the configured relay with mcp, initializes the session, and reads the file's nodes through it", async () => {

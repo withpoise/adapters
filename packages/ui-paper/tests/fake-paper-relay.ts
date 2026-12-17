@@ -53,12 +53,27 @@ const text = (value: string) => ({ type: "text", text: value });
 const json = (value: unknown) => text(JSON.stringify(value, null, 2));
 const failure = (message: string) => ({ content: [text(message)], isError: true });
 
+// Argument names from Paper Desktop tools/list. Keep the legacy listing for fallback tests.
+const allowedKeys: Record<string, string[]> = {
+  list_resources: ["limit", "includeArchived", "parentId"],
+  list_files: ["limit"],
+  open_file: ["fileId", "pageId"],
+  get_basic_info: ["fileId", "pageId"],
+  get_node_info: ["fileId", "nodeIds"],
+  get_computed_styles: ["fileId", "nodeIds"],
+  get_jsx: ["fileId", "nodeId", "styles", "includeRootPositioning", "expandInstances"],
+  get_screenshot: ["fileId", "nodeId", "scale", "region"],
+};
+
 function call(name: string, args: Record<string, unknown>): object {
   if (design.notRunning === true) {
     return failure("Paper Desktop isn't running. Tell the user to open it, then end your turn. Don't launch Paper Desktop yourself.");
   }
   if (design.limitReached === true) {
     return failure("Weekly MCP limit reached. It resets in 3 days. Upgrade to Paper Pro to continue.");
+  }
+  for (const key of Object.keys(args)) {
+    if (!allowedKeys[name]?.includes(key)) return failure(`Invalid arguments for tool ${name}: Unrecognized key: "${key}"`);
   }
   const listing = design.listing ?? "current";
   if (name === "list_resources" || name === "list_files") {
@@ -98,19 +113,22 @@ function call(name: string, args: Record<string, unknown>): object {
       };
     }
     case "get_node_info": {
-      const rootOf = /^root_node_(.+)$/.exec(String(args["nodeId"]))?.[1];
+      const ids = args["nodeIds"];
+      if (!Array.isArray(ids) || ids.length !== 1 || typeof ids[0] !== "string") return failure("Expected one node ID in nodeIds");
+      const nodeId = ids[0];
+      const rootOf = /^root_node_(.+)$/.exec(nodeId)?.[1];
       if (rootOf !== undefined) {
         const childIds = Object.entries(design.nodes)
           .filter(([, found]) => found.page === rootOf)
           .map(([id]) => id);
-        return { content: [header, json({ id: args["nodeId"], name: "Page", component: "Root", width: null, height: null, worldX: null, worldY: null, isVisible: true, childIds, childCount: childIds.length })] };
+        return { content: [header, json({ nodes: [{ id: nodeId, name: "Page", component: "Root", width: null, height: null, worldX: null, worldY: null, isVisible: true, childIds, childCount: childIds.length }] })] };
       }
-      const found = node(args["nodeId"]);
-      if (found === undefined) return failure(`Node ${String(args["nodeId"])} not found`);
+      const found = node(nodeId);
+      if (found === undefined) return failure(`Node ${nodeId} not found`);
       return {
         content: [
           header,
-          json({ id: args["nodeId"], name: found.name ?? "Artboard", component: "Frame", width: found.width, height: found.height, worldX: found.worldX ?? 0, worldY: found.worldY ?? 0, x: found.worldX ?? 0, y: found.worldY ?? 0, isVisible: found.hidden !== true, isLocked: false, parentId: `root_node_${found.page ?? "p-1-0"}`, childIds: [], childCount: 0, artboardId: args["nodeId"], textContent: null }),
+          json({ nodes: [{ id: nodeId, name: found.name ?? "Artboard", component: "Frame", width: found.width, height: found.height, worldX: found.worldX ?? 0, worldY: found.worldY ?? 0, x: found.worldX ?? 0, y: found.worldY ?? 0, isVisible: found.hidden !== true, isLocked: false, parentId: `root_node_${found.page ?? "p-1-0"}`, childIds: [], childCount: 0, artboardId: nodeId, textContent: null }] }),
         ],
       };
     }

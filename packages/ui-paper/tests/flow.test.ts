@@ -79,10 +79,10 @@ test("takes a Paper page's visible artboards in reading order, through Paper's r
   const tools = readFileSync(path.join(root, "relay.log"), "utf8")
     .trim()
     .split("\n")
-    .map((line) => JSON.parse(line) as { method: string; name?: string; arguments?: { nodeId?: string } })
+    .map((line) => JSON.parse(line) as { method: string; name?: string; arguments?: { nodeIds?: string[] } })
     .filter((entry) => entry.method === "tools/call");
   assert.ok(tools.every((entry) => READ_TOOLS.has(entry.name ?? "")));
-  assert.ok(tools.some((entry) => entry.name === "get_node_info" && entry.arguments?.nodeId === "root_node_p-1"));
+  assert.ok(tools.some((entry) => entry.name === "get_node_info" && entry.arguments?.nodeIds?.[0] === "root_node_p-1"));
 });
 
 // @verifies scn.designflows.17e0873cfff0.unit.2

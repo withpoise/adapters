@@ -238,6 +238,7 @@ export class PaperClient implements PaperDesign {
     this.opened.add(fileId);
   }
 
+  /** @implements req.papermcptools.20469fe09455 Read measured nodes through current Paper tools */
   async nodes(fileId: string, ids: readonly string[]): Promise<Map<string, NodeContent>> {
     await this.ensureOpen(fileId);
     const unique = [...new Set(ids)];
@@ -253,7 +254,7 @@ export class PaperClient implements PaperDesign {
       if (typeof info.width !== "number" || typeof info.height !== "number") {
         throw new Error(`Paper has not measured node ${id}: open its page in Paper Desktop`);
       }
-      const jsx = textOf((await this.call("get_jsx", { fileId, nodeId: id, format: "inline-styles" })).items);
+      const jsx = textOf((await this.call("get_jsx", { fileId, nodeId: id, styles: "inline" })).items);
       result.set(id, { id, width: info.width, height: info.height, styles: styles.styles?.[id] ?? {}, jsx });
     }
     return result;
@@ -266,7 +267,12 @@ export class PaperClient implements PaperDesign {
     if (known !== undefined) {
       return known;
     }
-    const info = parseJson(textOf((await this.call("get_node_info", { fileId, nodeId })).items), "get_node_info") as NodeInfo;
+    const { items } = await this.call("get_node_info", { fileId, nodeIds: [nodeId] });
+    const answer = parseJson(textOf(items), "get_node_info") as { nodes?: (NodeInfo & { id: string })[] };
+    const info = answer.nodes?.find((node) => node.id === nodeId);
+    if (info === undefined) {
+      throw new Error(`Paper returned no information for node ${nodeId}`);
+    }
     this.infos.set(key, info);
     return info;
   }

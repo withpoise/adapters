@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:6e2e7b10125afe81a9148360887ce0f2ee81c5431a212922eb43e4928f066d16",
+      "reviewer": "jensvansteen",
+      "date": "2026-12-17",
+      "via": "agent-confirmed",
+      "revision": "1e5877df4717c99dfc7e16957ccd266c2f20f2ab",
+      "scope": {
+        "kind": "change",
+        "id": "paper-inline-jsx"
+      },
+      "reviewDigest": "sha256:4fe7ff78a80df18d8ec02e11e9b9856b7176f1e3c7805e261b372102e3dde718",
+      "entries": [
+        {
+          "id": "scn.papermcptools.0b1f3c0de9bf.unit",
+          "outcome": "approved",
+          "digest": "sha256:f770d6b1542508d5ca84f7ebeea50ccc79a6456c5d778fbec84e30229b49e09e",
+          "scenario": "scn.papermcptools.0b1f3c0de9bf",
+          "level": "unit",
+          "rationale": "A strict stdio relay observes the exact arguments and replays unchanged JSX for comparison with the previous digest."
+        }
+      ],
+      "scenarios": {
+        "scn.papermcptools.0b1f3c0de9bf": "Preserve the digest of unchanged inline JSX - **WHEN** a strict Paper relay serves the same measured node, styles and inline JSX as in 0.1.2 - **THEN** the relay accepts the node and JSX requests and the node digest matches 0.1.2"
+      }
+    }
+  ]
+}

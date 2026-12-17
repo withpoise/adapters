@@ -29,6 +29,8 @@ jobs:
     name: Publish to GitHub Packages
     runs-on: [self-hosted, stele-mac]
     steps:
+      - name: Add Homebrew to the Mac runner's PATH for gh
+        run: echo /opt/homebrew/bin >> "$GITHUB_PATH"
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0

@@ -54,6 +54,8 @@ jobs:
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
     runs-on: [self-hosted, stele-mac]
     steps:
+      - name: Add Homebrew to the Mac runner's PATH for gh
+        run: echo /opt/homebrew/bin >> "$GITHUB_PATH"
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
@@ -92,6 +94,8 @@ jobs:
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
     runs-on: [self-hosted, stele-mac]
     steps:
+      - name: Add Homebrew to the Mac runner's PATH for gh
+        run: echo /opt/homebrew/bin >> "$GITHUB_PATH"
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:

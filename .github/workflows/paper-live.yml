@@ -28,6 +28,8 @@ jobs:
     env:
       STELE_UI_PAPER_LIVE_FILE: ${{ vars.STELE_UI_PAPER_LIVE_FILE }}
     steps:
+      - name: Add Homebrew to the Mac runner's PATH for gh
+        run: echo /opt/homebrew/bin >> "$GITHUB_PATH"
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:

@@ -8,7 +8,15 @@
           "id": "scn.papermcptools.0b1f3c0de9bf.unit",
           "level": "unit",
           "rationale": "A strict stdio relay observes the exact arguments and replays unchanged JSX for comparison with the previous digest.",
-          "placement": "packages/ui-paper/tests/paper.test.ts beside the relay handshake test"
+          "placement": "packages/ui-paper/tests/paper.test.ts beside the relay handshake test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-12-17",
+            "digest": "sha256:f770d6b1542508d5ca84f7ebeea50ccc79a6456c5d778fbec84e30229b49e09e",
+            "via": "agent-confirmed",
+            "revision": "1e5877df4717c99dfc7e16957ccd266c2f20f2ab",
+            "decision": "sha256:6e2e7b10125afe81a9148360887ce0f2ee81c5431a212922eb43e4928f066d16"
+          }
         }
       ]
     }

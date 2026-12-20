@@ -1,6 +1,6 @@
 # @jensvansteen/stele-runner-maestro
 
-A [Stele](https://github.com/jensvansteen/stele) runner for React Native journeys with [Maestro](https://maestro.mobile.dev) on the iOS simulator. Stele runs Maestro journeys as `playwright` batches: a journey is a `test(title, { flow })` call in a `.spec.ts` file that carries the `@verifies` anchor and names a Maestro flow, and the runner hands Stele a Playwright-shaped report with each flow's recording as an attachment.
+A [Stele](https://github.com/withpoise/stele) runner for React Native journeys with [Maestro](https://maestro.mobile.dev) on the iOS simulator. Stele runs Maestro journeys as `playwright` batches: a journey is a `test(title, { flow })` call in a `.spec.ts` file that carries the `@verifies` anchor and names a Maestro flow, and the runner hands Stele a Playwright-shaped report with each flow's recording as an attachment.
 
 Install it from GitHub Packages with the `.npmrc` that the [repository README](../../README.md#install) describes: `pnpm add -D @jensvansteen/stele-runner-maestro`. Its command keeps the name `stele-runner-maestro`.
 

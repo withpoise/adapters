@@ -3,10 +3,9 @@
 // owns and that this check only reads. Paper's free plan allows a weekly
 // number of MCP calls, shared with the maintainer's own use of Paper, so this
 // is not Stele evidence and never runs in `pnpm test` or `pnpm verify`. Run
-// it with `pnpm --filter @jensvansteen/stele-ui-paper test:live`, or in CI with
-// `gh workflow run paper-live.yml`. It skips unless STELE_UI_PAPER_LIVE_FILE
-// names the file. With STELE_UI_PAPER_LIVE_REQUIRED=1, as the workflow sets
-// once Paper answers, an unavailable Paper fails it instead of skipping it.
+// it with `pnpm --filter @jensvansteen/stele-ui-paper test:live`. It skips
+// unless STELE_UI_PAPER_LIVE_FILE names the file. Set STELE_UI_PAPER_LIVE_REQUIRED=1
+// to fail the check if Paper is unavailable.
 //
 // The fixture file's first artboard should be a plain, text-free background;
 // the check serves a page of the same size and background as the app screen.

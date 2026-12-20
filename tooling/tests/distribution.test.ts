@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import { promisify } from "node:util";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -64,7 +67,7 @@ test("every public package is scoped, bound to GitHub Packages, and keeps its co
     [
       "packages/adapter-kit is named @stele/adapter-kit; it must be @jensvansteen/stele-adapter-kit",
       "packages/adapter-kit publishes to https://registry.npmjs.org/; it must publish to https://npm.pkg.github.com",
-      "packages/adapter-kit must name git+https://github.com/jensvansteen/stele-adapters.git and its directory as its repository",
+      "packages/adapter-kit must name git+https://github.com/withpoise/stele-adapters.git and its directory as its repository",
     ],
   );
   assert.deepEqual(bindingProblems([{ ...kit, name: "sandbox", private: true }]), []);
@@ -91,11 +94,11 @@ function installSection(): { text: string; npmrc: string } {
 }
 
 // @verifies scn.packagedistribution.e238eca0ddd2.integration
-test("the documented .npmrc resolves @jensvansteen to GitHub Packages with the token from NODE_AUTH_TOKEN", () => {
+test("the documented .npmrc resolves @jensvansteen to GitHub Packages with the token from NODE_AUTH_TOKEN", async () => {
   const { text, npmrc } = installSection();
   const directory = mkdtempSync(path.join(tmpdir(), "stele-adapters-npmrc-"));
   try {
-    const userconfig = path.join(directory, ".npmrc");
+    const userconfig = path.join(directory, "user.npmrc");
     writeFileSync(userconfig, npmrc);
     // Only the documented file configures pnpm here, not the test runner's own npm settings.
     const environment = Object.fromEntries(
@@ -111,13 +114,45 @@ test("the documented .npmrc resolves @jensvansteen to GitHub Packages with the t
       return result.stdout.trim();
     };
     assert.equal(config("@jensvansteen:registry").replace(/\/$/u, ""), registry);
-    // pnpm hides a token's value; that it has one at all comes from the variable.
-    assert.notEqual(config("//npm.pkg.github.com/:_authToken"), "undefined");
+    // pnpm protects auth settings from reads. Exercise the same config against
+    // a local registry with a synthetic value, without printing any credential.
+    assert.equal(npmrc, consumerNpmrc());
+    let authenticated = false;
+    const server = createServer((request, response) => {
+      authenticated = request.headers.authorization === "Bearer token-from-the-environment";
+      response.setHeader("Content-Type", "application/json");
+      response.end(JSON.stringify({
+        name: "@jensvansteen/fixture",
+        "dist-tags": { latest: "1.0.0" },
+        time: { "1.0.0": "2021-01-01T00:00:00Z" },
+        versions: { "1.0.0": { name: "@jensvansteen/fixture", version: "1.0.0", dist: { tarball: "http://127.0.0.1/fixture.tgz" } } },
+      }));
+    });
+    try {
+      server.listen(0, "127.0.0.1");
+      await once(server, "listening");
+      const address = server.address();
+      assert.ok(address && typeof address !== "string");
+      const local = `http://127.0.0.1:${address.port}`;
+      const fixture = npmrc.replaceAll(new URL(registry).host, new URL(local).host).replace("https:", "http:");
+      assert.ok(!fixture.includes("github.com"));
+      writeFileSync(userconfig, fixture);
+      await promisify(execFile)("pnpm", ["view", "@jensvansteen/fixture", "version", "--registry", local], {
+        cwd: directory,
+        env: {
+          ...environment, NPM_CONFIG_USERCONFIG: userconfig, NODE_AUTH_TOKEN: "token-from-the-environment",
+          NO_PROXY: "127.0.0.1", no_proxy: "127.0.0.1", NPM_CONFIG_FETCH_RETRIES: "0",
+        },
+        timeout: 20000,
+      });
+      assert.ok(authenticated, "The fixture request must use the documented variable");
+    } finally {
+      server.close();
+    }
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
   // The file names the variable, never a token.
-  assert.equal(npmrc, consumerNpmrc());
   assert.deepEqual(
     npmrc.trim().split("\n"),
     ["@jensvansteen:registry=https://npm.pkg.github.com", "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}"],

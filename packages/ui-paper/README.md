@@ -1,6 +1,6 @@
 # @jensvansteen/stele-ui-paper
 
-A [Stele](https://github.com/jensvansteen/stele) UI adapter with [Paper](https://paper.design) as the design provider. It discovers a scope's members from a project-owned mapping of Paper nodes. It reads their content through Paper Desktop's MCP relay, calling Paper's read tools only. It renders the implementation side, a Storybook story for a component or a screen of the running app at the variant's viewport, with [`@jensvansteen/stele-web-capture`](../web-capture), and judges each capture against Paper's screenshot of the node. Stele never compares pixels; this adapter decides `matched` or `mismatched`.
+A [Stele](https://github.com/withpoise/stele) UI adapter with [Paper](https://paper.design) as the design provider. It discovers a scope's members from a project-owned mapping of Paper nodes. It reads their content through Paper Desktop's MCP relay, calling Paper's read tools only. It renders the implementation side, a Storybook story for a component or a screen of the running app at the variant's viewport, with [`@jensvansteen/stele-web-capture`](../web-capture), and judges each capture against Paper's screenshot of the node. Stele never compares pixels; this adapter decides `matched` or `mismatched`.
 
 Install it from GitHub Packages with the `.npmrc` that the [repository README](../../README.md#install) describes: `pnpm add -D @jensvansteen/stele-ui-paper`. Its command keeps the name `stele-ui-paper`.
 
@@ -128,4 +128,4 @@ tooling/start-paper.sh                    # starts Paper if needed; exits 3 at o
 pnpm --filter @jensvansteen/stele-ui-paper test:live
 ```
 
-In CI, `gh workflow run paper-live.yml` does the same on the self-hosted Mac runner, reading the file from the repository variable `STELE_UI_PAPER_LIVE_FILE`. When Paper cannot answer, or its MCP limit is reached, the run leaves a notice instead of a result.
+Keep this check on a trusted local machine signed in to Paper. GitHub Actions has no access to the desktop session.

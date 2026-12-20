@@ -10,11 +10,8 @@ on:
 permissions:
   contents: read
 
-# Every job runs on the maintainer's Mac (the self-hosted runner labelled
-# stele-mac), which costs no Actions minutes; no job runs on Linux. Draft
-# pull requests run nothing, a new push cancels the run it supersedes, and a
-# forked pull request never runs on the Mac. Push runs `pnpm verify` locally
-# first.
+# Use fresh GitHub-hosted runners. Keep checks that require private dependencies
+# restricted to trusted branches and pull requests from this repository.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -23,23 +20,18 @@ jobs:
   packages:
     name: Packages (mac)
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
-    runs-on: [self-hosted, stele-mac]
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
-          # Its default, ~/setup-pnpm, is shared by every runner on the Mac,
-          # so two repositories' jobs at once would replace each other's pnpm.
           dest: ${{ runner.temp }}/setup-pnpm
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          # The Mac keeps its pnpm store between runs; no Actions cache.
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
-      # The journey recording test drives real Chromium. On the Mac, Playwright
-      # keeps its browsers in ~/Library/Caches/ms-playwright, so this is a no-op
-      # after the first run.
+      # The journey recording test drives real Chromium.
       - name: Install Playwright's Chromium
         run: pnpm --filter @jensvansteen/stele-web-capture exec playwright install chromium
       - run: pnpm typecheck
@@ -47,35 +39,27 @@ jobs:
 
   # The contracts come from the Stele that stele-artifact.json pins. Until a
   # private release carries them, the pin is a commit, built from source;
-  # that needs a token with read-only Contents access to jensvansteen/stele in
+  # that needs a token with read-only Contents access to withpoise/stele in
   # STELE_RELEASE_TOKEN.
   conformance:
     name: Conformance (mac)
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
-    runs-on: [self-hosted, stele-mac]
+    runs-on: macos-26
     steps:
-      - name: Add Homebrew to the Mac runner's PATH for gh
-        run: echo /opt/homebrew/bin >> "$GITHUB_PATH"
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
-          # Its default, ~/setup-pnpm, is shared by every runner on the Mac,
-          # so two repositories' jobs at once would replace each other's pnpm.
           dest: ${{ runner.temp }}/setup-pnpm
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          # The Mac keeps its pnpm store between runs; no Actions cache.
           package-manager-cache: false
       - uses: actions/setup-go@v7
         with:
           go-version: "1.24"
-          # The Mac already holds its modules; restoring a cache would write into its home.
           cache: false
       - run: pnpm install --frozen-lockfile
-      # The journey recording test drives real Chromium. On the Mac, Playwright
-      # keeps its browsers in ~/Library/Caches/ms-playwright, so this is a no-op
-      # after the first run.
+      # The journey recording test drives real Chromium.
       - name: Install Playwright's Chromium
         run: pnpm --filter @jensvansteen/stele-web-capture exec playwright install chromium
       - name: Install the pinned Stele
@@ -92,15 +76,11 @@ jobs:
   self-verify:
     name: Verify with the pinned Stele
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
-    runs-on: [self-hosted, stele-mac]
+    runs-on: macos-26
     steps:
-      - name: Add Homebrew to the Mac runner's PATH for gh
-        run: echo /opt/homebrew/bin >> "$GITHUB_PATH"
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
-          # Its default, ~/setup-pnpm, is shared by every runner on the Mac,
-          # so two repositories' jobs at once would replace each other's pnpm.
           dest: ${{ runner.temp }}/setup-pnpm
       - uses: actions/setup-node@v7
         with:
@@ -109,7 +89,6 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: "1.24"
-          # The Mac already holds its modules; restoring a cache would write into its home.
           cache: false
       - run: pnpm install --frozen-lockfile
       # `stele check` runs the tests, and the journey recording test drives real Chromium.

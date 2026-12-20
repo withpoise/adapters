@@ -4,7 +4,7 @@
   "description": "A Stele runner for React Native journeys with Maestro on the iOS simulator",
   "license": "MIT",
   "author": "Jens Van Steen <jensvansteen@icloud.com>",
-  "repository": { "type": "git", "url": "git+https://github.com/jensvansteen/stele-adapters.git", "directory": "packages/runner-maestro" },
+  "repository": { "type": "git", "url": "git+https://github.com/withpoise/stele-adapters.git", "directory": "packages/runner-maestro" },
   "type": "module",
   "bin": { "stele-runner-maestro": "./src/cli.ts" },
   "exports": {

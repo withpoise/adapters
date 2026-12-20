@@ -4,7 +4,7 @@
   "description": "The implementation side of Stele's web UI adapters: Storybook stories and running-app screens rendered with Playwright, their configuration, and the judgement against a design image",
   "license": "MIT",
   "author": "Jens Van Steen <jensvansteen@icloud.com>",
-  "repository": { "type": "git", "url": "git+https://github.com/jensvansteen/stele-adapters.git", "directory": "packages/web-capture" },
+  "repository": { "type": "git", "url": "git+https://github.com/withpoise/stele-adapters.git", "directory": "packages/web-capture" },
   "type": "module",
   "exports": { ".": "./src/index.ts" },
   "publishConfig": {

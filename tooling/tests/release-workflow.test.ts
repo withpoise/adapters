@@ -44,9 +44,8 @@ test("the release verifies a pushed or existing tag and limits the package secre
   assert.equal(code.match(/secrets\.STELE_PACKAGES_TOKEN/gu)?.length, 2);
   assert.doesNotMatch(code, /secrets\.GITHUB_TOKEN/u);
   assert.match(code, /GH_TOKEN: \$\{\{ secrets\.STELE_RELEASE_TOKEN \}\}/u);
-  // On the maintainer's Mac, never a hosted macOS runner.
-  assert.match(code, /runs-on: \[self-hosted, stele-mac\]/u);
-  assert.doesNotMatch(code, /macos-/u);
+  assert.match(code, /^    runs-on: macos-26$/mu);
+  assert.doesNotMatch(code, /self-hosted|stele-mac/u);
 
   const onMain = stepIndex(/git merge-base --is-ancestor "\$commit" origin\/main/u);
   const guard = steps[onMain] ?? "";

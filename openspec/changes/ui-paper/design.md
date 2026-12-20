@@ -123,12 +123,11 @@ It asserts that discovery is current and the digests are stable, and that the pr
 
 It runs only when asked:
 
-- **Locally:** export `STELE_UI_PAPER_LIVE_FILE`, run `tooling/start-paper.sh`, then `pnpm --filter @stele/ui-paper test:live`.
-- **In CI:** `gh workflow run paper-live.yml`. The workflow is triggered by `workflow_dispatch` only, with no push, pull-request, or schedule trigger, and runs on `[self-hosted, stele-mac]`. It reads the fixture file from the repository variable and runs `tooling/start-paper.sh`, then runs `test:live` with `STELE_UI_PAPER_LIVE_REQUIRED=1`. When the script exits 3 it leaves a `::notice title=Paper not available::` instead of running the check.
+- **Locally:** export `STELE_UI_PAPER_LIVE_FILE`, run `tooling/start-paper.sh`, then `pnpm --filter @jensvansteen/stele-ui-paper test:live`.
 
 `tooling/start-paper.sh` starts Paper with `open -g -a Paper` when Paper does not answer, and polls `stele-ui-paper status` for up to 90 s. It exits 3 at once when the variable is unset or Paper answers with the MCP limit, since waiting cannot help. It also exits 3 when Paper still does not answer after the wait.
 
-The runner is the maintainer's signed-in macOS user. The workflow never signs in, downloads Paper, or handles credentials.
+The live check runs only on a trusted local machine signed in to Paper.
 
 This supersedes two earlier plans. The first was a `Paper live` job on every CI run. The second made the check required e2e evidence inside `self-verify`, with a scenario "Discover and capture a live Paper design". That scenario and its evidence entry are removed.
 
@@ -141,7 +140,7 @@ This supersedes two earlier plans. The first was a `Paper live` job on every CI 
 - [The design can change between the digest and the screenshot] → The window is seconds long. The next discovery shows the change.
 - [The design digest depends on the mapping, so adding a member changes it] → That is intended: the digest covers the design as mapped. A mapping change already makes the approval stale.
 - [Moving render.ts touches ui-figma's code] → ui-figma's unchanged tests are the regression net. The move adds no behavior and no anchors.
-- [The live check is not evidence, so a Paper change in answer shapes shows up only when someone runs it] → Run `gh workflow run paper-live.yml` after a Paper Desktop update, or before a release. The fake relay encodes the shapes the live check observed: the file header, and a JPEG at scale 2.
+- [The live check is not evidence, so a Paper change in answer shapes shows up only when someone runs it] → Run the local check after a Paper Desktop update, or before a release. The fake relay encodes the shapes the live check observed: the file header, and a JPEG at scale 2.
 
 ## Verification plan
 

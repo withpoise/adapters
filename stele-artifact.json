@@ -1,7 +1,7 @@
 {
   "package": "stele-spec",
   "version": "0.1.0-rc.15",
-  "repository": "stele-build/stele",
+  "repository": "withpoise/stele",
   "sourceCommit": "7e3a5008f1f605a05d023b68ee98bd0b169c90c7",
   "release": {
     "tag": "v0.1.0-rc.15",

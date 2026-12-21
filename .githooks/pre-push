@@ -4,7 +4,7 @@ set -euo pipefail
 # Runs the checks CI runs, so a push costs no CI minutes to find a failure.
 # Git runs this hook with GIT_DIR and other GIT_ variables pointing at this
 # repository; every Git command a test starts in a fixture project would
-# otherwise act on this repository (jensvansteen/stele#53), so clear them.
+# otherwise act on this repository (withpoise/poise#53), so clear them.
 cd "$(git rev-parse --show-toplevel)"
 while IFS= read -r name; do
   unset "$name"

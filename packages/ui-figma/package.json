@@ -4,7 +4,7 @@
   "description": "A Stele UI adapter with Figma as the design provider, capturing Storybook stories and screens of the running app",
   "license": "MIT",
   "author": "Jens Van Steen <jensvansteen@icloud.com>",
-  "repository": { "type": "git", "url": "git+https://github.com/withpoise/stele-adapters.git", "directory": "packages/ui-figma" },
+  "repository": { "type": "git", "url": "git+https://github.com/withpoise/adapters.git", "directory": "packages/ui-figma" },
   "type": "module",
   "bin": { "stele-ui-figma": "./src/cli.ts" },
   "exports": { ".": "./src/index.ts" },

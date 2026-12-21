@@ -1,6 +1,6 @@
 # @jensvansteen/stele-ui-paper
 
-A [Stele](https://github.com/withpoise/stele) UI adapter with [Paper](https://paper.design) as the design provider. It discovers a scope's members from a project-owned mapping of Paper nodes. It reads their content through Paper Desktop's MCP relay, calling Paper's read tools only. It renders the implementation side, a Storybook story for a component or a screen of the running app at the variant's viewport, with [`@jensvansteen/stele-web-capture`](../web-capture), and judges each capture against Paper's screenshot of the node. Stele never compares pixels; this adapter decides `matched` or `mismatched`.
+A [Stele](https://github.com/withpoise/poise) UI adapter with [Paper](https://paper.design) as the design provider. It discovers a scope's members from a project-owned mapping of Paper nodes. It reads their content through Paper Desktop's MCP relay, calling Paper's read tools only. It renders the implementation side, a Storybook story for a component or a screen of the running app at the variant's viewport, with [`@jensvansteen/stele-web-capture`](../web-capture), and judges each capture against Paper's screenshot of the node. Stele never compares pixels; this adapter decides `matched` or `mismatched`.
 
 Install it from GitHub Packages with the `.npmrc` that the [repository README](../../README.md#install) describes: `pnpm add -D @jensvansteen/stele-ui-paper`. Its command keeps the name `stele-ui-paper`.
 

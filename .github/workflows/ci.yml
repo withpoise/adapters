@@ -39,7 +39,7 @@ jobs:
 
   # The contracts come from the Stele that stele-artifact.json pins. Until a
   # private release carries them, the pin is a commit, built from source;
-  # that needs a token with read-only Contents access to withpoise/stele in
+  # that needs a token with read-only Contents access to withpoise/poise in
   # STELE_RELEASE_TOKEN.
   conformance:
     name: Conformance (mac)

@@ -4,7 +4,7 @@
   "description": "A Stele runner for Playwright journeys in a disposable environment",
   "license": "MIT",
   "author": "Jens Van Steen <jensvansteen@icloud.com>",
-  "repository": { "type": "git", "url": "git+https://github.com/withpoise/stele-adapters.git", "directory": "packages/runner-playwright" },
+  "repository": { "type": "git", "url": "git+https://github.com/withpoise/adapters.git", "directory": "packages/runner-playwright" },
   "type": "module",
   "bin": { "stele-runner-playwright": "./src/cli.ts" },
   "exports": { ".": "./src/index.ts" },

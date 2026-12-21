@@ -134,7 +134,7 @@ export function installedProblem(pin: SteleArtifactPin, version: string, receipt
 
 /**
  * The environment of a Git command, without the GIT_ variables a Git hook
- * exports (jensvansteen/stele#53).
+ * exports (withpoise/poise#53).
  */
 export function gitEnvironment(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return Object.fromEntries(Object.entries(environment).filter(([name]) => !name.startsWith("GIT_")));

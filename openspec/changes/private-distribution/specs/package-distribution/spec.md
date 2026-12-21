@@ -8,7 +8,7 @@ How the adapter packages are named, bound to the private GitHub Packages registr
 ### Requirement: Name and bind every public package to GitHub Packages
 Verification-ID: req.packagedistribution.f8d91f9112d0
 
-Every package of the workspace that is not private SHALL be named `@jensvansteen/stele-<directory>` after its directory under `packages/`, SHALL publish to `https://npm.pkg.github.com` and no other registry, and SHALL name `withpoise/stele-adapters` and its directory as its repository. Workspace dependencies between packages SHALL use these names, and no package manifest, source, or test SHALL refer to the former `@stele/` scope. Command names SHALL stay as they were.
+Every package of the workspace that is not private SHALL be named `@jensvansteen/stele-<directory>` after its directory under `packages/`, SHALL publish to `https://npm.pkg.github.com` and no other registry, and SHALL name `withpoise/adapters` and its directory as its repository. Workspace dependencies between packages SHALL use these names, and no package manifest, source, or test SHALL refer to the former `@stele/` scope. Command names SHALL stay as they were.
 
 #### Scenario: Every public package is scoped and bound to GitHub Packages
 Verification-ID: scn.packagedistribution.3070067b8f45

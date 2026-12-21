@@ -1,6 +1,6 @@
 # @jensvansteen/stele-runner-playwright
 
-A [Stele](https://github.com/withpoise/stele) runner for Playwright journeys that only mean something inside a disposable environment, such as a Docker Compose stack with seeded data. Stele runs it as the command of a `playwright` runner entry; for each batch it finds the group that owns the selected file, starts the group's environment, runs exactly the selected file and titles with Playwright's JSON reporter, keeps the evidence, removes the environment, and hands Stele the report.
+A [Stele](https://github.com/withpoise/poise) runner for Playwright journeys that only mean something inside a disposable environment, such as a Docker Compose stack with seeded data. Stele runs it as the command of a `playwright` runner entry; for each batch it finds the group that owns the selected file, starts the group's environment, runs exactly the selected file and titles with Playwright's JSON reporter, keeps the evidence, removes the environment, and hands Stele the report.
 
 Install it from GitHub Packages with the `.npmrc` that the [repository README](../../README.md#install) describes: `pnpm add -D @jensvansteen/stele-runner-playwright`. Its command keeps the name `stele-runner-playwright`.
 

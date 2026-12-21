@@ -1,6 +1,6 @@
 # stele-adapters
 
-Stele's runner and UI/design-provider adapters, as separate packages of one pnpm workspace (jensvansteen/stele#60).
+Stele's runner and UI/design-provider adapters, as separate packages of one pnpm workspace (withpoise/poise#60).
 
 ## Layout
 
@@ -18,7 +18,7 @@ Stele's runner and UI/design-provider adapters, as separate packages of one pnpm
 - **Adapters report; Stele decides.** A runner hands Stele the report of what ran; a UI adapter writes inventories and results. Neither approves mappings, edits plans, records reviews, or decides verdicts.
 - **Project-specific setup is configuration.** A stack's bootstrap, seeding, sign-in, or app IDs belong in the project's adapter configuration, never in a package.
 - **Private-beta adapters** (such as a provider for a tool still in private beta) live in their own private repository with this layout and move here once the tool is public.
-- Git commands in scripts and tests run without inherited `GIT_` variables (jensvansteen/stele#53).
+- Git commands in scripts and tests run without inherited `GIT_` variables (withpoise/poise#53).
 
 ## Working here
 

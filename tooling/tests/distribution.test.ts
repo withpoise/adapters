@@ -67,7 +67,7 @@ test("every public package is scoped, bound to GitHub Packages, and keeps its co
     [
       "packages/adapter-kit is named @stele/adapter-kit; it must be @jensvansteen/stele-adapter-kit",
       "packages/adapter-kit publishes to https://registry.npmjs.org/; it must publish to https://npm.pkg.github.com",
-      "packages/adapter-kit must name git+https://github.com/withpoise/stele-adapters.git and its directory as its repository",
+      "packages/adapter-kit must name git+https://github.com/withpoise/adapters.git and its directory as its repository",
     ],
   );
   assert.deepEqual(bindingProblems([{ ...kit, name: "sandbox", private: true }]), []);

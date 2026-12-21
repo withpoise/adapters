@@ -1,6 +1,6 @@
-# stele-adapters
+# Poise adapters
 
-Runner and UI/design-provider adapters for [Stele](https://github.com/withpoise/stele), built on the contracts Stele publishes. Each is a separate package; a project installs the ones it needs next to Stele and names them in `stele.config.json`. Stele core never embeds them.
+Runner and UI/design-provider adapters for [Stele](https://github.com/withpoise/poise), built on the contracts Stele publishes. Each is a separate package; a project installs the ones it needs next to Stele and names them in `stele.config.json`. Stele core never embeds them.
 
 | Package | What it does | Status |
 |---|---|---|
@@ -37,7 +37,7 @@ The release workflow verifies that the tagged commit is on `main`, runs `pnpm ve
 
 Set the Actions secret `STELE_PACKAGES_TOKEN` to a classic token with package read and write access for the `@jensvansteen` packages. Only the publish and privacy steps use it. The separate `STELE_RELEASE_TOKEN` downloads the pinned core release.
 
-To retry an existing tag with the current workflow, run `gh workflow run release.yml --repo withpoise/stele-adapters --ref main -f tag=v0.1.3` with the intended tag. This checks out the tagged commit and skips versions already published. Use the current release tag to avoid moving a dist-tag back to an older version.
+To retry an existing tag with the current workflow, run `gh workflow run release.yml --repo withpoise/adapters --ref main -f tag=v0.1.3` with the intended tag. This checks out the tagged commit and skips versions already published. Use the current release tag to avoid moving a dist-tag back to an older version.
 
 ## Contracts
 

@@ -25,7 +25,7 @@ export interface PackageManifest {
 
 /** The only registry the packages publish to. */
 export const registry = "https://npm.pkg.github.com";
-const repositoryUrl = "git+https://github.com/withpoise/stele-adapters.git";
+const repositoryUrl = "git+https://github.com/withpoise/adapters.git";
 
 /**
  * The `.npmrc` a consumer adds to install the packages, as the README shows it:

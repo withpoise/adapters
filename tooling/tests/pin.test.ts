@@ -6,7 +6,7 @@ const commit = "a".repeat(40);
 const pinned = {
   package: "stele-spec",
   version: "0.1.0-rc.14",
-  repository: "jensvansteen/stele",
+  repository: "withpoise/poise",
   sourceCommit: commit,
   release: { tag: "v0.1.0-rc.14", asset: "stele-spec-0.1.0-rc.14.tgz", sha256: "b".repeat(64) },
 };

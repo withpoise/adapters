@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "changeId": "playwright-outcomes",
+  "scenarios": {
+    "scn.runnerplaywright.eae87b5364f9": {
+      "evidence": [
+        {
+          "id": "scn.runnerplaywright.eae87b5364f9.unit",
+          "level": "unit",
+          "rationale": "Inspect the exact arguments and report location given to a fake Playwright process and reject invalid companion paths.",
+          "placement": "packages/runner-playwright/tests/batch.test.ts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-12-22",
+            "digest": "sha256:a836082a5104c01e6b7a591a26c5519a0f189b701ef30b47d9ad34b7a5b98ad7",
+            "via": "agent-confirmed",
+            "revision": "d3631a930f0d605886ac033c3d211b7a0904ac83",
+            "decision": "sha256:7641a2966a02d465f9da2c823b5f88a125f6009c9012297e6291843755f16c7c"
+          }
+        }
+      ]
+    }
+  }
+}

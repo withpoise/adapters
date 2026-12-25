@@ -49,3 +49,21 @@ Stele runs one batch after another, and a kept environment would hold ports the 
 The runner implements Stele's test runner contract (`fixtures/test-runner/v1` in the Stele package): it accepts exactly the arguments Stele appends, refuses any other, writes Playwright's report to `PLAYWRIGHT_JSON_OUTPUT_FILE`, and exits with Playwright's exit code, the environment's when it failed to start, or `130` when interrupted. Its conformance test runs Stele's own `stele test` on the contract's fixture project.
 
 Seeded from a pilot project's own Playwright wrapper scripts; the project keeps only its configuration.
+
+## Optional outcome reporting
+
+Poise can run Playwright directly using a project's own installation. The public
+CLI needs no private runner or adapter kit for that setup. Use this runner when
+the tests also need a managed environment.
+
+For individual journey outcomes, use a build of this runner that includes the
+companion reporter change. The released `0.1.3` runner only supports the ordinary
+JSON report. A development build can have the same version as the last release,
+so check the source revision before testing a local archive.
+
+A trusted caller can append a final `--reporter=json,/absolute/path/to/reporter.mjs`
+argument in place of `--reporter=json`. Playwright loads that local module
+alongside its JSON reporter. Only a single companion is accepted. The caller
+provides the module and its output destination. Use the same filesystem for
+the caller and the runner, or mount both paths when wrapping the command.
+The runner still hands back the normal JSON report, attachments and exit code.

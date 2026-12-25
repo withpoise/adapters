@@ -1,0 +1,1 @@
+The Playwright runner accepts a final combined reporter argument. Forward only a single absolute module path after JSON. Keep the shared runner parser and its contract unchanged. Poise supplies the module and its temporary output destination per invocation. No reporters are discovered from project files.

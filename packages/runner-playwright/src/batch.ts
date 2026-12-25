@@ -28,6 +28,7 @@ export function playwrightArguments(
   selection: Selection<PlaywrightGroupSettings>,
   stele: SteleArguments,
   runDir: string,
+  companion?: string,
 ): string[] {
   return [
     ...config.tool.playwright,
@@ -36,10 +37,22 @@ export function playwrightArguments(
       : ["--config", path.join(config.directory, selection.group.tool.playwrightConfig)]),
     selection.file,
     ...(stele.grep === undefined ? [] : ["--grep", stele.grep]),
-    "--reporter=json",
+    companion ? "--reporter=json," + companion : "--reporter=json",
     "--output",
     path.join(runDir, "test-results"),
   ];
+}
+
+/** @implements req.runnerplaywright.4741e6a092e4 Forward the optional Poise reporter */
+function reporterOptions(argv: readonly string[]): { argv: readonly string[]; companion?: string } {
+  const last = argv.at(-1);
+  const prefix = "--reporter=json,";
+  if (!last?.startsWith(prefix)) return { argv };
+  const companion = last.slice(prefix.length);
+  if (!path.isAbsolute(companion) || companion.includes(",") || argv.slice(0, -1).some(arg => arg.startsWith("--reporter"))) {
+    throw new Error("Expected one absolute companion reporter path after JSON");
+  }
+  return { argv: [...argv.slice(0, -1), "--reporter=json"], companion };
 }
 
 export interface PlaywrightBatchOptions {
@@ -62,11 +75,13 @@ export interface PlaywrightBatchOptions {
  * @implements req.runnerplaywright.9d4bb77393d4 Hand Stele the report
  */
 export function runBatch(options: PlaywrightBatchOptions): Promise<BatchResult> {
+  const { argv, companion } = reporterOptions(options.argv);
   return runEnvironmentBatch({
     ...options,
+    argv,
     toolName: "Playwright",
     tool: (selection, stele, context, config) => ({
-      command: playwrightArguments(config, selection, stele, context.runDir),
+      command: playwrightArguments(config, selection, stele, context.runDir, companion),
       env: { PLAYWRIGHT_JSON_OUTPUT_FILE: context.report },
     }),
   });

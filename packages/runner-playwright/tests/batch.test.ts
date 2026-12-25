@@ -165,3 +165,25 @@ test("exits with 130 when the batch is interrupted", async () => {
   });
   assert.equal(result.exitCode, 130);
 });
+
+// @verifies scn.runnerplaywright.eae87b5364f9.unit
+test("keeps JSON and forwards one explicit local companion reporter", async () => {
+  const root = project(files);
+  const argv = stele(root, "apps/admin/journeys/sign-in.spec.ts");
+  const reporter = "--reporter=json," + path.join(root, "local reporter.mjs");
+  const { runner, calls } = fakeRunner(invocation => {
+    writesReport(invocation);
+    return { exitCode: 0 };
+  });
+  const report = path.join(root, "report.json");
+  const options = { config: config(root), environment: { PLAYWRIGHT_JSON_OUTPUT_FILE: report },
+    processRunner: runner, log: () => {} };
+  const result = await runBatch({ ...options, argv: [...argv.slice(0, -1), reporter] });
+  assert.equal(result.exitCode, 0);
+  assert.ok(existsSync(report));
+  assert.deepEqual(calls[0]?.args.slice(-5, -2), ["--grep", argv[2], reporter]);
+  for (const invalid of ["--reporter=json,relative.js", reporter + ",list", "--reporter=json,"]) {
+    assert.throws(() => runBatch({ ...options, argv: [...argv.slice(0, -1), invalid] }), /absolute companion/);
+  }
+  assert.equal(calls.length, 1);
+});
